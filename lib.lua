@@ -1,4 +1,4 @@
---xd213123
+--XD124124
 local cloneref = cloneref or function(object) return object end
 local getService = setmetatable({}, {
     __index = function(self, serviceName)
@@ -77,7 +77,7 @@ loadThemeValues(Themes.Lavender)
 
 local Library = {
     Name = "Zelqyn Hub",
-    Version = "43",
+    Version = "44",
     IsTouch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled,
     Active = nil,
     Theme = Theme,
@@ -2321,12 +2321,55 @@ local function buildChat(window, host, props)
             end
             return media
         end
+        local loadingIcon, loadingTween
+        local function stopLoading()
+            if loadingTween then
+                loadingTween:Cancel()
+                loadingTween = nil
+            end
+            if loadingIcon and loadingIcon.Parent then loadingIcon:Destroy() end
+            loadingIcon = nil
+            if media then media.BackgroundTransparency = 0 end
+        end
+        function handle:SetLoading(width, height)
+            if not row.Parent then return end
+            local image = ensureMedia(width or 220, height or 140)
+            image.Image = ""
+            if loadingIcon then return end
+            loadingIcon = iconObject(image, "download", {
+                AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(22, 22), Color = Role.muted, ZIndex = 8,
+            })
+            loadingTween = TweenService:Create(image, TweenInfo.new(0.75, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { BackgroundTransparency = 0.6 })
+            loadingTween:Play()
+        end
+        function handle:ClearMedia()
+            stopLoading()
+            if media and media.Parent then media:Destroy() end
+            media = nil
+        end
+        function handle:SetText(value)
+            value = tostring(value or "")
+            if not row.Parent then return end
+            if value == "" then
+                if handle.Text and handle.Text.Parent then handle.Text:Destroy() end
+                handle.Text = nil
+            elseif handle.Text and handle.Text.Parent then
+                handle.Text.Text = value
+            else
+                handle.Text = label(body, value, {
+                    Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, Position = UDim2.new(), FontFace = Fonts.Medium,
+                    TextSize = 13, TextColor3 = Role.text, TextWrapped = true, RichText = false, LayoutOrder = 2, ZIndex = 7,
+                })
+            end
+        end
         function handle:SetImage(asset, width, height)
             if type(asset) ~= "string" or asset == "" or not row.Parent then return end
+            stopLoading()
             ensureMedia(width, height).Image = asset
         end
         function handle:SetFrames(frames, delays, width, height)
             if type(frames) ~= "table" or #frames == 0 or not row.Parent then return end
+            stopLoading()
             local image = ensureMedia(width, height)
             image.Image = frames[1]
             if #frames > 1 then
