@@ -1,13 +1,20 @@
---v32 vertical christmas window · top tab bar · auto height · tabs/sections/elements api · search
 local cloneref = cloneref or function(object) return object end
-local TweenService = cloneref(game:GetService("TweenService"))
-local UserInputService = cloneref(game:GetService("UserInputService"))
-local RunService = cloneref(game:GetService("RunService"))
-local Players = cloneref(game:GetService("Players"))
+local getService = setmetatable({}, {
+    __index = function(self, serviceName)
+        local service = cloneref(game:GetService(serviceName))
+        rawset(self, serviceName, service)
+        return service
+    end,
+})
+local TweenService = getService.TweenService
+local UserInputService = getService.UserInputService
+local RunService = getService.RunService
+local CoreGui = getService.CoreGui
+local Workspace = getService.Workspace
 
 local Library = {
     Name = "Zelqyn Hub",
-    Version = "32",
+    Version = "34",
     IsTouch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled,
     Active = nil,
     Theme = {
@@ -190,20 +197,11 @@ end
 local function guiParent()
     local ok, hui = pcall(function() return gethui and gethui() end)
     if ok and typeof(hui) == "Instance" then return hui end
-    local coreOk, core = pcall(function() return cloneref(game:GetService("CoreGui")) end)
-    if coreOk and core then
-        local writable = pcall(function()
-            local probe = Instance.new("Folder")
-            probe.Parent = core
-            probe:Destroy()
-        end)
-        if writable then return core end
-    end
-    return Players.LocalPlayer:WaitForChild("PlayerGui")
+    return CoreGui
 end
 
 local function viewportSize()
-    local camera = workspace.CurrentCamera
+    local camera = Workspace.CurrentCamera
     return camera and camera.ViewportSize or Vector2.new(1280, 720)
 end
 
@@ -1495,6 +1493,115 @@ function Section:Log(options)
     return control
 end
 
+function Section:Gallery(options)
+    options = options or {}
+    local window = self.Window
+    local M = window.M
+    local height = options.Height or 220
+    local rowHeight = options.RowHeight or 46
+    local card = self:_card(height + 36)
+    label(card, tostring(options.Title or "Gallery"), {
+        Position = UDim2.new(0, 12, 0, 0), Size = UDim2.new(1, -110, 0, 30), FontFace = Fonts.SemiBold, TextSize = 12, ZIndex = 5,
+    })
+    local count = makePill(card, "0", Theme.gold, UDim2.new(1, -10, 0, 15), 18, 6, false)
+    local scroll = create("ScrollingFrame", {
+        Position = UDim2.new(0, 8, 0, 30), Size = UDim2.new(1, -16, 0, height),
+        BackgroundColor3 = Theme.bg0, BackgroundTransparency = 0.3, BorderSizePixel = 0,
+        ScrollBarThickness = 3, ScrollBarImageColor3 = Theme.border, ScrollBarImageTransparency = 0.72,
+        AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(), ClipsDescendants = true, ZIndex = 5,
+    }, card)
+    corner(scroll, UDim.new(0, 8))
+    stroke(scroll)
+    create("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }, scroll)
+    padding(scroll, 8, 8, 8, 8)
+    local empty = label(scroll, tostring(options.Empty or "Nothing here yet"), {
+        Size = UDim2.new(1, 0, 0, 30), Position = UDim2.new(), TextSize = 12, TextColor3 = Theme.textMuted,
+        TextXAlignment = Enum.TextXAlignment.Center, LayoutOrder = 1, ZIndex = 6,
+    })
+    local entry = window:_register(self, card, tostring(options.Title or "Gallery"))
+    local control = elementBase(entry, card)
+    control.Rows, control.Max = {}, options.Max or 30
+    local order = 0
+    local function refresh()
+        count.Text = tostring(#control.Rows)
+        empty.Visible = #control.Rows == 0
+    end
+    function control:Add(item)
+        if type(item) ~= "table" then item = { Title = tostring(item or "") } end
+        order = order - 1
+        local titleText = tostring(item.Title or "")
+        local subtitleText = item.Subtitle ~= nil and tostring(item.Subtitle) or nil
+        local row = create("Frame", {
+            Size = UDim2.new(1, -4, 0, rowHeight), BackgroundColor3 = Theme.bg2, BackgroundTransparency = Theme.cardTransparency,
+            BorderSizePixel = 0, LayoutOrder = order, ZIndex = 6,
+        }, scroll)
+        corner(row, UDim.new(0, 10))
+        stroke(row)
+        local size = rowHeight - 12
+        local circle = create("Frame", {
+            Position = UDim2.new(0, 6, 0.5, -size / 2), Size = UDim2.fromOffset(size, size),
+            BackgroundColor3 = Theme.bg0, BorderSizePixel = 0, ZIndex = 7,
+        }, row)
+        corner(circle, UDim.new(1, 0))
+        stroke(circle, Theme.gold, 1.5, 0.35)
+        local initial = label(circle, string.upper(string.sub(titleText, 1, 1)), {
+            Size = UDim2.new(1, 0, 1, 0), Position = UDim2.new(), FontFace = Fonts.Bold, TextSize = 15,
+            TextColor3 = Theme.gold, TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 8,
+        })
+        local image = create("ImageLabel", {
+            Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Crop,
+            Image = "", Visible = false, ZIndex = 9,
+        }, circle)
+        corner(image, UDim.new(1, 0))
+        local textX = size + 16
+        local title = label(row, titleText, {
+            Position = UDim2.new(0, textX, 0, subtitleText and 6 or 0), Size = UDim2.new(1, -(textX + 10), 0, subtitleText and 18 or rowHeight),
+            FontFace = Fonts.SemiBold, TextSize = M.Text, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 7,
+        })
+        local subtitle = label(row, subtitleText or "", {
+            Position = UDim2.new(0, textX, 0, 24), Size = UDim2.new(1, -(textX + 10), 0, 14),
+            TextSize = 11, TextColor3 = Theme.textDim, TextTruncate = Enum.TextTruncate.AtEnd, Visible = subtitleText ~= nil, ZIndex = 7,
+        })
+        local handle = { Frame = row }
+        function handle:SetImage(asset)
+            local has = type(asset) == "string" and asset ~= ""
+            image.Image = has and asset or ""
+            image.Visible = has
+            initial.Visible = not has
+        end
+        function handle:SetTitle(value)
+            title.Text = tostring(value or "")
+            if not image.Visible then initial.Text = string.upper(string.sub(title.Text, 1, 1)) end
+        end
+        function handle:SetSubtitle(value)
+            local has = value ~= nil and tostring(value) ~= ""
+            subtitle.Text = has and tostring(value) or ""
+            subtitle.Visible = has
+            title.Position = UDim2.new(0, textX, 0, has and 6 or 0)
+            title.Size = UDim2.new(1, -(textX + 10), 0, has and 18 or rowHeight)
+        end
+        handle:SetImage(item.Image)
+        table.insert(self.Rows, 1, handle)
+        while #self.Rows > self.Max do
+            local oldest = table.remove(self.Rows)
+            if oldest and oldest.Frame.Parent then oldest.Frame:Destroy() end
+        end
+        refresh()
+        scroll.CanvasPosition = Vector2.new(0, 0)
+        return handle
+    end
+    function control:Clear()
+        for _, handle in ipairs(self.Rows) do
+            if handle.Frame.Parent then handle.Frame:Destroy() end
+        end
+        self.Rows = {}
+        refresh()
+    end
+    function control:Count() return #self.Rows end
+    refresh()
+    return control
+end
+
 function Window:Tab(options)
     options = type(options) == "table" and options or { Title = tostring(options or "") }
     local M = self.M
@@ -1947,8 +2054,8 @@ local function wireWindow(window)
             if input.KeyCode == toggleKey then window:Toggle() end
         end)
     end
-    if workspace.CurrentCamera then
-        connect(window, workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"), function()
+    if Workspace.CurrentCamera then
+        connect(window, Workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"), function()
             if view.Window.Parent then
                 window:UpdateScale(true)
                 window:Resize(true)
