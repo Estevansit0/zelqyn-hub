@@ -1,3 +1,4 @@
+--XD2
 local cloneref = cloneref or function(object) return object end
 local getService = setmetatable({}, {
     __index = function(self, serviceName)
@@ -76,7 +77,7 @@ loadThemeValues(Themes.Lavender)
 
 local Library = {
     Name = "Zelqyn Hub",
-    Version = "38",
+    Version = "39",
     IsTouch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled,
     Active = nil,
     Theme = Theme,
@@ -380,6 +381,24 @@ local function iconName(icon)
     return nil
 end
 
+local function imageLoads(asset, timeout)
+    local status
+    local finished = false
+    local probe = Instance.new("ImageLabel")
+    probe.Image = asset
+    task.spawn(function()
+        pcall(function()
+            getService.ContentProvider:PreloadAsync({ probe }, function(_, fetchStatus) status = fetchStatus end)
+        end)
+        finished = true
+    end)
+    local deadline = os.clock() + (timeout or 3)
+    while not finished and os.clock() < deadline do task.wait(0.05) end
+    probe:Destroy()
+    if status == nil then return nil end
+    return status == Enum.AssetFetchStatus.Success
+end
+
 local function loadIconSheet()
     if IconState.Tried then return IconState.Asset end
     IconState.Tried = true
@@ -391,16 +410,29 @@ local function loadIconSheet()
             if not isfolder("ZelqynHub") then makefolder("ZelqynHub") end
             path = "ZelqynHub/lucide-" .. LucideSheetVersion .. ".png"
         end
-        if not (type(isfile) == "function" and isfile(path)) then
-            local bytes = base64Decode(lucideSheetData())
-            if string.sub(bytes, 1, 4) ~= "\137PNG" then error("The icon sheet did not decode") end
+        local data = (string.gsub(lucideSheetData(), "[^%w%+/]", ""))
+        local rest = #data % 4
+        local expected = math.floor(#data / 4) * 3 + (rest == 3 and 2 or rest == 2 and 1 or 0)
+        local canCheck = type(isfile) == "function" and type(readfile) == "function"
+        local function saved()
+            if not canCheck or not isfile(path) then return false end
+            local readOk, existing = pcall(readfile, path)
+            return readOk and type(existing) == "string" and #existing == expected and string.sub(existing, 1, 4) == "\137PNG"
+        end
+        if not saved() then
+            local bytes = base64Decode(data)
+            if #bytes ~= expected or string.sub(bytes, 1, 4) ~= "\137PNG" then error("The icon sheet did not decode") end
             writefile(path, bytes)
+            if canCheck and not saved() then error("The icon sheet was not saved correctly") end
         end
         return getAsset(path)
     end)
-    if ok and type(asset) == "string" and asset ~= "" then IconState.Asset = asset end
-    return IconState.Asset
+    if not ok or type(asset) ~= "string" or asset == "" then return nil end
+    if imageLoads(asset, 3) == false then return nil end
+    IconState.Asset = asset
+    return asset
 end
+Library.PrepareIcons = loadIconSheet
 
 local function iconOffset(name)
     local index = LucideIndex[name]
@@ -541,28 +573,34 @@ local function dotField(parent, props)
     }, parent)
     local random = Random.new(props.Seed or 73)
     local groups = {}
-    for index = 1, props.Groups or 7 do
-        local group = create("CanvasGroup", {
-            Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 1, BorderSizePixel = 0, GroupTransparency = 1, ZIndex = zIndex,
-        }, holder)
-        create("UIGradient", { Rotation = props.Rotation or 90, Transparency = props.Mask }, group)
-        groups[index] = {
-            Frame = group, Speed = random:NextNumber(0.6, 1.6), Phase = random:NextNumber(0, math.pi * 2),
-            Floor = random:NextNumber(0.1, 0.2), Peak = random:NextNumber(0.78, 1),
-        }
-    end
-    local spacing, inset, size = props.Spacing or 14, props.Inset or 9, props.DotSize or 3
-    local columns = math.max(1, math.floor((props.Width - inset * 2) / spacing) + 1)
-    local rows = math.max(1, math.floor((props.Height - inset * 2) / spacing) + 1)
-    local startX = math.floor((props.Width - (columns - 1) * spacing) / 2)
-    for row = 0, rows - 1 do
-        for column = 0, columns - 1 do
-            local dot = create("Frame", {
-                AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(startX + column * spacing, inset + row * spacing),
-                Size = UDim2.fromOffset(size, size), BackgroundColor3 = Role[props.Role or "accent"], BorderSizePixel = 0, ZIndex = zIndex,
-            }, groups[random:NextInteger(1, #groups)].Frame)
-            corner(dot, UDim.new(1, 0))
+    local built, problem = pcall(function()
+        for index = 1, props.Groups or 7 do
+            local group = create("CanvasGroup", {
+                Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 1, BorderSizePixel = 0, GroupTransparency = 1, ZIndex = zIndex,
+            }, holder)
+            create("UIGradient", { Rotation = props.Rotation or 90, Transparency = props.Mask }, group)
+            groups[index] = {
+                Frame = group, Speed = random:NextNumber(0.6, 1.6), Phase = random:NextNumber(0, math.pi * 2),
+                Floor = random:NextNumber(0.1, 0.2), Peak = random:NextNumber(0.78, 1),
+            }
         end
+        local spacing, inset, size = props.Spacing or 14, props.Inset or 9, props.DotSize or 3
+        local columns = math.max(1, math.floor((props.Width - inset * 2) / spacing) + 1)
+        local rows = math.max(1, math.floor((props.Height - inset * 2) / spacing) + 1)
+        local startX = math.floor((props.Width - (columns - 1) * spacing) / 2)
+        for row = 0, rows - 1 do
+            for column = 0, columns - 1 do
+                local dot = create("Frame", {
+                    AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(startX + column * spacing, inset + row * spacing),
+                    Size = UDim2.fromOffset(size, size), BackgroundColor3 = Role[props.Role or "accent"], BorderSizePixel = 0, ZIndex = zIndex,
+                }, groups[random:NextInteger(1, #groups)].Frame)
+                corner(dot, UDim.new(1, 0))
+            end
+        end
+    end)
+    if not built then
+        holder:Destroy()
+        error(problem, 0)
     end
     return holder, groups
 end
@@ -633,6 +671,7 @@ function Window:_scaleLimits()
 end
 
 function Window:SetUserScale(scale, instant)
+    if not self.CanScale then return nil end
     if scale == nil then
         self.UserScale = nil
     else
@@ -855,7 +894,12 @@ local NoticeIcons = { success = "circle-check", warning = "triangle-alert", erro
 
 local function noticeOffscreen(window)
     local scale = window.View.NotificationScale and window.View.NotificationScale.Scale or 1
-    return UDim2.new(0, viewportSize().X / math.max(scale, 0.01), 1, 0)
+    return UDim2.new(0, viewportSize().X / math.max(scale, 0.01), window.M.Compact and 0 or 1, 0)
+end
+
+local function topInset()
+    local ok, inset = pcall(function() return getService.GuiService:GetGuiInset() end)
+    return ok and typeof(inset) == "Vector2" and inset.Y or 58
 end
 
 function Window:DismissNotification(entry)
@@ -881,15 +925,18 @@ end
 
 function Window:_notificationList()
     if self.View.Notifications then return self.View.Notifications end
+    local top = self.M.Compact
     local list = create("Frame", {
-        Name = "Notifications", AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -18, 1, -18),
+        Name = "Notifications", AnchorPoint = Vector2.new(1, top and 0 or 1),
+        Position = top and UDim2.new(1, -12, 0, topInset() + 8) or UDim2.new(1, -18, 1, -18),
         Size = UDim2.new(1, -36, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
         BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 100,
     }, self.View.Gui)
     create("UISizeConstraint", { MaxSize = Vector2.new(350, math.huge) }, list)
     create("UIListLayout", {
         Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder,
-        HorizontalAlignment = Enum.HorizontalAlignment.Right, VerticalAlignment = Enum.VerticalAlignment.Bottom,
+        HorizontalAlignment = Enum.HorizontalAlignment.Right,
+        VerticalAlignment = top and Enum.VerticalAlignment.Top or Enum.VerticalAlignment.Bottom,
     }, list)
     self.View.NotificationScale = create("UIScale", { Scale = self.M.Compact and (self.ScaleValue or 0.85) or 1 }, list)
     self.View.Notifications = list
@@ -916,20 +963,21 @@ function Window:Notify(options)
         LayoutOrder = self.NotificationOrder,
     }, list)
     local card = create("Frame", {
-        AnchorPoint = Vector2.new(0, 1), Position = noticeOffscreen(self), Size = UDim2.new(1, 0, 0, 80),
+        AnchorPoint = Vector2.new(0, self.M.Compact and 0 or 1), Position = noticeOffscreen(self), Size = UDim2.new(1, 0, 0, 80),
         BackgroundColor3 = Role.surface, BackgroundTransparency = 0.02, BorderSizePixel = 0, Active = true,
     }, holder)
     corner(card, UDim.new(0, 14))
     stroke(card, "stroke")
     local dotWidth = 132
-    local _, noticeDots = dotField(card, {
+    local dotsOk, _, noticeDots = pcall(dotField, card, {
         Name = "Dots", Position = UDim2.new(1, -dotWidth, 0, 34), Size = UDim2.new(0, dotWidth, 1, -54),
-        Width = dotWidth, Height = 160, Spacing = 12, Inset = 7, DotSize = 3, Groups = 3, Seed = 11 + self.NotificationOrder * 7,
-        Role = toneRoleName, Rotation = 0, ZIndex = 1,
+        Width = dotWidth, Height = 160, Spacing = 12, Inset = 7, DotSize = 3, Groups = self.M.Compact and 2 or 3,
+        Seed = 11 + self.NotificationOrder * 7, Role = toneRoleName, Rotation = 0, ZIndex = 1,
         Mask = NumberSequence.new({
             NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.42, 0.94), NumberSequenceKeypoint.new(1, 0.2),
         }),
     })
+    if not dotsOk or type(noticeDots) ~= "table" then noticeDots = {} end
     local body = create("Frame", {
         Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, ZIndex = 2,
     }, card)
@@ -1043,7 +1091,7 @@ function Window:Notify(options)
         fitCard()
         entry.Shown = true
         tween(holder, Theme.tweenNoticeIn, { Size = UDim2.new(1, 0, 0, measure()) })
-        tween(card, Theme.tweenNoticeIn, { Position = UDim2.new(0, 0, 1, 0) })
+        tween(card, Theme.tweenNoticeIn, { Position = UDim2.new(0, 0, self.M.Compact and 0 or 1, 0) })
         entry.ProgressTween:Play()
     end)
     return entry
@@ -2201,7 +2249,7 @@ local function buildDotMatrix(window)
     local height = M.Header + M.Nav + 48
     view.DotMatrix, view.DotGroups = dotField(view.Window, {
         Name = "DotMatrix", Size = UDim2.new(1, 0, 0, height), Width = M.Width, Height = height,
-        Spacing = M.Compact and 16 or 14, Inset = 9, DotSize = 3, Groups = 7, Seed = 73, Role = "accent", Rotation = 90,
+        Spacing = M.Compact and 16 or 14, Inset = 9, DotSize = 3, Groups = M.Compact and 4 or 7, Seed = 73, Role = "accent", Rotation = 90,
         Visible = window.Options.DotMatrix ~= false, ZIndex = 2,
         Mask = NumberSequence.new({
             NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.45, 0.3), NumberSequenceKeypoint.new(0.8, 0.82),
@@ -2242,12 +2290,21 @@ local function buildWindow(window)
     local view, options, M = window.View, window.Options, window.M
     local parent = guiParent()
     local guiName = tostring(options.GuiName or "ZelqynHubWindow")
-    local old = parent:FindFirstChild(guiName)
-    if old then old:Destroy() end
+    local player = Players.LocalPlayer
+    local playerGui = player and player:FindFirstChildOfClass("PlayerGui")
+    for _, container in ipairs({ parent, playerGui }) do
+        local old = container and container:FindFirstChild(guiName)
+        if old then pcall(function() old:Destroy() end) end
+    end
     view.Gui = create("ScreenGui", {
         Name = guiName, ResetOnSpawn = false, ZIndexBehavior = Enum.ZIndexBehavior.Sibling, IgnoreGuiInset = true,
         DisplayOrder = 50,
-    }, parent)
+    })
+    local parented = pcall(function() view.Gui.Parent = parent end)
+    if not parented or view.Gui.Parent == nil then
+        playerGui = playerGui or (player and player:WaitForChild("PlayerGui", 10))
+        if playerGui then view.Gui.Parent = playerGui end
+    end
     view.Shadow = create("ImageLabel", {
         Name = "Shadow", BackgroundTransparency = 1, BorderSizePixel = 0, Image = "rbxassetid://6014261993",
         ImageColor3 = Role.shadow, ImageTransparency = 0.35, ScaleType = Enum.ScaleType.Slice,
@@ -2289,7 +2346,10 @@ local function buildWindow(window)
             NumberSequenceKeypoint.new(0, 0.9), NumberSequenceKeypoint.new(0.45, 0.965), NumberSequenceKeypoint.new(1, 1),
         }),
     }, sheen)
-    buildDotMatrix(window)
+    if not pcall(buildDotMatrix, window) and view.DotMatrix then
+        pcall(function() view.DotMatrix:Destroy() end)
+        view.DotMatrix, view.DotGroups = nil, nil
+    end
     local border = stroke(view.Window, "strokeStrong")
     create("UIGradient", {
         Rotation = 90,
@@ -2396,7 +2456,7 @@ local function buildWindow(window)
         TextSize = 12, TextColor3 = Role.text, ZIndex = 61,
     })
 
-    buildResizeGrip(window)
+    if window.CanScale then buildResizeGrip(window) end
 
     view.Reopen = create("TextButton", {
         AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 12), Size = UDim2.new(0, 0, 0, 38),
@@ -2489,33 +2549,35 @@ local function wireWindow(window)
         dragging = false
         safeCall(options.OnPositionChanged, view.Window.Position)
     end)
-    local resizing, resizeStart, scaleStart, sizeStart = false, nil, nil, nil
-    local function gripGlow(active)
-        for _, dot in ipairs(view.GripDots) do tween(dot, Theme.tweenFast, { BackgroundTransparency = active and 0.08 or 0.5 }) end
+    if view.ResizeGrip then
+        local resizing, resizeStart, scaleStart, sizeStart = false, nil, nil, nil
+        local function gripGlow(active)
+            for _, dot in ipairs(view.GripDots) do tween(dot, Theme.tweenFast, { BackgroundTransparency = active and 0.08 or 0.5 }) end
+        end
+        connect(window, view.ResizeGrip.MouseEnter, function() gripGlow(true) end)
+        connect(window, view.ResizeGrip.MouseLeave, function()
+            if not resizing then gripGlow(false) end
+        end)
+        connect(window, view.ResizeGrip.InputBegan, function(input)
+            if input.UserInputType ~= Enum.UserInputType.MouseButton1 and input.UserInputType ~= Enum.UserInputType.Touch then return end
+            resizing, resizeStart, scaleStart, sizeStart = true, input.Position, view.Scale.Scale, view.Window.AbsoluteSize
+            gripGlow(true)
+        end)
+        connect(window, UserInputService.InputChanged, function(input)
+            if not resizing then return end
+            if input.UserInputType ~= Enum.UserInputType.MouseMovement and input.UserInputType ~= Enum.UserInputType.Touch then return end
+            local delta = input.Position - resizeStart
+            local ratio = ((sizeStart.X + delta.X) / math.max(sizeStart.X, 1) + (sizeStart.Y + delta.Y) / math.max(sizeStart.Y, 1)) / 2
+            window:SetUserScale(scaleStart * ratio, true)
+        end)
+        connect(window, UserInputService.InputEnded, function(input)
+            if not resizing then return end
+            if input.UserInputType ~= Enum.UserInputType.MouseButton1 and input.UserInputType ~= Enum.UserInputType.Touch then return end
+            resizing = false
+            gripGlow(false)
+            safeCall(options.OnScaleChanged, window.UserScale)
+        end)
     end
-    connect(window, view.ResizeGrip.MouseEnter, function() gripGlow(true) end)
-    connect(window, view.ResizeGrip.MouseLeave, function()
-        if not resizing then gripGlow(false) end
-    end)
-    connect(window, view.ResizeGrip.InputBegan, function(input)
-        if input.UserInputType ~= Enum.UserInputType.MouseButton1 and input.UserInputType ~= Enum.UserInputType.Touch then return end
-        resizing, resizeStart, scaleStart, sizeStart = true, input.Position, view.Scale.Scale, view.Window.AbsoluteSize
-        gripGlow(true)
-    end)
-    connect(window, UserInputService.InputChanged, function(input)
-        if not resizing then return end
-        if input.UserInputType ~= Enum.UserInputType.MouseMovement and input.UserInputType ~= Enum.UserInputType.Touch then return end
-        local delta = input.Position - resizeStart
-        local ratio = ((sizeStart.X + delta.X) / math.max(sizeStart.X, 1) + (sizeStart.Y + delta.Y) / math.max(sizeStart.Y, 1)) / 2
-        window:SetUserScale(scaleStart * ratio, true)
-    end)
-    connect(window, UserInputService.InputEnded, function(input)
-        if not resizing then return end
-        if input.UserInputType ~= Enum.UserInputType.MouseButton1 and input.UserInputType ~= Enum.UserInputType.Touch then return end
-        resizing = false
-        gripGlow(false)
-        safeCall(options.OnScaleChanged, window.UserScale)
-    end)
     local toggleKey = options.ToggleKey
     if typeof(toggleKey) == "EnumItem" then
         connect(window, UserInputService.InputBegan, function(input, processed)
@@ -2575,17 +2637,19 @@ function Library.CreateWindow(options)
     if Library.Active then Library.Active:Destroy() end
     options = type(options) == "table" and options or {}
     if type(options.Theme) == "string" and Themes[options.Theme] then Library.SetTheme(options.Theme, true) end
-    local compact = Library.IsTouch or options.Compact == true
+    local screen = viewportSize()
+    local compact = options.Compact == true or (options.Compact ~= false and (Library.IsTouch or math.min(screen.X, screen.Y) < 560))
     local window = setmetatable({
         Options = options, Connections = {}, Tabs = {}, Dropdowns = {}, Searchable = {}, Cards = {}, ThemeHooks = {},
         Notifications = {}, NotificationKeys = {}, NotificationOrder = 0, CardTransparency = Theme.cardTransparency,
         View = {}, Minimized = false, Visible = true, Destroyed = false, SearchQuery = "", StatusText = "Online",
-        M = compact and Library.Profiles.Touch or Library.Profiles.Desktop,
+        M = compact and Library.Profiles.Touch or Library.Profiles.Desktop, CanScale = not compact,
     }, Window)
     Library.Active = window
+    loadIconSheet()
     buildWindow(window)
     wireWindow(window)
-    if tonumber(options.Scale) then
+    if window.CanScale and tonumber(options.Scale) then
         local low, high = window:_scaleLimits()
         window.UserScale = math.clamp(tonumber(options.Scale), low, high)
     end
