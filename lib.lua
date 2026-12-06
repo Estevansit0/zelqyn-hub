@@ -12,6 +12,7 @@ local RunService = getService.RunService
 local CoreGui = getService.CoreGui
 local Workspace = getService.Workspace
 local Players = getService.Players
+local TextService = getService.TextService
 
 local lucideSheetData
 local LucideCell, LucideStride, LucideColumns = 48, 52, 16
@@ -75,7 +76,7 @@ loadThemeValues(Themes.Lavender)
 
 local Library = {
     Name = "Zelqyn Hub",
-    Version = "36",
+    Version = "37",
     IsTouch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled,
     Active = nil,
     Theme = Theme,
@@ -672,48 +673,6 @@ function Window:SelectTab(target, instant)
     self:Resize(instant)
 end
 
-function Window:_applySearch(query)
-    query = string.lower(tostring(query or "")):match("^%s*(.-)%s*$")
-    self.SearchQuery = query
-    local hits = {}
-    for _, entry in ipairs(self.Searchable) do
-        local match = query == "" or entry.Text:find(query, 1, true) ~= nil or entry.Section.SearchTitle:find(query, 1, true) ~= nil
-        local shown = match and not entry.Hidden
-        entry.Card.Visible = shown
-        if shown then hits[entry.Tab] = (hits[entry.Tab] or 0) + 1 end
-    end
-    for _, tab in ipairs(self.Tabs) do
-        for _, section in ipairs(tab.Sections) do
-            local any = false
-            for _, entry in ipairs(section.Entries) do
-                if entry.Card.Visible then
-                    any = true
-                    break
-                end
-            end
-            section.Frame.Visible = query == "" or any
-            if query ~= "" and any and section.Collapsed then
-                section.ExpandedBySearch = true
-                section:SetCollapsed(false, true)
-            elseif query == "" and section.ExpandedBySearch then
-                section.ExpandedBySearch = false
-                section:SetCollapsed(true, true)
-            end
-        end
-        tab.Dimmed = query ~= "" and not hits[tab]
-    end
-    local target = self.ActiveTab
-    if query ~= "" and not hits[target] then
-        for _, tab in ipairs(self.Tabs) do
-            if hits[tab] then
-                target = tab
-                break
-            end
-        end
-    end
-    self:SelectTab(target, true)
-end
-
 function Window:_refreshTitle()
     local title = tostring(self.Options.Title or Library.Name)
     local head, tail = title:match("^(.-)(%.[^%.]+)$")
@@ -804,7 +763,12 @@ function Window:_showTooltip(anchor, text)
     local position = (anchor.AbsolutePosition - origin) / scale
     local size = anchor.AbsoluteSize / scale
     self.View.TooltipText.Text = text
-    tip.Position = UDim2.fromOffset(position.X + size.X / 2, position.Y + size.Y + 6)
+    local ok, bounds = pcall(function()
+        return TextService:GetTextSize(text, 12, Enum.Font.GothamMedium, Vector2.new(1000, 40))
+    end)
+    local width = (ok and bounds.X or #text * 7) + 22
+    local x = math.clamp(position.X + size.X / 2, width / 2 + 8, math.max(width / 2 + 8, self.M.Width - width / 2 - 8))
+    tip.Position = UDim2.fromOffset(x, position.Y + size.Y + 6)
     tip.Visible = true
 end
 
@@ -2121,16 +2085,64 @@ local function roundButton(window, parent, icon, order, size)
         Color = Role.muted, ZIndex = 7,
     })
     connect(window, button.MouseEnter, function()
+        if button:GetAttribute("Armed") then return end
         setRole(button, "BackgroundColor3", "surfaceHover")
         setRole(outline, "Color", "strokeStrong")
-        if not button:GetAttribute("Armed") then setRole(glyph, iconColorProperty(glyph), "text") end
+        setRole(glyph, iconColorProperty(glyph), "text")
     end)
     connect(window, button.MouseLeave, function()
+        if button:GetAttribute("Armed") then return end
         setRole(button, "BackgroundColor3", "field")
-        setRole(outline, "Color", button:GetAttribute("Armed") and "danger" or "stroke")
-        if not button:GetAttribute("Armed") then setRole(glyph, iconColorProperty(glyph), "muted") end
+        setRole(outline, "Color", "stroke")
+        setRole(glyph, iconColorProperty(glyph), "muted")
     end)
     return button, glyph, outline
+end
+
+local function buildDotMatrix(window)
+    local view, M = window.View, window.M
+    local spacing = M.Compact and 16 or 14
+    local height = M.Header + M.Nav + 48
+    local holder = create("Frame", {
+        Name = "DotMatrix", Size = UDim2.new(1, 0, 0, height), BackgroundTransparency = 1, BorderSizePixel = 0,
+        Visible = window.Options.DotMatrix ~= false, ZIndex = 2,
+    }, view.Window)
+    local random = Random.new(73)
+    local groups = {}
+    for index = 1, 7 do
+        local group = create("CanvasGroup", {
+            Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 1, BorderSizePixel = 0, GroupTransparency = 1, ZIndex = 2,
+        }, holder)
+        create("UIGradient", {
+            Rotation = 90,
+            Transparency = NumberSequence.new({
+                NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.45, 0.3), NumberSequenceKeypoint.new(0.8, 0.82),
+                NumberSequenceKeypoint.new(1, 1),
+            }),
+        }, group)
+        groups[index] = {
+            Frame = group, Speed = random:NextNumber(0.6, 1.6), Phase = random:NextNumber(0, math.pi * 2),
+            Floor = random:NextNumber(0.1, 0.2), Peak = random:NextNumber(0.78, 1),
+        }
+    end
+    local columns = math.floor((M.Width - 20) / spacing) + 1
+    local rows = math.floor((height - 10) / spacing) + 1
+    local startX = math.floor((M.Width - (columns - 1) * spacing) / 2)
+    for row = 0, rows - 1 do
+        for column = 0, columns - 1 do
+            local group = groups[random:NextInteger(1, #groups)]
+            local dot = create("Frame", {
+                AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(startX + column * spacing, 9 + row * spacing),
+                Size = UDim2.fromOffset(3, 3), BackgroundColor3 = Role.accent, BorderSizePixel = 0, ZIndex = 2,
+            }, group.Frame)
+            corner(dot, UDim.new(1, 0))
+        end
+    end
+    view.DotMatrix, view.DotGroups = holder, groups
+end
+
+function Window:SetDotMatrix(enabled)
+    if self.View.DotMatrix then self.View.DotMatrix.Visible = enabled ~= false end
 end
 
 local function buildWindow(window)
@@ -2184,6 +2196,7 @@ local function buildWindow(window)
             NumberSequenceKeypoint.new(0, 0.9), NumberSequenceKeypoint.new(0.45, 0.965), NumberSequenceKeypoint.new(1, 1),
         }),
     }, sheen)
+    buildDotMatrix(window)
     local border = stroke(view.Window, "strokeStrong")
     create("UIGradient", {
         Rotation = 90,
@@ -2265,60 +2278,13 @@ local function buildWindow(window)
     }, view.Window)
     local navHeight = M.Nav - 14
     view.TabRow = create("Frame", {
-        Position = UDim2.new(0, M.Pad, 0, 4), Size = UDim2.new(1, -(M.Pad * 2 + navHeight + 8), 0, navHeight),
+        Position = UDim2.new(0, M.Pad, 0, 4), Size = UDim2.new(1, -M.Pad * 2, 0, navHeight),
         BackgroundTransparency = 1, ZIndex = 4,
     }, view.Nav)
     create("UIListLayout", {
         FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder,
         VerticalAlignment = Enum.VerticalAlignment.Center,
     }, view.TabRow)
-    view.SearchButton = create("TextButton", {
-        AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -M.Pad, 0, 4), Size = UDim2.fromOffset(navHeight, navHeight),
-        BackgroundColor3 = Role.field, BorderSizePixel = 0, AutoButtonColor = false, Text = "", ZIndex = 6,
-    }, view.Nav)
-    corner(view.SearchButton, UDim.new(0, 10))
-    local searchStroke = stroke(view.SearchButton, "stroke")
-    local searchIcon = iconObject(view.SearchButton, "search", {
-        AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(17, 17),
-        Color = Role.muted, ZIndex = 7,
-    })
-    connect(window, view.SearchButton.MouseEnter, function()
-        setRole(view.SearchButton, "BackgroundColor3", "fieldHover")
-        setRole(searchStroke, "Color", "strokeStrong")
-        setRole(searchIcon, iconColorProperty(searchIcon), "text")
-        window:_showTooltip(view.SearchButton, "Search")
-    end)
-    connect(window, view.SearchButton.MouseLeave, function()
-        setRole(view.SearchButton, "BackgroundColor3", "field")
-        setRole(searchStroke, "Color", "stroke")
-        setRole(searchIcon, iconColorProperty(searchIcon), "muted")
-        window:_hideTooltip()
-    end)
-    view.SearchBar = create("Frame", {
-        Position = UDim2.new(0, M.Pad, 0, 4), Size = UDim2.new(1, -M.Pad * 2, 0, navHeight), BackgroundColor3 = Role.field,
-        BorderSizePixel = 0, Visible = false, ZIndex = 8,
-    }, view.Nav)
-    corner(view.SearchBar, UDim.new(0, 10))
-    stroke(view.SearchBar, "accent", 1, 0.35)
-    iconObject(view.SearchBar, "search", {
-        AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 12, 0.5, 0), Size = UDim2.fromOffset(16, 16),
-        Color = Role.accent, ZIndex = 9,
-    })
-    view.SearchBox = create("TextBox", {
-        Position = UDim2.new(0, 38, 0, 0), Size = UDim2.new(1, -80, 1, 0), BackgroundTransparency = 1, BorderSizePixel = 0,
-        ClearTextOnFocus = false, FontFace = Fonts.Medium, TextSize = M.Text - 1, TextColor3 = Role.text, Text = "",
-        PlaceholderText = "Search settings...", PlaceholderColor3 = Role.dim, TextXAlignment = Enum.TextXAlignment.Left,
-        ClipsDescendants = true, ZIndex = 9,
-    }, view.SearchBar)
-    view.SearchClose = create("TextButton", {
-        AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -6, 0.5, 0), Size = UDim2.fromOffset(navHeight - 10, navHeight - 10),
-        BackgroundColor3 = Role.surfaceHover, BackgroundTransparency = 1, BorderSizePixel = 0, AutoButtonColor = false, Text = "", ZIndex = 9,
-    }, view.SearchBar)
-    corner(view.SearchClose, UDim.new(0, 8))
-    iconObject(view.SearchClose, "x", {
-        AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(14, 14),
-        Color = Role.muted, ZIndex = 10,
-    })
 
     view.Content = create("Frame", {
         Position = UDim2.new(0, 0, 0, M.Header + M.Nav), Size = UDim2.new(1, 0, 1, -(M.Header + M.Nav)),
@@ -2372,40 +2338,28 @@ end
 local function wireWindow(window)
     local view, options = window.View, window.Options
     connect(window, view.MinimizeButton.Activated, function() window:SetMinimized(not window.Minimized) end)
-    local function setSearchOpen(open)
-        view.SearchBar.Visible = open
-        view.TabRow.Visible = not open
-        view.SearchButton.Visible = not open
-        window:_hideTooltip()
-        if open then
-            if window.Minimized then window:SetMinimized(false) end
-            view.SearchBox:CaptureFocus()
-        else
-            view.SearchBox.Text = ""
-            window:_applySearch("")
-        end
-    end
-    connect(window, view.SearchButton.Activated, function() setSearchOpen(true) end)
-    connect(window, view.SearchClose.Activated, function() setSearchOpen(false) end)
-    connect(window, view.SearchClose.MouseEnter, function() tween(view.SearchClose, Theme.tweenFast, { BackgroundTransparency = 0 }) end)
-    connect(window, view.SearchClose.MouseLeave, function() tween(view.SearchClose, Theme.tweenFast, { BackgroundTransparency = 1 }) end)
-    connect(window, view.SearchBox:GetPropertyChangedSignal("Text"), function() window:_applySearch(view.SearchBox.Text) end)
-    local closeArmed = false
+    local closeArmed, armToken = false, 0
     local function disarm()
         closeArmed = false
         view.CloseButton:SetAttribute("Armed", false)
         setRole(view.CloseIcon, iconColorProperty(view.CloseIcon), "muted")
         setRole(view.CloseStroke, "Color", "stroke")
+        setRole(view.CloseButton, "BackgroundColor3", "field")
+        tween(view.CloseButton, Theme.tweenFast, { BackgroundTransparency = 0 })
     end
     connect(window, view.CloseButton.Activated, function()
         if not closeArmed then
             closeArmed = true
+            armToken = armToken + 1
+            local token = armToken
             view.CloseButton:SetAttribute("Armed", true)
             setRole(view.CloseIcon, iconColorProperty(view.CloseIcon), "danger")
             setRole(view.CloseStroke, "Color", "danger")
+            setRole(view.CloseButton, "BackgroundColor3", "danger")
+            tween(view.CloseButton, Theme.tweenFast, { BackgroundTransparency = 0.82 })
             window:_showTooltip(view.CloseButton, "Click again to close")
             task.delay(2.5, function()
-                if not window.Destroyed and closeArmed then
+                if not window.Destroyed and closeArmed and armToken == token then
                     disarm()
                     window:_hideTooltip()
                 end
@@ -2413,6 +2367,7 @@ local function wireWindow(window)
             return
         end
         disarm()
+        window:_hideTooltip()
         if options.OnClose then safeCall(options.OnClose) else window:Destroy() end
     end)
     connect(window, view.CloseButton.MouseLeave, function()
@@ -2454,9 +2409,19 @@ local function wireWindow(window)
             end
         end)
     end
-    connect(window, RunService.Heartbeat, function()
+    local dotElapsed = 0
+    connect(window, RunService.Heartbeat, function(delta)
         if not view.Gui.Enabled or not view.Window.Visible then return end
-        view.StatusDot.BackgroundTransparency = 0.12 * (0.5 + 0.5 * math.sin(os.clock() * 3.2)) * 3
+        local now = os.clock()
+        view.StatusDot.BackgroundTransparency = 0.36 * (0.5 + 0.5 * math.sin(now * 3.2))
+        if not view.DotMatrix or not view.DotMatrix.Visible then return end
+        dotElapsed = dotElapsed + delta
+        if dotElapsed < 1 / 30 then return end
+        dotElapsed = 0
+        for _, group in ipairs(view.DotGroups) do
+            local wave = 0.5 + 0.5 * math.sin(now * group.Speed + group.Phase)
+            group.Frame.GroupTransparency = 1 - (group.Floor + (group.Peak - group.Floor) * wave * wave)
+        end
     end)
 end
 
