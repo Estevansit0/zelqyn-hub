@@ -1,4 +1,4 @@
---XD123
+--XD1345
 local cloneref = cloneref or function(object) return object end
 local getService = setmetatable({}, {
     __index = function(self, serviceName)
@@ -77,7 +77,7 @@ loadThemeValues(Themes.Lavender)
 
 local Library = {
     Name = "Zelqyn Hub",
-    Version = "42",
+    Version = "43",
     IsTouch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled,
     Active = nil,
     Theme = Theme,
@@ -2058,8 +2058,62 @@ local function buildChat(window, host, props)
         return connection
     end
     local top, height = props.Top or 34, props.Height or 220
+    local peopleHeight = props.People and 68 or 0
+    local listTop = top + peopleHeight
+    local avatarsOn = props.Avatars ~= false
+    local avatarAssets, avatarLabels = {}, {}
+    local function avatarCircle(parent, key, name, size, extra)
+        local values = { Size = UDim2.fromOffset(size, size), BackgroundColor3 = Role.raised, BorderSizePixel = 0, ZIndex = 7 }
+        for property, value in pairs(extra or {}) do values[property] = value end
+        local holder = create("Frame", values, parent)
+        corner(holder, UDim.new(1, 0))
+        local letter = string.match(tostring(name or ""), "%w") or "?"
+        label(holder, string.upper(letter), {
+            Size = UDim2.fromScale(1, 1), Position = UDim2.new(), FontFace = Fonts.Bold, TextSize = math.floor(size * 0.45),
+            TextColor3 = Role.textSoft, TextXAlignment = Enum.TextXAlignment.Center, ZIndex = values.ZIndex + 1,
+        })
+        local image = create("ImageLabel", {
+            Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, Image = "", ScaleType = Enum.ScaleType.Crop,
+            ZIndex = values.ZIndex + 2,
+        }, holder)
+        corner(image, UDim.new(1, 0))
+        if key ~= nil then
+            key = tostring(key)
+            avatarLabels[key] = avatarLabels[key] or {}
+            table.insert(avatarLabels[key], image)
+            if avatarAssets[key] then image.Image = avatarAssets[key] end
+        end
+        return holder, image
+    end
+    local peopleFrame, peopleTitle, peopleList, peopleEmpty
+    if props.People then
+        peopleFrame = create("Frame", {
+            Position = UDim2.new(0, 10, 0, top), Size = UDim2.new(1, -20, 0, peopleHeight - 6), BackgroundColor3 = Role.field,
+            BorderSizePixel = 0, ZIndex = 5,
+        }, host)
+        corner(peopleFrame, UDim.new(0, 9))
+        stroke(peopleFrame, "stroke")
+        peopleTitle = label(peopleFrame, "ONLINE NOW", {
+            Position = UDim2.new(0, 11, 0, 5), Size = UDim2.new(1, -22, 0, 13), FontFace = Fonts.Bold, TextSize = 10,
+            TextColor3 = Role.dim, ZIndex = 6,
+        })
+        peopleList = create("ScrollingFrame", {
+            Position = UDim2.new(0, 5, 0, 19), Size = UDim2.new(1, -10, 1, -21), BackgroundTransparency = 1, BorderSizePixel = 0,
+            ScrollBarThickness = 2, ScrollBarImageColor3 = Role.strokeStrong, ScrollingDirection = Enum.ScrollingDirection.X,
+            AutomaticCanvasSize = Enum.AutomaticSize.X, CanvasSize = UDim2.new(), ZIndex = 6,
+        }, peopleFrame)
+        create("UIListLayout", {
+            FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 2), SortOrder = Enum.SortOrder.LayoutOrder,
+            VerticalAlignment = Enum.VerticalAlignment.Center,
+        }, peopleList)
+        peopleEmpty = label(peopleList, "Nobody is online right now", {
+            Size = UDim2.new(0, 0, 1, 0), AutomaticSize = Enum.AutomaticSize.X, Position = UDim2.new(), TextSize = 12,
+            TextColor3 = Role.dim, LayoutOrder = 100000, ZIndex = 7,
+        })
+        padding(peopleEmpty, 6, 6, 0, 0)
+    end
     local scroll = create("ScrollingFrame", {
-        Position = UDim2.new(0, 10, 0, top), Size = UDim2.new(1, -20, 0, height), BackgroundColor3 = Role.field, BorderSizePixel = 0,
+        Position = UDim2.new(0, 10, 0, listTop), Size = UDim2.new(1, -20, 0, height), BackgroundColor3 = Role.field, BorderSizePixel = 0,
         ScrollBarThickness = 3, ScrollBarImageColor3 = Role.strokeStrong, ScrollBarImageTransparency = 0.2,
         AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(), ScrollingDirection = Enum.ScrollingDirection.Y,
         ClipsDescendants = true, ZIndex = 5,
@@ -2072,7 +2126,7 @@ local function buildChat(window, host, props)
         Size = UDim2.new(1, 0, 0, 30), Position = UDim2.new(), TextSize = 13, TextColor3 = Role.dim,
         TextXAlignment = Enum.TextXAlignment.Center, LayoutOrder = 0, ZIndex = 6,
     })
-    local inputTop = top + height + 8
+    local inputTop = listTop + height + 8
     local field, box = inputField(window, host, {
         Placeholder = props.Placeholder or "Write a message...", TextSize = M.Text - 1,
     }, UDim2.new(0, 10 + M.Field + 6, 0, inputTop), UDim2.new(1, -(20 + (M.Field + 6) * 2), 0, M.Field))
@@ -2115,7 +2169,7 @@ local function buildChat(window, host, props)
         end)
     end
     local lock = create("Frame", {
-        Position = UDim2.new(0, 10, 0, top), Size = UDim2.new(1, -20, 0, height + 8 + M.Field), BackgroundColor3 = Role.field,
+        Position = UDim2.new(0, 10, 0, top), Size = UDim2.new(1, -20, 0, peopleHeight + height + 8 + M.Field), BackgroundColor3 = Role.field,
         BorderSizePixel = 0, Active = true, Visible = false, ZIndex = 40,
     }, host)
     corner(lock, UDim.new(0, 10))
@@ -2174,7 +2228,7 @@ local function buildChat(window, host, props)
         end
     end)
     local function mediaSize(width, height)
-        local available = scroll.AbsoluteWindowSize.X / effectiveScale() - 30
+        local available = scroll.AbsoluteWindowSize.X / effectiveScale() - 30 - (avatarsOn and 40 or 0)
         local maxWidth = math.max(110, math.min(props.MediaWidth or 220, available))
         width, height = tonumber(width) or maxWidth, tonumber(height) or math.floor(maxWidth * 0.6)
         local fit = math.min(maxWidth / math.max(width, 1), 160 / math.max(height, 1), 1.5)
@@ -2187,8 +2241,28 @@ local function buildChat(window, host, props)
         local row = create("Frame", {
             Size = UDim2.new(1, -4, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, LayoutOrder = order, ZIndex = 6,
         }, scroll)
-        create("UIListLayout", { Padding = UDim.new(0, 3), SortOrder = Enum.SortOrder.LayoutOrder }, row)
         local handle = { Frame = row, Message = message }
+        local body = row
+        local clickable = props.OnName ~= nil and not message.Mine and message.Clickable ~= false and not message.System
+        if avatarsOn and not message.System then
+            local key = message.AvatarKey or message.Handle
+            local holder, image = avatarCircle(row, key, message.Name, 30, { Position = UDim2.fromOffset(0, 1) })
+            if type(message.Avatar) == "string" and message.Avatar ~= "" then
+                image.Image = message.Avatar
+                if key ~= nil then avatarAssets[tostring(key)] = message.Avatar end
+            end
+            if clickable then
+                local hit = create("TextButton", {
+                    Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, Text = "", AutoButtonColor = false, ZIndex = 11,
+                }, holder)
+                hit.Activated:Connect(function() safeCall(props.OnName, message) end)
+            end
+            body = create("Frame", {
+                Position = UDim2.fromOffset(40, 0), Size = UDim2.new(1, -40, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
+                BackgroundTransparency = 1, ZIndex = 6,
+            }, row)
+        end
+        create("UIListLayout", { Padding = UDim.new(0, 3), SortOrder = Enum.SortOrder.LayoutOrder }, body)
         if message.System then
             label(row, text, {
                 Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, Position = UDim2.new(), FontFace = Fonts.Medium,
@@ -2197,12 +2271,11 @@ local function buildChat(window, host, props)
         else
             local head = create("Frame", {
                 Size = UDim2.new(1, 0, 0, 18), BackgroundTransparency = 1, LayoutOrder = 1, ZIndex = 7,
-            }, row)
+            }, body)
             create("UIListLayout", {
                 FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 7), SortOrder = Enum.SortOrder.LayoutOrder,
                 VerticalAlignment = Enum.VerticalAlignment.Center,
             }, head)
-            local clickable = props.OnName ~= nil and not message.Mine and message.Clickable ~= false
             local nameButton = create("TextButton", {
                 Size = UDim2.new(0, 0, 1, 0), AutomaticSize = Enum.AutomaticSize.X, BackgroundTransparency = 1, BorderSizePixel = 0,
                 AutoButtonColor = false, FontFace = Fonts.Bold, TextSize = 13, Text = tostring(message.Name or "User"),
@@ -2229,7 +2302,7 @@ local function buildChat(window, host, props)
                 })
             end
             if text ~= "" then
-                handle.Text = label(row, text, {
+                handle.Text = label(body, text, {
                     Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, Position = UDim2.new(), FontFace = Fonts.Medium,
                     TextSize = 13, TextColor3 = Role.text, TextWrapped = true, RichText = false, LayoutOrder = 2, ZIndex = 7,
                 })
@@ -2241,7 +2314,7 @@ local function buildChat(window, host, props)
                 media = create("ImageLabel", {
                     Size = mediaSize(width, height), BackgroundColor3 = Role.surface, BorderSizePixel = 0, ScaleType = Enum.ScaleType.Fit,
                     Image = "", LayoutOrder = 3, ZIndex = 7,
-                }, row)
+                }, body)
                 corner(media, UDim.new(0, 8))
             else
                 media.Size = mediaSize(width, height)
@@ -2284,10 +2357,64 @@ local function buildChat(window, host, props)
         empty.Visible = true
         stick = true
     end
+    function control:SetAvatar(key, asset)
+        if key == nil or type(asset) ~= "string" or asset == "" then return end
+        key = tostring(key)
+        avatarAssets[key] = asset
+        local alive = {}
+        for _, image in ipairs(avatarLabels[key] or {}) do
+            if image.Parent then
+                image.Image = asset
+                table.insert(alive, image)
+            end
+        end
+        avatarLabels[key] = alive
+    end
+    function control:SetPeople(list)
+        if not peopleList then return end
+        for _, child in ipairs(peopleList:GetChildren()) do
+            if child:GetAttribute("ZhPerson") then child:Destroy() end
+        end
+        list = type(list) == "table" and list or {}
+        local count, others = 0, 0
+        for index, person in ipairs(list) do
+            if type(person) == "table" then
+                count = count + 1
+                if not person.Mine then others = others + 1 end
+                local chip = create("TextButton", {
+                    Size = UDim2.fromOffset(54, 42), BackgroundTransparency = 1, BorderSizePixel = 0, AutoButtonColor = false, Text = "",
+                    LayoutOrder = index, ZIndex = 7,
+                }, peopleList)
+                chip:SetAttribute("ZhPerson", true)
+                local holder = avatarCircle(chip, person.Key, person.Name, 28, {
+                    AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 0), ZIndex = 8,
+                })
+                local dot = create("Frame", {
+                    AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, 1, 1, 1), Size = UDim2.fromOffset(9, 9),
+                    BackgroundColor3 = Role.success, BorderSizePixel = 0, ZIndex = 12,
+                }, holder)
+                corner(dot, UDim.new(1, 0))
+                stroke(dot, "field", 2)
+                label(chip, person.Mine and "You" or tostring(person.Name or "User"), {
+                    Position = UDim2.new(0, 1, 0, 29), Size = UDim2.new(1, -2, 0, 13), TextSize = 10, FontFace = Fonts.Medium,
+                    TextColor3 = person.Mine and Role.accentText or Role.textSoft, TextXAlignment = Enum.TextXAlignment.Center,
+                    TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 8,
+                })
+                if type(person.Avatar) == "string" and person.Avatar ~= "" then self:SetAvatar(person.Key, person.Avatar) end
+                if props.OnName and not person.Mine then
+                    chip.Activated:Connect(function() safeCall(props.OnName, person) end)
+                end
+            end
+        end
+        peopleTitle.Text = count > 0 and ("ONLINE NOW  ·  " .. count) or "ONLINE NOW"
+        peopleEmpty.Text = count > 0 and "Only you right now" or "Nobody is online right now"
+        peopleEmpty.Visible = others == 0
+    end
     function control:SetLocked(text)
         self.Locked = type(text) == "string" and text ~= ""
         lock.Visible = self.Locked
         lockText.Text = self.Locked and text or ""
+        if peopleFrame then peopleFrame.Visible = not self.Locked end
         scroll.Visible = not self.Locked
         field.Visible = not self.Locked
         emojiButton.Visible = not self.Locked
@@ -2335,7 +2462,7 @@ function Section:Chat(options)
     local window = self.Window
     local M = window.M
     local height = options.Height or 220
-    local card = self:_card(height + 44 + M.Field + 10)
+    local card = self:_card(height + 44 + M.Field + 10 + (options.People and 68 or 0))
     sectionLabel(card, options.Title or "Chat", { Position = UDim2.new(0, 14, 0, 4), Size = UDim2.new(1, -170, 0, 30) })
     local status = label(card, "", {
         AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -14, 0, 4), Size = UDim2.new(0, 160, 0, 30),
@@ -2344,7 +2471,8 @@ function Section:Chat(options)
     })
     local chat = buildChat(window, card, {
         Top = 34, Height = height, Empty = options.Empty, Placeholder = options.Placeholder, Max = options.Max,
-        MaxLength = options.MaxLength, OnSend = options.OnSend, OnName = options.OnName,
+        MaxLength = options.MaxLength, OnSend = options.OnSend, OnName = options.OnName, People = options.People,
+        Avatars = options.Avatars,
     })
     local entry = window:_register(self, card, tostring(options.Title or "Chat"))
     local base = elementBase(entry, card)
