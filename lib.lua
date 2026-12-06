@@ -1,4 +1,3 @@
---xd
 local cloneref = cloneref or function(object) return object end
 local getService = setmetatable({}, {
     __index = function(self, serviceName)
@@ -77,7 +76,7 @@ loadThemeValues(Themes.Lavender)
 
 local Library = {
     Name = "Zelqyn Hub",
-    Version = "37",
+    Version = "38",
     IsTouch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled,
     Active = nil,
     Theme = Theme,
@@ -534,6 +533,47 @@ local function sectionLabel(parent, text, properties)
     return label(parent, values.Text, values)
 end
 
+local function dotField(parent, props)
+    local zIndex = props.ZIndex or 2
+    local holder = create("Frame", {
+        Name = props.Name or "Dots", Position = props.Position or UDim2.new(), Size = props.Size or UDim2.new(1, 0, 1, 0),
+        BackgroundTransparency = 1, BorderSizePixel = 0, Visible = props.Visible ~= false, ZIndex = zIndex,
+    }, parent)
+    local random = Random.new(props.Seed or 73)
+    local groups = {}
+    for index = 1, props.Groups or 7 do
+        local group = create("CanvasGroup", {
+            Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 1, BorderSizePixel = 0, GroupTransparency = 1, ZIndex = zIndex,
+        }, holder)
+        create("UIGradient", { Rotation = props.Rotation or 90, Transparency = props.Mask }, group)
+        groups[index] = {
+            Frame = group, Speed = random:NextNumber(0.6, 1.6), Phase = random:NextNumber(0, math.pi * 2),
+            Floor = random:NextNumber(0.1, 0.2), Peak = random:NextNumber(0.78, 1),
+        }
+    end
+    local spacing, inset, size = props.Spacing or 14, props.Inset or 9, props.DotSize or 3
+    local columns = math.max(1, math.floor((props.Width - inset * 2) / spacing) + 1)
+    local rows = math.max(1, math.floor((props.Height - inset * 2) / spacing) + 1)
+    local startX = math.floor((props.Width - (columns - 1) * spacing) / 2)
+    for row = 0, rows - 1 do
+        for column = 0, columns - 1 do
+            local dot = create("Frame", {
+                AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(startX + column * spacing, inset + row * spacing),
+                Size = UDim2.fromOffset(size, size), BackgroundColor3 = Role[props.Role or "accent"], BorderSizePixel = 0, ZIndex = zIndex,
+            }, groups[random:NextInteger(1, #groups)].Frame)
+            corner(dot, UDim.new(1, 0))
+        end
+    end
+    return holder, groups
+end
+
+local function animateDots(groups, now)
+    for _, group in ipairs(groups) do
+        local wave = 0.5 + 0.5 * math.sin(now * group.Speed + group.Phase)
+        group.Frame.GroupTransparency = 1 - (group.Floor + (group.Peak - group.Floor) * wave * wave)
+    end
+end
+
 function Window:_register(section, card, searchText)
     local entry = {
         Card = card, Section = section, Tab = section.Tab, Hidden = false,
@@ -564,7 +604,12 @@ function Window:UpdateScale(instant)
     local viewport = viewportSize()
     local M = self.M
     local target
-    if M.Compact then
+    if self.UserScale then
+        local height = self.CurrentHeight or M.MaxHeight
+        local fit = math.min((viewport.X - 12) / M.Width, (viewport.Y - 12) / height)
+        local low = self:_scaleLimits()
+        target = math.max(low, math.min(self.UserScale, fit))
+    elseif M.Compact then
         local shortSide = math.min(viewport.X, viewport.Y)
         target = math.clamp(math.min(shortSide / 520, (viewport.X - 24) / M.Width, 0.9), 0.62, 0.9)
     else
@@ -580,6 +625,34 @@ function Window:UpdateScale(instant)
         tween(self.View.Scale, Theme.tweenMed, { Scale = target })
     end
     return target
+end
+
+function Window:_scaleLimits()
+    if self.M.Compact then return 0.5, 1.2 end
+    return 0.6, 1.5
+end
+
+function Window:SetUserScale(scale, instant)
+    if scale == nil then
+        self.UserScale = nil
+    else
+        local low, high = self:_scaleLimits()
+        self.UserScale = math.clamp(tonumber(scale) or 1, low, high)
+    end
+    self:UpdateScale(instant == true)
+    if instant == true then
+        self.View.Window.Position = self:Clamp(self.View.Window.Position)
+    else
+        task.delay(Theme.tweenMed.Time + 0.03, function()
+            if not self.Destroyed then self.View.Window.Position = self:Clamp(self.View.Window.Position) end
+        end)
+    end
+    self:_queueResize()
+    return self.UserScale
+end
+
+function Window:GetScale()
+    return self.ScaleValue, self.UserScale
 end
 
 function Window:_maxHeight()
@@ -630,6 +703,7 @@ function Window:SetMinimized(value, instant)
     self.Minimized = value == true
     self.View.Nav.Visible = not self.Minimized
     self.View.Content.Visible = not self.Minimized
+    if self.View.ResizeGrip then self.View.ResizeGrip.Visible = not self.Minimized end
     setIcon(self.View.MinimizeIcon, self.Minimized and "plus" or "minus")
     self:_hideTooltip()
     self:Resize(instant)
@@ -842,15 +916,27 @@ function Window:Notify(options)
         LayoutOrder = self.NotificationOrder,
     }, list)
     local card = create("Frame", {
-        AnchorPoint = Vector2.new(0, 1), Position = noticeOffscreen(self),
-        Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
+        AnchorPoint = Vector2.new(0, 1), Position = noticeOffscreen(self), Size = UDim2.new(1, 0, 0, 80),
         BackgroundColor3 = Role.surface, BackgroundTransparency = 0.02, BorderSizePixel = 0, Active = true,
     }, holder)
     corner(card, UDim.new(0, 14))
     stroke(card, "stroke")
+    local dotWidth = 132
+    local _, noticeDots = dotField(card, {
+        Name = "Dots", Position = UDim2.new(1, -dotWidth, 0, 34), Size = UDim2.new(0, dotWidth, 1, -54),
+        Width = dotWidth, Height = 160, Spacing = 12, Inset = 7, DotSize = 3, Groups = 3, Seed = 11 + self.NotificationOrder * 7,
+        Role = toneRoleName, Rotation = 0, ZIndex = 1,
+        Mask = NumberSequence.new({
+            NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.42, 0.94), NumberSequenceKeypoint.new(1, 0.2),
+        }),
+    })
     local body = create("Frame", {
         Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, ZIndex = 2,
     }, card)
+    local function fitCard()
+        local scale = self.View.NotificationScale and self.View.NotificationScale.Scale or 1
+        card.Size = UDim2.new(1, 0, 0, math.ceil(body.AbsoluteSize.Y / math.max(scale, 0.01)))
+    end
     padding(body, 14, 12, 13, 12)
     create("UIListLayout", { Padding = UDim.new(0, 11), SortOrder = Enum.SortOrder.LayoutOrder }, body)
     local row = create("Frame", {
@@ -904,7 +990,7 @@ function Window:Notify(options)
     end
     if content ~= "" then
         label(column, content, {
-            Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, Position = UDim2.new(), LayoutOrder = 3,
+            Size = UDim2.new(1, -72, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, Position = UDim2.new(), LayoutOrder = 3,
             FontFace = Fonts.Regular, TextSize = 12, TextColor3 = Role.muted, TextWrapped = true, RichText = false, ZIndex = 4,
         })
     end
@@ -927,6 +1013,13 @@ function Window:Notify(options)
     entry.ProgressTween.Completed:Connect(function(state)
         if state == Enum.PlaybackState.Completed then self:DismissNotification(entry) end
     end)
+    local dotElapsed = 0
+    table.insert(entry.Connections, RunService.Heartbeat:Connect(function(delta)
+        dotElapsed = dotElapsed + delta
+        if dotElapsed < 1 / 30 then return end
+        dotElapsed = 0
+        animateDots(noticeDots, os.clock())
+    end))
     table.insert(entry.Connections, close.Activated:Connect(function() self:DismissNotification(entry) end))
     table.insert(entry.Connections, close.MouseEnter:Connect(function() tween(close, Theme.tweenFast, { BackgroundTransparency = 0 }) end))
     table.insert(entry.Connections, close.MouseLeave:Connect(function() tween(close, Theme.tweenFast, { BackgroundTransparency = 1 }) end))
@@ -939,12 +1032,15 @@ function Window:Notify(options)
     table.insert(entry.Connections, card.InputBegan:Connect(function(input)
         if input.UserInputType == Enum.UserInputType.Touch then self:DismissNotification(entry) end
     end))
+    table.insert(entry.Connections, body:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitCard))
     table.insert(entry.Connections, card:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
         if entry.Shown and not entry.Closed then tween(holder, Theme.tweenFast, { Size = UDim2.new(1, 0, 0, measure()) }) end
     end))
+    fitCard()
     task.spawn(function()
         task.wait()
         if entry.Closed or not card.Parent then return end
+        fitCard()
         entry.Shown = true
         tween(holder, Theme.tweenNoticeIn, { Size = UDim2.new(1, 0, 0, measure()) })
         tween(card, Theme.tweenNoticeIn, { Position = UDim2.new(0, 0, 1, 0) })
@@ -2102,48 +2198,44 @@ end
 
 local function buildDotMatrix(window)
     local view, M = window.View, window.M
-    local spacing = M.Compact and 16 or 14
     local height = M.Header + M.Nav + 48
-    local holder = create("Frame", {
-        Name = "DotMatrix", Size = UDim2.new(1, 0, 0, height), BackgroundTransparency = 1, BorderSizePixel = 0,
+    view.DotMatrix, view.DotGroups = dotField(view.Window, {
+        Name = "DotMatrix", Size = UDim2.new(1, 0, 0, height), Width = M.Width, Height = height,
+        Spacing = M.Compact and 16 or 14, Inset = 9, DotSize = 3, Groups = 7, Seed = 73, Role = "accent", Rotation = 90,
         Visible = window.Options.DotMatrix ~= false, ZIndex = 2,
-    }, view.Window)
-    local random = Random.new(73)
-    local groups = {}
-    for index = 1, 7 do
-        local group = create("CanvasGroup", {
-            Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 1, BorderSizePixel = 0, GroupTransparency = 1, ZIndex = 2,
-        }, holder)
-        create("UIGradient", {
-            Rotation = 90,
-            Transparency = NumberSequence.new({
-                NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.45, 0.3), NumberSequenceKeypoint.new(0.8, 0.82),
-                NumberSequenceKeypoint.new(1, 1),
-            }),
-        }, group)
-        groups[index] = {
-            Frame = group, Speed = random:NextNumber(0.6, 1.6), Phase = random:NextNumber(0, math.pi * 2),
-            Floor = random:NextNumber(0.1, 0.2), Peak = random:NextNumber(0.78, 1),
-        }
-    end
-    local columns = math.floor((M.Width - 20) / spacing) + 1
-    local rows = math.floor((height - 10) / spacing) + 1
-    local startX = math.floor((M.Width - (columns - 1) * spacing) / 2)
-    for row = 0, rows - 1 do
-        for column = 0, columns - 1 do
-            local group = groups[random:NextInteger(1, #groups)]
-            local dot = create("Frame", {
-                AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(startX + column * spacing, 9 + row * spacing),
-                Size = UDim2.fromOffset(3, 3), BackgroundColor3 = Role.accent, BorderSizePixel = 0, ZIndex = 2,
-            }, group.Frame)
-            corner(dot, UDim.new(1, 0))
-        end
-    end
-    view.DotMatrix, view.DotGroups = holder, groups
+        Mask = NumberSequence.new({
+            NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.45, 0.3), NumberSequenceKeypoint.new(0.8, 0.82),
+            NumberSequenceKeypoint.new(1, 1),
+        }),
+    })
 end
 
 function Window:SetDotMatrix(enabled)
     if self.View.DotMatrix then self.View.DotMatrix.Visible = enabled ~= false end
+end
+
+local function buildResizeGrip(window)
+    local view, M = window.View, window.M
+    local hit = M.Compact and 38 or 26
+    local step = M.Compact and 6 or 5
+    local size = M.Compact and 4 or 3
+    local grip = create("TextButton", {
+        Name = "ResizeGrip", AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, 0, 1, 0), Size = UDim2.fromOffset(hit, hit),
+        BackgroundTransparency = 1, BorderSizePixel = 0, AutoButtonColor = false, Text = "", ZIndex = 55,
+    }, view.Window)
+    view.GripDots = {}
+    for across = 0, 2 do
+        for up = 0, 2 - across do
+            local dot = create("Frame", {
+                AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, -8 - across * step, 1, -8 - up * step),
+                Size = UDim2.fromOffset(size, size), BackgroundColor3 = Role.text, BackgroundTransparency = 0.5,
+                BorderSizePixel = 0, ZIndex = 56,
+            }, grip)
+            corner(dot, UDim.new(1, 0))
+            table.insert(view.GripDots, dot)
+        end
+    end
+    view.ResizeGrip = grip
 end
 
 local function buildWindow(window)
@@ -2304,6 +2396,8 @@ local function buildWindow(window)
         TextSize = 12, TextColor3 = Role.text, ZIndex = 61,
     })
 
+    buildResizeGrip(window)
+
     view.Reopen = create("TextButton", {
         AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 12), Size = UDim2.new(0, 0, 0, 38),
         AutomaticSize = Enum.AutomaticSize.X, BackgroundColor3 = Role.surface, BorderSizePixel = 0, AutoButtonColor = false,
@@ -2395,6 +2489,33 @@ local function wireWindow(window)
         dragging = false
         safeCall(options.OnPositionChanged, view.Window.Position)
     end)
+    local resizing, resizeStart, scaleStart, sizeStart = false, nil, nil, nil
+    local function gripGlow(active)
+        for _, dot in ipairs(view.GripDots) do tween(dot, Theme.tweenFast, { BackgroundTransparency = active and 0.08 or 0.5 }) end
+    end
+    connect(window, view.ResizeGrip.MouseEnter, function() gripGlow(true) end)
+    connect(window, view.ResizeGrip.MouseLeave, function()
+        if not resizing then gripGlow(false) end
+    end)
+    connect(window, view.ResizeGrip.InputBegan, function(input)
+        if input.UserInputType ~= Enum.UserInputType.MouseButton1 and input.UserInputType ~= Enum.UserInputType.Touch then return end
+        resizing, resizeStart, scaleStart, sizeStart = true, input.Position, view.Scale.Scale, view.Window.AbsoluteSize
+        gripGlow(true)
+    end)
+    connect(window, UserInputService.InputChanged, function(input)
+        if not resizing then return end
+        if input.UserInputType ~= Enum.UserInputType.MouseMovement and input.UserInputType ~= Enum.UserInputType.Touch then return end
+        local delta = input.Position - resizeStart
+        local ratio = ((sizeStart.X + delta.X) / math.max(sizeStart.X, 1) + (sizeStart.Y + delta.Y) / math.max(sizeStart.Y, 1)) / 2
+        window:SetUserScale(scaleStart * ratio, true)
+    end)
+    connect(window, UserInputService.InputEnded, function(input)
+        if not resizing then return end
+        if input.UserInputType ~= Enum.UserInputType.MouseButton1 and input.UserInputType ~= Enum.UserInputType.Touch then return end
+        resizing = false
+        gripGlow(false)
+        safeCall(options.OnScaleChanged, window.UserScale)
+    end)
     local toggleKey = options.ToggleKey
     if typeof(toggleKey) == "EnumItem" then
         connect(window, UserInputService.InputBegan, function(input, processed)
@@ -2419,10 +2540,7 @@ local function wireWindow(window)
         dotElapsed = dotElapsed + delta
         if dotElapsed < 1 / 30 then return end
         dotElapsed = 0
-        for _, group in ipairs(view.DotGroups) do
-            local wave = 0.5 + 0.5 * math.sin(now * group.Speed + group.Phase)
-            group.Frame.GroupTransparency = 1 - (group.Floor + (group.Peak - group.Floor) * wave * wave)
-        end
+        animateDots(view.DotGroups, now)
     end)
 end
 
@@ -2467,6 +2585,10 @@ function Library.CreateWindow(options)
     Library.Active = window
     buildWindow(window)
     wireWindow(window)
+    if tonumber(options.Scale) then
+        local low, high = window:_scaleLimits()
+        window.UserScale = math.clamp(tonumber(options.Scale), low, high)
+    end
     local target = window:UpdateScale(true)
     window.View.Scale.Scale = target * 0.94
     window.View.Window.Position = window:Clamp(window.View.Window.Position)
