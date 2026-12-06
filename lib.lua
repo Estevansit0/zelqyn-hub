@@ -1580,6 +1580,28 @@ function Section:Gallery(options)
             title.Position = UDim2.new(0, textX, 0, has and 6 or 0)
             title.Size = UDim2.new(1, -(textX + 10), 0, has and 18 or rowHeight)
         end
+        function handle:MoveToTop()
+            order = order - 1
+            row.LayoutOrder = order
+            for index, other in ipairs(control.Rows) do
+                if other == handle then
+                    table.remove(control.Rows, index)
+                    break
+                end
+            end
+            table.insert(control.Rows, 1, handle)
+            scroll.CanvasPosition = Vector2.new(0, 0)
+        end
+        function handle:Remove()
+            for index, other in ipairs(control.Rows) do
+                if other == handle then
+                    table.remove(control.Rows, index)
+                    break
+                end
+            end
+            if row.Parent then row:Destroy() end
+            refresh()
+        end
         handle:SetImage(item.Image)
         table.insert(self.Rows, 1, handle)
         while #self.Rows > self.Max do
