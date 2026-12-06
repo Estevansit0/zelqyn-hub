@@ -14,7 +14,7 @@ local Workspace = getService.Workspace
 
 local Library = {
     Name = "Zelqyn Hub",
-    Version = "34",
+    Version = "35",
     IsTouch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled,
     Active = nil,
     Theme = {
@@ -1493,6 +1493,88 @@ function Section:Log(options)
     return control
 end
 
+local ViewportStrip = {
+    "LuaSourceContainer", "Sound", "ParticleEmitter", "Beam", "Trail", "Light", "Fire", "Smoke", "Sparkles",
+    "BillboardGui", "ProximityPrompt", "ClickDetector", "ForceField",
+}
+local ViewportCorners = {}
+for _, x in ipairs({ -1, 1 }) do
+    for _, y in ipairs({ -1, 1 }) do
+        for _, z in ipairs({ -1, 1 }) do table.insert(ViewportCorners, Vector3.new(x, y, z)) end
+    end
+end
+
+local function fitViewportCamera(model, camera, yaw, pitch, fit)
+    local pivot = model:GetPivot()
+    local points = {}
+    for _, part in ipairs(model:GetDescendants()) do
+        if part:IsA("BasePart") and part.Transparency < 0.95 then
+            local half = part.Size / 2
+            for _, sign in ipairs(ViewportCorners) do
+                table.insert(points, pivot:PointToObjectSpace(part.CFrame:PointToWorldSpace(half * sign)))
+            end
+        end
+    end
+    if #points == 0 then return false end
+    local low, high = points[1], points[1]
+    for _, point in ipairs(points) do low, high = low:Min(point), high:Max(point) end
+    local center = (low + high) / 2
+    local back = (CFrame.Angles(0, math.rad(yaw), 0) * CFrame.Angles(math.rad(pitch), 0, 0)) * Vector3.new(0, 0, -1)
+    local view = CFrame.lookAt(back, Vector3.zero)
+    local spread = math.tan(math.rad(camera.FieldOfView) / 2)
+    local square, round = 0, 0
+    for _, point in ipairs(points) do
+        local offset = point - center
+        local x, y, depth = offset:Dot(view.RightVector), offset:Dot(view.UpVector), offset:Dot(view.LookVector)
+        square = math.max(square, math.max(math.abs(x), math.abs(y)) / spread - depth)
+        round = math.max(round, math.sqrt(x * x + y * y) / spread - depth)
+    end
+    local distance = (square + (round - square) * fit) * 1.03
+    camera.CFrame = pivot * CFrame.lookAt(center + back * distance, center)
+    return true
+end
+
+local function modelViewport(parent, source, options)
+    options = type(options) == "table" and options or {}
+    if typeof(source) ~= "Instance" or not (source:IsA("Model") or source:IsA("BasePart")) then return nil end
+    local copy = source:Clone()
+    if not copy then return nil end
+    for _, item in ipairs(copy:GetDescendants()) do
+        local strip = false
+        for _, className in ipairs(ViewportStrip) do
+            if item:IsA(className) then
+                strip = true
+                break
+            end
+        end
+        if strip then
+            item:Destroy()
+        elseif item:IsA("BasePart") then
+            item.Anchored = true
+        end
+    end
+    if copy:IsA("BasePart") then
+        local holder = Instance.new("Model")
+        copy.Parent = holder
+        copy = holder
+    end
+    local viewport = create("ViewportFrame", {
+        Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = options.ZIndex or 9,
+        Ambient = options.Ambient or Color3.fromRGB(170, 170, 170), LightColor = options.LightColor or Color3.fromRGB(255, 255, 255),
+    }, parent)
+    if options.Round ~= false then corner(viewport, UDim.new(1, 0)) end
+    local camera = create("Camera", { FieldOfView = options.FieldOfView or 30 }, viewport)
+    viewport.CurrentCamera = camera
+    copy.Parent = viewport
+    if not fitViewportCamera(copy, camera, options.Yaw or 25, options.Pitch or 10, options.Fit or 0.15) then
+        viewport:Destroy()
+        return nil
+    end
+    viewport.LightDirection = camera.CFrame.LookVector + camera.CFrame.RightVector * 0.4 - Vector3.new(0, 0.7, 0)
+    return viewport
+end
+Library.ModelViewport = modelViewport
+
 function Section:Gallery(options)
     options = options or {}
     local window = self.Window
@@ -1563,15 +1645,35 @@ function Section:Gallery(options)
             TextSize = 11, TextColor3 = Theme.textDim, TextTruncate = Enum.TextTruncate.AtEnd, Visible = subtitleText ~= nil, ZIndex = 7,
         })
         local handle = { Frame = row }
+        local imageAsset, viewport = "", nil
+        local function showVisual()
+            local hasModel = viewport ~= nil and viewport.Parent ~= nil
+            image.Visible = not hasModel and imageAsset ~= ""
+            initial.Visible = not hasModel and imageAsset == ""
+        end
         function handle:SetImage(asset)
-            local has = type(asset) == "string" and asset ~= ""
-            image.Image = has and asset or ""
-            image.Visible = has
-            initial.Visible = not has
+            imageAsset = (type(asset) == "string" and asset) or ""
+            image.Image = imageAsset
+            showVisual()
+        end
+        function handle:SetModel(model, settings)
+            if viewport then
+                viewport:Destroy()
+                viewport = nil
+            end
+            if typeof(model) == "Instance" then
+                local ok, result = pcall(modelViewport, circle, model, settings)
+                if ok and result then viewport = result end
+            end
+            showVisual()
+            return viewport ~= nil
+        end
+        function handle:HasModel()
+            return viewport ~= nil and viewport.Parent ~= nil
         end
         function handle:SetTitle(value)
             title.Text = tostring(value or "")
-            if not image.Visible then initial.Text = string.upper(string.sub(title.Text, 1, 1)) end
+            initial.Text = string.upper(string.sub(title.Text, 1, 1))
         end
         function handle:SetSubtitle(value)
             local has = value ~= nil and tostring(value) ~= ""
@@ -1603,6 +1705,7 @@ function Section:Gallery(options)
             refresh()
         end
         handle:SetImage(item.Image)
+        if item.Model then handle:SetModel(item.Model, item.ModelOptions) end
         table.insert(self.Rows, 1, handle)
         while #self.Rows > self.Max do
             local oldest = table.remove(self.Rows)
