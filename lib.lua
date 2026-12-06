@@ -11,84 +11,92 @@ local UserInputService = getService.UserInputService
 local RunService = getService.RunService
 local CoreGui = getService.CoreGui
 local Workspace = getService.Workspace
+local Players = getService.Players
+
+local lucideSheetData
+local LucideCell, LucideStride, LucideColumns = 48, 52, 16
+local LucideIndex = {["search"]=0,["minus"]=1,["plus"]=2,["x"]=3,["check"]=4,["chevron-down"]=5,["chevron-up"]=6,["chevron-left"]=7,["chevron-right"]=8,["info"]=9,["circle-check"]=10,["circle-x"]=11,["triangle-alert"]=12,["circle-alert"]=13,["circle-help"]=14,["ban"]=15,["loader-circle"]=16,["rotate-ccw"]=17,["refresh-cw"]=18,["copy"]=19,["clipboard"]=20,["external-link"]=21,["link"]=22,["user"]=23,["users"]=24,["circle-user"]=25,["keyboard"]=26,["command"]=27,["settings"]=28,["sliders-horizontal"]=29,["log-out"]=30,["power"]=31,["eye"]=32,["eye-off"]=33,["lock"]=34,["lock-open"]=35,["key-round"]=36,["bell"]=37,["bell-off"]=38,["volume-2"]=39,["volume-x"]=40,["music"]=41,["image"]=42,["film"]=43,["palette"]=44,["paintbrush"]=45,["sparkles"]=46,["star"]=47,["heart"]=48,["crown"]=49,["trophy"]=50,["medal"]=51,["award"]=52,["gift"]=53,["coins"]=54,["wallet"]=55,["banknote"]=56,["gem"]=57,["shopping-cart"]=58,["shopping-bag"]=59,["store"]=60,["tag"]=61,["ticket"]=62,["package"]=63,["flag"]=64,["target"]=65,["crosshair"]=66,["sword"]=67,["swords"]=68,["shield"]=69,["shield-check"]=70,["zap"]=71,["flame"]=72,["rocket"]=73,["timer"]=74,["clock"]=75,["hourglass"]=76,["calendar"]=77,["activity"]=78,["chart-line"]=79,["chart-column"]=80,["gauge"]=81,["cpu"]=82,["server"]=83,["wifi"]=84,["globe"]=85,["house"]=86,["layout-grid"]=87,["layout-dashboard"]=88,["list"]=89,["scroll-text"]=90,["file-text"]=91,["terminal"]=92,["code"]=93,["bot"]=94,["brain"]=95,["message-circle"]=96,["message-square"]=97,["megaphone"]=98,["send"]=99,["mail"]=100,["map"]=101,["map-pin"]=102,["compass"]=103,["mouse-pointer-click"]=104,["hand"]=105,["fish"]=106,["egg"]=107,["leaf"]=108,["sprout"]=109,["tree-pine"]=110,["snowflake"]=111,["recycle"]=112,["repeat"]=113,["shuffle"]=114,["play"]=115,["pause"]=116,["square"]=117,["skip-forward"]=118,["download"]=119,["upload"]=120,["trash-2"]=121,["pencil"]=122,["save"]=123,["filter"]=124,["wand-sparkles"]=125,["moon"]=126,["sun"]=127,["ghost"]=128,["skull"]=129,["dices"]=130,["puzzle"]=131,["briefcase"]=132,["hammer"]=133,["wrench"]=134,["pickaxe"]=135,["axe"]=136,["anchor"]=137,["ship"]=138,["plane"]=139,["car"]=140,["footprints"]=141,["mountain"]=142,["gamepad-2"]=143,["menu"]=144,["ellipsis"]=145,["maximize-2"]=146,["minimize-2"]=147,["pin"]=148,["bookmark"]=149,["history"]=150,["magnet"]=151,["bug"]=152,["party-popper"]=153,["candy"]=154,["cake"]=155,["pizza"]=156,["flask-conical"]=157,["lightbulb"]=158,["folder"]=159,["monitor"]=160,["radio-tower"]=161,["battery-full"]=162,["move"]=163,["grip-vertical"]=164,["circle-dot"]=165,["radar"]=166,["scan"]=167}
+local LucideSheetVersion = "d3f2d0e183"
+
+local Neutral = {
+    bg = Color3.fromRGB(14, 14, 17), bgTop = Color3.fromRGB(22, 22, 27), surface = Color3.fromRGB(24, 24, 29),
+    surfaceHover = Color3.fromRGB(31, 31, 37), raised = Color3.fromRGB(36, 36, 43), field = Color3.fromRGB(16, 16, 19),
+    fieldHover = Color3.fromRGB(22, 22, 26), stroke = Color3.fromRGB(39, 39, 46), strokeStrong = Color3.fromRGB(56, 56, 66),
+    text = Color3.fromRGB(242, 242, 246), textSoft = Color3.fromRGB(204, 204, 212), muted = Color3.fromRGB(140, 140, 152),
+    dim = Color3.fromRGB(96, 96, 108), toggleOff = Color3.fromRGB(34, 34, 41), knobOff = Color3.fromRGB(128, 128, 140),
+    success = Color3.fromRGB(111, 211, 155), warning = Color3.fromRGB(242, 179, 92), danger = Color3.fromRGB(242, 116, 116),
+    info = Color3.fromRGB(138, 180, 255), shadow = Color3.fromRGB(0, 0, 0),
+}
+
+local AccentSpecs = {
+    { "Lavender", Color3.fromRGB(184, 165, 248), Color3.fromRGB(142, 120, 232), Color3.fromRGB(24, 19, 42), Color3.fromRGB(255, 255, 255) },
+    { "Crimson", Color3.fromRGB(240, 88, 98), Color3.fromRGB(194, 58, 68), Color3.fromRGB(255, 255, 255), Color3.fromRGB(255, 255, 255) },
+    { "Emerald", Color3.fromRGB(80, 208, 144), Color3.fromRGB(47, 163, 107), Color3.fromRGB(9, 36, 23), Color3.fromRGB(255, 255, 255) },
+    { "Ocean", Color3.fromRGB(98, 172, 246), Color3.fromRGB(59, 130, 214), Color3.fromRGB(8, 25, 43), Color3.fromRGB(255, 255, 255) },
+    { "Amber", Color3.fromRGB(244, 174, 76), Color3.fromRGB(209, 138, 39), Color3.fromRGB(36, 22, 5), Color3.fromRGB(255, 255, 255) },
+    { "Rose", Color3.fromRGB(243, 128, 184), Color3.fromRGB(216, 92, 151), Color3.fromRGB(42, 11, 26), Color3.fromRGB(255, 255, 255) },
+    { "Mono", Color3.fromRGB(236, 236, 242), Color3.fromRGB(190, 190, 200), Color3.fromRGB(17, 17, 20), Color3.fromRGB(17, 17, 20) },
+}
+
+local Themes, ThemeNames = {}, {}
+for _, spec in ipairs(AccentSpecs) do
+    local values = table.clone(Neutral)
+    values.accent, values.accentDeep, values.onAccent, values.knobOn = spec[2], spec[3], spec[4], spec[5]
+    values.accentText = spec[2]:Lerp(Color3.new(1, 1, 1), 0.14)
+    Themes[spec[1]] = values
+    table.insert(ThemeNames, spec[1])
+end
+
+local Theme = {
+    fontFamily = "rbxasset://fonts/families/GothamSSm.json",
+    cardTransparency = 0.04,
+    glassTransparency = 0.22,
+    tweenFast = TweenInfo.new(0.14, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+    tweenMed = TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+    tweenSnap = TweenInfo.new(0.08, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+    tweenSpring = TweenInfo.new(0.3, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+    tweenSlide = TweenInfo.new(0.26, Enum.EasingStyle.Quint, Enum.EasingDirection.Out),
+    tweenNoticeIn = TweenInfo.new(0.45, Enum.EasingStyle.Quint, Enum.EasingDirection.Out),
+    tweenNoticeOut = TweenInfo.new(0.35, Enum.EasingStyle.Quint, Enum.EasingDirection.Out),
+    backgroundStrengths = { Low = 0.78, Medium = 0.58, High = 0.38 },
+}
+
+local ThemeAliases = {
+    textPri = "text", textMuted = "muted", textDim = "dim", gold = "warning", bg0 = "field", bg1 = "bg", bg2 = "surface",
+    bg3 = "raised", hover = "surfaceHover", border = "stroke", inputBg = "field", activeTabText = "text", segment = "field",
+    toggleOn = "accent", knob = "knobOn", accentHover = "accent",
+}
+
+local function loadThemeValues(source)
+    for key, value in pairs(source) do Theme[key] = value end
+    for alias, role in pairs(ThemeAliases) do Theme[alias] = Theme[role] end
+end
+loadThemeValues(Themes.Lavender)
 
 local Library = {
     Name = "Zelqyn Hub",
-    Version = "35",
+    Version = "36",
     IsTouch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled,
     Active = nil,
-    Theme = {
-        bg0 = Color3.fromRGB(9, 12, 12),
-        bg1 = Color3.fromRGB(14, 18, 18),
-        bg2 = Color3.fromRGB(29, 36, 35),
-        bg3 = Color3.fromRGB(20, 26, 25),
-        hover = Color3.fromRGB(43, 52, 50),
-        segment = Color3.fromRGB(17, 22, 21),
-        inputBg = Color3.fromRGB(11, 14, 14),
-        border = Color3.fromRGB(255, 255, 255),
-        windowTop = Color3.fromRGB(19, 23, 23),
-        windowMid = Color3.fromRGB(15, 20, 19),
-        windowBottom = Color3.fromRGB(12, 34, 26),
-        glow = Color3.fromRGB(28, 110, 72),
-        gold = Color3.fromRGB(234, 196, 108),
-        goldDeep = Color3.fromRGB(150, 110, 44),
-        snow = Color3.fromRGB(236, 246, 255),
-        accent = Color3.fromRGB(214, 48, 62),
-        accentHover = Color3.fromRGB(232, 74, 86),
-        accentDeep = Color3.fromRGB(140, 22, 34),
-        accentText = Color3.fromRGB(255, 128, 136),
-        activeTabText = Color3.fromRGB(250, 246, 236),
-        toggleOff = Color3.fromRGB(55, 64, 62),
-        toggleOn = Color3.fromRGB(214, 48, 62),
-        knob = Color3.fromRGB(255, 255, 255),
-        textPri = Color3.fromRGB(236, 242, 240),
-        textMuted = Color3.fromRGB(144, 156, 152),
-        textDim = Color3.fromRGB(98, 110, 106),
-        success = Color3.fromRGB(86, 214, 140),
-        warning = Color3.fromRGB(244, 196, 84),
-        danger = Color3.fromRGB(242, 84, 84),
-        info = Color3.fromRGB(128, 186, 255),
-        cardTransparency = 0.3,
-        inputTransparency = 0.18,
-        borderTransparency = 0.91,
-        fontFamily = "rbxassetid://12187365364",
-        tweenFast = TweenInfo.new(0.14, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-        tweenMed = TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-        tweenSnap = TweenInfo.new(0.08, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-        tweenSpring = TweenInfo.new(0.28, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
-        tweenSlide = TweenInfo.new(0.26, Enum.EasingStyle.Quint, Enum.EasingDirection.Out),
-        tweenNoticeIn = TweenInfo.new(0.45, Enum.EasingStyle.Quint, Enum.EasingDirection.Out),
-        tweenNoticeOut = TweenInfo.new(0.35, Enum.EasingStyle.Quint, Enum.EasingDirection.Out),
-        rippleAsset = "rbxassetid://266543268",
-        backgroundAsset = "rbxassetid://130379359123488",
-        backgroundTransparency = 0.94,
-        backgroundStrengths = { Low = 0.78, Medium = 0.58, High = 0.38 },
-        snowfall = true,
-        snowDrift = true,
-        christmasLights = true,
-        lightColors = {
-            Color3.fromRGB(255, 70, 82), Color3.fromRGB(255, 204, 90),
-            Color3.fromRGB(80, 220, 124), Color3.fromRGB(104, 172, 255),
-        },
-        candyToggles = true,
-        candyWhite = Color3.fromRGB(255, 232, 236),
-        tinsel = true,
-    },
+    Theme = Theme,
+    Themes = Themes,
+    ThemeNames = ThemeNames,
+    ThemeName = "Lavender",
+    IconCredits = "Icons by Lucide (ISC License) · lucide.dev",
     Profiles = {
         Desktop = {
-            Width = 390, MinHeight = 280, MaxHeight = 660, Header = 50, Nav = 46, Row = 44, RowDesc = 54,
-            Section = 26, Status = 40, Display = 74, Button = 40, Input = 30, Field = 34, ToggleW = 42, ToggleH = 22, Knob = 16,
-            Text = 13, Small = 11, Title = 15, HeaderButton = 28, Gap = 7, Pad = 11, Corner = 10, Compact = false,
+            Width = 392, MinHeight = 300, MaxHeight = 680, Header = 64, Nav = 52, Row = 48, Section = 30, Status = 44,
+            Display = 88, Button = 40, Input = 32, Field = 36, ToggleW = 42, ToggleH = 24, Knob = 18, Text = 14, Small = 13,
+            Title = 18, HeaderButton = 30, Avatar = 30, Gap = 8, Pad = 14, Corner = 12, Compact = false,
         },
         Touch = {
-            Width = 346, MinHeight = 260, MaxHeight = 500, Header = 48, Nav = 46, Row = 42, RowDesc = 52,
-            Section = 24, Status = 38, Display = 70, Button = 40, Input = 30, Field = 34, ToggleW = 42, ToggleH = 22, Knob = 16,
-            Text = 13, Small = 11, Title = 14, HeaderButton = 28, Gap = 6, Pad = 10, Corner = 10, Compact = true,
+            Width = 352, MinHeight = 280, MaxHeight = 520, Header = 60, Nav = 50, Row = 46, Section = 28, Status = 42,
+            Display = 84, Button = 40, Input = 32, Field = 36, ToggleW = 42, ToggleH = 24, Knob = 18, Text = 14, Small = 13,
+            Title = 17, HeaderButton = 30, Avatar = 28, Gap = 7, Pad = 12, Corner = 12, Compact = true,
         },
     },
 }
 
-local Theme = Library.Theme
 local Window = {}
 Window.__index = Window
 local Tab = {}
@@ -104,21 +112,63 @@ local Fonts = {
 }
 Library.Fonts = Fonts
 
+local Bindings = setmetatable({}, { __mode = "k" })
+local GradientBindings = setmetatable({}, { __mode = "k" })
+local Role = setmetatable({}, { __index = function(_, name) return { Role = name } end })
+Library.Role = Role
+
+local function bindRole(object, property, role)
+    local map = Bindings[object]
+    if not map then
+        map = {}
+        Bindings[object] = map
+    end
+    map[property] = role
+end
+
 local function create(className, properties, parent)
     local object = Instance.new(className)
-    for property, value in pairs(properties or {}) do object[property] = value end
+    for property, value in pairs(properties or {}) do
+        if type(value) == "table" and value.Role then
+            bindRole(object, property, value.Role)
+            object[property] = Theme[value.Role]
+        else
+            object[property] = value
+        end
+    end
     if parent then object.Parent = parent end
     return object
+end
+
+local function tween(object, info, goal)
+    local animation = TweenService:Create(object, info, goal)
+    animation:Play()
+    return animation
+end
+
+local function setRole(object, property, role, instant)
+    if not object then return end
+    bindRole(object, property, role)
+    local value = Theme[role]
+    if value == nil then return end
+    if instant then object[property] = value else tween(object, Theme.tweenFast, { [property] = value }) end
+end
+
+local function setColor(object, property, color, instant)
+    if not object then return end
+    local map = Bindings[object]
+    if map then map[property] = nil end
+    if instant then object[property] = color else tween(object, Theme.tweenFast, { [property] = color }) end
 end
 
 local function corner(parent, radius)
     return create("UICorner", { CornerRadius = radius or UDim.new(0, 10) }, parent)
 end
 
-local function stroke(parent, color, thickness, transparency)
+local function stroke(parent, role, thickness, transparency)
     return create("UIStroke", {
-        Color = color or Theme.border, Thickness = thickness or 1,
-        Transparency = transparency or Theme.borderTransparency, ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+        Color = Role[role or "stroke"], Thickness = thickness or 1, Transparency = transparency or 0,
+        ApplyStrokeMode = Enum.ApplyStrokeMode.Border, LineJoinMode = Enum.LineJoinMode.Round,
     }, parent)
 end
 
@@ -129,17 +179,11 @@ local function padding(parent, left, right, top, bottom)
     }, parent)
 end
 
-local function tween(object, info, goal)
-    local animation = TweenService:Create(object, info, goal)
-    animation:Play()
-    return animation
-end
-
 local function label(parent, value, properties)
     local values = {
         Size = UDim2.new(1, -24, 1, 0), Position = UDim2.new(0, 12, 0, 0),
-        BackgroundTransparency = 1, FontFace = Fonts.Medium, TextSize = 13,
-        TextColor3 = Theme.textPri, TextXAlignment = Enum.TextXAlignment.Left, Text = value or "",
+        BackgroundTransparency = 1, BorderSizePixel = 0, FontFace = Fonts.Medium, TextSize = 14,
+        TextColor3 = Role.text, TextXAlignment = Enum.TextXAlignment.Left, Text = value or "",
     }
     for key, setting in pairs(properties or {}) do values[key] = setting end
     return create("TextLabel", values, parent)
@@ -154,35 +198,64 @@ local function escapeRichText(value)
     return (tostring(value or ""):gsub("&", "&amp;"):gsub("<", "&lt;"):gsub(">", "&gt;"))
 end
 
-local LegacyTones = {
-    FF8E9D = "danger", B0FFC2 = "success", FFCA5C = "warning", FFD678 = "warning",
-    ["51E8FF"] = "info", ["5CCFFF"] = "info", ["15C6FF"] = "info",
-    E51FDA = "accentText", A39BCA = "textMuted",
-}
-local ToneNames = {
-    success = "success", warning = "warning", error = "danger", danger = "danger",
-    info = "info", muted = "textMuted", accent = "accentText", gold = "gold", text = "textPri",
-}
-
-local function resolveTone(tone, fallback)
-    if typeof(tone) == "Color3" then
-        local key = LegacyTones[colorHex(tone)]
-        return key and Theme[key] or tone
-    end
-    if type(tone) == "string" and ToneNames[tone] then return Theme[ToneNames[tone]] end
-    return fallback
-end
-Library.ResolveTone = resolveTone
-
-local function candyStripes(stripes)
+local function gradientSequence(roles)
+    if #roles == 1 then return ColorSequence.new(Theme[roles[1]]) end
     local points = {}
-    for index = 0, stripes - 1 do
-        local color = index % 2 == 0 and Theme.accent or Theme.candyWhite
-        points[#points + 1] = ColorSequenceKeypoint.new(index == 0 and 0 or index / stripes + 0.001, color)
-        points[#points + 1] = ColorSequenceKeypoint.new((index + 1) / stripes, color)
+    for index, role in ipairs(roles) do
+        points[index] = ColorSequenceKeypoint.new((index - 1) / (#roles - 1), Theme[role])
     end
     return ColorSequence.new(points)
 end
+
+local function themedGradient(parent, roles, properties)
+    local values = properties or {}
+    values.Color = gradientSequence(roles)
+    local gradient = create("UIGradient", values, parent)
+    GradientBindings[gradient] = roles
+    return gradient
+end
+
+local LegacyTones = {
+    FF8E9D = "danger", B0FFC2 = "success", FFCA5C = "warning", FFD678 = "warning",
+    ["51E8FF"] = "info", ["5CCFFF"] = "info", ["15C6FF"] = "info",
+    E51FDA = "accentText", A39BCA = "muted",
+}
+local ToneNames = {
+    success = "success", warning = "warning", error = "danger", danger = "danger",
+    info = "info", muted = "muted", accent = "accentText", gold = "warning", text = "text",
+}
+local ToneRoles = { "text", "textSoft", "muted", "dim", "accent", "accentText", "success", "warning", "danger", "info" }
+
+local function toneRole(tone)
+    if typeof(tone) == "Color3" then
+        local legacy = LegacyTones[colorHex(tone)]
+        if legacy then return legacy end
+        for _, role in ipairs(ToneRoles) do
+            if Theme[role] == tone then return role end
+        end
+        return nil, tone
+    end
+    if type(tone) == "string" then return ToneNames[tone] end
+    return nil
+end
+
+local function applyTone(object, property, tone, fallbackRole, instant)
+    local role, color = toneRole(tone)
+    if role then
+        setRole(object, property, role, instant)
+    elseif color then
+        setColor(object, property, color, instant)
+    else
+        setRole(object, property, fallbackRole or "text", instant)
+    end
+end
+
+local function resolveTone(tone, fallback)
+    local role, color = toneRole(tone)
+    if role then return Theme[role] end
+    return color or fallback
+end
+Library.ResolveTone = resolveTone
 
 local function safeCall(callback, ...)
     if type(callback) ~= "function" then return nil end
@@ -211,105 +284,252 @@ local function connect(window, signal, callback)
     return connection
 end
 
-local function hoverBackground(window, target, trigger, restColor, hoverColor)
-    connect(window, trigger.MouseEnter, function()
-        tween(target, Theme.tweenFast, { BackgroundColor3 = hoverColor or Theme.hover })
-    end)
-    connect(window, trigger.MouseLeave, function()
-        tween(target, Theme.tweenFast, { BackgroundColor3 = restColor or Theme.bg2 })
-    end)
+local Base64Lookup = {}
+do
+    local alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+    for index = 1, 64 do Base64Lookup[string.byte(alphabet, index)] = index - 1 end
 end
 
-local function ripple(window, button, radius)
-    local host = create("Frame", {
-        Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 1,
-        BorderSizePixel = 0, ClipsDescendants = true, ZIndex = button.ZIndex,
-    }, button)
-    corner(host, UDim.new(0, radius or 10))
-    connect(window, button.MouseButton1Down, function(x, y)
-        local absolute, size = button.AbsolutePosition, button.AbsoluteSize
-        local localX = math.clamp((x or absolute.X + size.X / 2) - absolute.X, 0, size.X)
-        local localY = math.clamp((y or absolute.Y + size.Y / 2) - absolute.Y, 0, size.Y)
-        local diameter = math.max(size.X, size.Y) * 2.2
-        local circle = create("ImageLabel", {
-            AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0, localX, 0, localY),
-            Size = UDim2.new(), BackgroundTransparency = 1, Image = Theme.rippleAsset,
-            ImageColor3 = Color3.new(1, 1, 1), ImageTransparency = 0.86, ZIndex = button.ZIndex + 1,
-        }, host)
-        local animation = tween(circle, TweenInfo.new(0.42, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-            Size = UDim2.new(0, diameter, 0, diameter), ImageTransparency = 1,
-        })
-        animation.Completed:Connect(function()
-            if circle.Parent then circle:Destroy() end
-        end)
-    end)
+local function base64Decode(data)
+    data = (string.gsub(data, "[^%w%+/]", ""))
+    local decoders = {
+        crypt and crypt.base64decode, crypt and crypt.base64_decode,
+        crypt and type(crypt.base64) == "table" and crypt.base64.decode,
+        base64_decode, base64decode,
+    }
+    for index = 1, 5 do
+        local decoder = decoders[index]
+        if type(decoder) == "function" then
+            local ok, result = pcall(decoder, data)
+            if ok and type(result) == "string" and string.sub(result, 1, 4) == "\137PNG" then return result end
+        end
+    end
+    local length = #data
+    local full = math.floor(length / 4)
+    local rest = length % 4
+    local out = buffer.create(full * 3 + (rest == 3 and 2 or rest == 2 and 1 or 0))
+    local position = 0
+    for group = 0, full - 1 do
+        local a, b, c, d = string.byte(data, group * 4 + 1, group * 4 + 4)
+        local value = Base64Lookup[a] * 262144 + Base64Lookup[b] * 4096 + Base64Lookup[c] * 64 + Base64Lookup[d]
+        buffer.writeu8(out, position, bit32.rshift(value, 16))
+        buffer.writeu8(out, position + 1, bit32.band(bit32.rshift(value, 8), 255))
+        buffer.writeu8(out, position + 2, bit32.band(value, 255))
+        position = position + 3
+    end
+    if rest >= 2 then
+        local a, b, c = string.byte(data, full * 4 + 1, full * 4 + 3)
+        local value = Base64Lookup[a] * 262144 + Base64Lookup[b] * 4096 + (rest == 3 and Base64Lookup[c] * 64 or 0)
+        buffer.writeu8(out, position, bit32.rshift(value, 16))
+        if rest == 3 then buffer.writeu8(out, position + 1, bit32.band(bit32.rshift(value, 8), 255)) end
+    end
+    return buffer.tostring(out)
 end
 
-local function makePill(parent, value, tone, position, height, zIndex, withDot, textSize)
-    local pill = label(parent, value, {
-        AnchorPoint = Vector2.new(1, 0.5), Position = position or UDim2.new(1, -10, 0.5, 0),
-        Size = UDim2.new(0, 0, 0, height or 20), AutomaticSize = Enum.AutomaticSize.X,
-        BackgroundTransparency = 0.2, BackgroundColor3 = Theme.bg0,
-        FontFace = Fonts.SemiBold, TextSize = textSize or 10,
-        TextColor3 = withDot and Theme.textPri or (tone or Theme.textMuted),
-        TextXAlignment = Enum.TextXAlignment.Center, ZIndex = zIndex or 4,
-    })
+local IconAliases = {
+    home = "house", cog = "settings", gear = "settings", close = "x", ["alert-triangle"] = "triangle-alert",
+    ["alert-circle"] = "circle-alert", ["check-circle"] = "circle-check", ["x-circle"] = "circle-x",
+    ["help-circle"] = "circle-help", ["user-circle"] = "circle-user", ["bar-chart"] = "chart-column",
+    ["line-chart"] = "chart-line", loader = "loader-circle", edit = "pencil", trash = "trash-2", unlock = "lock-open",
+    ["wand-2"] = "wand-sparkles", dice = "dices", discord = "message-circle", chat = "message-circle", stop = "square",
+}
+
+local EmojiIcons = {
+    ["🏠"] = "house", ["⚡"] = "zap", ["🛡"] = "shield", ["🤖"] = "bot", ["🎨"] = "palette", ["📈"] = "activity",
+    ["🏆"] = "trophy", ["🎁"] = "gift", ["📣"] = "megaphone", ["💬"] = "message-circle", ["🔑"] = "key-round",
+    ["🧠"] = "brain", ["🛒"] = "shopping-cart", ["💰"] = "coins", ["🚩"] = "flag", ["🎞"] = "film", ["🖼"] = "image",
+    ["🔔"] = "bell", ["⚙"] = "settings", ["📜"] = "scroll-text", ["📨"] = "send", ["🎯"] = "target", ["♻"] = "recycle",
+    ["🔍"] = "search", ["🎄"] = "tree-pine", ["❄"] = "snowflake", ["⭐"] = "star", ["🔥"] = "flame", ["💎"] = "gem",
+    ["🚀"] = "rocket", ["⏱"] = "timer", ["🕒"] = "clock", ["📊"] = "chart-column", ["📋"] = "clipboard",
+    ["🔒"] = "lock", ["🔓"] = "lock-open", ["👤"] = "user", ["👥"] = "users", ["🗺"] = "map", ["📍"] = "map-pin",
+    ["🎮"] = "gamepad-2", ["🐟"] = "fish", ["🥚"] = "egg", ["🌱"] = "sprout", ["⚔"] = "swords", ["🗡"] = "sword",
+    ["💀"] = "skull", ["🎲"] = "dices", ["🧩"] = "puzzle", ["🔧"] = "wrench", ["🔨"] = "hammer", ["⛏"] = "pickaxe",
+    ["🧪"] = "flask-conical", ["📦"] = "package", ["🏪"] = "store", ["🏷"] = "tag", ["🎟"] = "ticket",
+    ["🔊"] = "volume-2", ["🔇"] = "volume-x", ["🎵"] = "music", ["✨"] = "sparkles", ["👑"] = "crown", ["❤"] = "heart",
+    ["🌙"] = "moon", ["☀"] = "sun", ["👻"] = "ghost", ["💡"] = "lightbulb", ["📁"] = "folder", ["📝"] = "pencil",
+    ["💾"] = "save", ["🗑"] = "trash-2", ["⬇"] = "download", ["⬆"] = "upload", ["▶"] = "play", ["⏸"] = "pause",
+    ["🔁"] = "repeat", ["🔀"] = "shuffle", ["🧲"] = "magnet", ["🐛"] = "bug", ["🏅"] = "medal", ["🎉"] = "party-popper",
+    ["🍬"] = "candy", ["🎂"] = "cake", ["🍕"] = "pizza", ["📡"] = "radio-tower", ["🌐"] = "globe", ["📶"] = "wifi",
+    ["🖥"] = "monitor", ["⌨"] = "keyboard", ["🖱"] = "mouse-pointer-click", ["✋"] = "hand", ["👣"] = "footprints",
+    ["⛰"] = "mountain", ["⚓"] = "anchor", ["🚢"] = "ship", ["✈"] = "plane", ["🚗"] = "car", ["💼"] = "briefcase",
+    ["🪓"] = "axe", ["📌"] = "pin", ["🔖"] = "bookmark", ["🕘"] = "history", ["🔋"] = "battery-full", ["📃"] = "file-text",
+    ["💻"] = "terminal", ["🎚"] = "sliders-horizontal", ["🧭"] = "compass", ["🛍"] = "shopping-bag", ["🎫"] = "ticket",
+    ["💵"] = "banknote", ["👛"] = "wallet", ["🌳"] = "tree-pine", ["🍃"] = "leaf", ["🖌"] = "paintbrush", ["⌛"] = "hourglass",
+    ["📅"] = "calendar", ["🗓"] = "calendar", ["📬"] = "mail", ["✉"] = "mail", ["🔗"] = "link", ["⏹"] = "square",
+}
+
+local GlyphFallback = {
+    x = "×", minus = "—", plus = "+", check = "✓", info = "i", search = "⌕", ["chevron-down"] = "▾", ["chevron-up"] = "▴",
+    ["chevron-left"] = "‹", ["chevron-right"] = "›", ["circle-check"] = "✓", ["circle-x"] = "×", ["triangle-alert"] = "!",
+    ["circle-alert"] = "!", ["rotate-ccw"] = "↺", ["refresh-cw"] = "↻", ["layout-grid"] = "▦",
+}
+
+local IconState = { Asset = nil, Tried = false }
+
+local function iconName(icon)
+    if type(icon) ~= "string" or icon == "" then return nil end
+    local key = (string.gsub(icon, "\u{FE0F}", ""))
+    key = (string.gsub(key, "^%s+", ""))
+    key = (string.gsub(key, "%s+$", ""))
+    local emoji = EmojiIcons[key]
+    if emoji then return emoji end
+    key = string.lower((string.gsub(key, "^lucide:", "")))
+    key = IconAliases[key] or key
+    if LucideIndex[key] then return key end
+    return nil
+end
+
+local function loadIconSheet()
+    if IconState.Tried then return IconState.Asset end
+    IconState.Tried = true
+    local getAsset = getcustomasset or getsynasset
+    if type(getAsset) ~= "function" or type(writefile) ~= "function" or type(lucideSheetData) ~= "function" then return nil end
+    local ok, asset = pcall(function()
+        local path = "zelqyn-lucide-" .. LucideSheetVersion .. ".png"
+        if type(isfolder) == "function" and type(makefolder) == "function" then
+            if not isfolder("ZelqynHub") then makefolder("ZelqynHub") end
+            path = "ZelqynHub/lucide-" .. LucideSheetVersion .. ".png"
+        end
+        if not (type(isfile) == "function" and isfile(path)) then
+            local bytes = base64Decode(lucideSheetData())
+            if string.sub(bytes, 1, 4) ~= "\137PNG" then error("The icon sheet did not decode") end
+            writefile(path, bytes)
+        end
+        return getAsset(path)
+    end)
+    if ok and type(asset) == "string" and asset ~= "" then IconState.Asset = asset end
+    return IconState.Asset
+end
+
+local function iconOffset(name)
+    local index = LucideIndex[name]
+    return Vector2.new((index % LucideColumns) * LucideStride + 2, math.floor(index / LucideColumns) * LucideStride + 2)
+end
+
+local function iconColorProperty(object)
+    return object:IsA("ImageLabel") and "ImageColor3" or "TextColor3"
+end
+
+local function setIcon(object, icon)
+    if not object then return end
+    local name = iconName(icon)
+    if object:IsA("ImageLabel") then
+        if name and object.ImageRectSize.X > 0 then object.ImageRectOffset = iconOffset(name) end
+    elseif name then
+        object.Text = GlyphFallback[name] or "•"
+    end
+end
+
+local function iconObject(parent, icon, props)
+    props = props or {}
+    local size = props.Size or UDim2.fromOffset(16, 16)
+    local base = {
+        Size = size, Position = props.Position or UDim2.new(), AnchorPoint = props.AnchorPoint or Vector2.zero,
+        BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = props.ZIndex or 5, LayoutOrder = props.LayoutOrder or 0,
+    }
+    if type(icon) == "string" and string.find(icon, "^rbxasset") then
+        base.Image, base.ScaleType = icon, Enum.ScaleType.Fit
+        base.ImageColor3 = props.Tint == false and Color3.new(1, 1, 1) or (props.Color or Role.muted)
+        return create("ImageLabel", base, parent)
+    end
+    local name = iconName(icon)
+    local asset = name and loadIconSheet()
+    if name and asset then
+        base.Image, base.ScaleType = asset, Enum.ScaleType.Fit
+        base.ImageRectOffset, base.ImageRectSize = iconOffset(name), Vector2.new(LucideCell, LucideCell)
+        base.ImageColor3 = props.Color or Role.muted
+        return create("ImageLabel", base, parent)
+    end
+    local glyph
+    if type(icon) == "string" and string.find(icon, "[\128-\255]") then
+        glyph = icon
+    else
+        glyph = (name and GlyphFallback[name]) or "•"
+    end
+    base.FontFace, base.Text = Fonts.Bold, glyph
+    base.TextSize = props.TextSize or math.max(10, size.Y.Offset - 2)
+    base.TextColor3 = props.Color or Role.muted
+    base.TextXAlignment, base.TextYAlignment = Enum.TextXAlignment.Center, Enum.TextYAlignment.Center
+    return create("TextLabel", base, parent)
+end
+
+function Library.Icon(parent, icon, props)
+    return iconObject(parent, icon, props)
+end
+
+function Library.GetIcon(icon)
+    local name = iconName(icon)
+    local asset = name and loadIconSheet()
+    if not asset then return nil end
+    return { Image = asset, ImageRectOffset = iconOffset(name), ImageRectSize = Vector2.new(LucideCell, LucideCell) }
+end
+
+local function makePill(parent, value, toneRoleName, properties)
+    properties = properties or {}
+    local pill = create("Frame", {
+        AnchorPoint = properties.AnchorPoint or Vector2.new(1, 0.5), Position = properties.Position or UDim2.new(1, -12, 0.5, 0),
+        Size = UDim2.new(0, 0, 0, properties.Height or 22), AutomaticSize = Enum.AutomaticSize.X,
+        BackgroundColor3 = Role.field, BorderSizePixel = 0, ZIndex = properties.ZIndex or 6,
+    }, parent)
     corner(pill, UDim.new(1, 0))
-    stroke(pill, Theme.border, 1, 0.88)
-    padding(pill, withDot and 19 or 9, 9, 0, 0)
-    if withDot then
-        local dot = create("Frame", {
-            Name = "Dot", AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, -12, 0.5, 0),
-            Size = UDim2.new(0, 6, 0, 6), BackgroundColor3 = tone or Theme.success,
-            BorderSizePixel = 0, ZIndex = pill.ZIndex + 1,
+    stroke(pill, "stroke")
+    padding(pill, properties.Dot and 9 or 10, 10, 0, 0)
+    create("UIListLayout", {
+        FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder,
+        VerticalAlignment = Enum.VerticalAlignment.Center,
+    }, pill)
+    local dot
+    if properties.Dot then
+        dot = create("Frame", {
+            Size = UDim2.fromOffset(6, 6), BackgroundColor3 = Role[toneRoleName or "muted"], BorderSizePixel = 0,
+            LayoutOrder = 1, ZIndex = pill.ZIndex + 1,
         }, pill)
         corner(dot, UDim.new(1, 0))
     end
-    return pill
+    local text = label(pill, value, {
+        Size = UDim2.new(0, 0, 1, 0), AutomaticSize = Enum.AutomaticSize.X, Position = UDim2.new(),
+        FontFace = Fonts.Bold, TextSize = properties.TextSize or 11,
+        TextColor3 = Role[properties.Dot and "textSoft" or (toneRoleName or "muted")], LayoutOrder = 2, ZIndex = pill.ZIndex + 1,
+    })
+    return { Frame = pill, Dot = dot, Label = text }
 end
 
-local function setPill(pill, value, tone, textColor)
+local function setPill(pill, value, tone, fallbackRole)
     if not pill then return end
-    pill.Text = value
-    local dot = pill:FindFirstChild("Dot")
-    if dot then
-        dot.BackgroundColor3 = tone
-        pill.TextColor3 = textColor or Theme.textPri
+    pill.Label.Text = tostring(value or "")
+    if pill.Dot then
+        applyTone(pill.Dot, "BackgroundColor3", tone, fallbackRole or "muted")
     else
-        pill.TextColor3 = tone
+        applyTone(pill.Label, "TextColor3", tone, fallbackRole or "muted")
     end
 end
 
-local function iconObject(parent, icon, properties)
-    if type(icon) == "string" and icon:find("^rbxasset") then
-        return create("ImageLabel", {
-            Size = properties.Size, Position = properties.Position, AnchorPoint = properties.AnchorPoint,
-            BackgroundTransparency = 1, Image = icon, ImageColor3 = properties.TextColor3 or Theme.textPri,
-            ScaleType = Enum.ScaleType.Fit, ZIndex = properties.ZIndex,
-        }, parent)
-    end
-    properties.Text = tostring(icon or "")
-    properties.TextXAlignment = Enum.TextXAlignment.Center
-    return label(parent, properties.Text, properties)
-end
-
-local function logColor(message)
+local function logRole(message)
     local lower = tostring(message or ""):lower()
     if lower:find("error", 1, true) or lower:find("failed", 1, true) or lower:find("malformed", 1, true) or lower:find("unavailable", 1, true) then
-        return Theme.danger
+        return "danger"
     end
     if lower:find("cancel", 1, true) or lower:find("waiting", 1, true) or lower:find("nothing pending", 1, true) then
-        return Theme.warning
+        return "warning"
     end
     if lower:find("detected", 1, true) or lower:find("scanned", 1, true) or lower:find("question", 1, true) or lower:find("queued", 1, true) then
-        return Theme.info
+        return "info"
     end
     if lower:find("answer", 1, true) or lower:find("redeemed", 1, true) or lower:find("loaded", 1, true)
         or lower:find("ready", 1, true) or lower:find("enabled", 1, true) or lower:find("sent", 1, true) or lower:find("captured", 1, true)
     then
-        return Theme.success
+        return "success"
     end
-    return Theme.textPri
+    return "textSoft"
+end
+
+local function sectionLabel(parent, text, properties)
+    local values = {
+        FontFace = Fonts.Bold, TextSize = 11, TextColor3 = Role.muted, Text = string.upper(tostring(text or "")),
+        TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 5,
+    }
+    for key, value in pairs(properties or {}) do values[key] = value end
+    return label(parent, values.Text, values)
 end
 
 function Window:_register(section, card, searchText)
@@ -320,6 +540,10 @@ function Window:_register(section, card, searchText)
     table.insert(self.Searchable, entry)
     table.insert(section.Entries, entry)
     return entry
+end
+
+function Window:_onTheme(callback)
+    table.insert(self.ThemeHooks, callback)
 end
 
 function Window:Clamp(position)
@@ -340,11 +564,11 @@ function Window:UpdateScale(instant)
     local target
     if M.Compact then
         local shortSide = math.min(viewport.X, viewport.Y)
-        target = math.clamp(math.min(shortSide / 500, (viewport.X - 24) / M.Width, 0.85), 0.6, 0.85)
+        target = math.clamp(math.min(shortSide / 520, (viewport.X - 24) / M.Width, 0.9), 0.62, 0.9)
     else
         local height = self.CurrentHeight or M.MaxHeight
-        local fit = math.min((viewport.X - 20) / M.Width, (viewport.Y - 20) / height)
-        target = math.clamp(math.min(fit, math.clamp(viewport.Y / 960, 0.68, 0.9)), 0.58, 0.9)
+        local fit = math.min((viewport.X - 24) / M.Width, (viewport.Y - 24) / height)
+        target = math.clamp(math.min(fit, math.clamp(viewport.Y / 1080, 0.74, 1.15)), 0.6, 1.15)
     end
     self.ScaleValue = target
     if self.View.NotificationScale then self.View.NotificationScale.Scale = M.Compact and target or 1 end
@@ -369,8 +593,8 @@ function Window:_desiredHeight()
     local tab = self.ActiveTab
     if not tab then return M.MinHeight end
     local scale = math.max(self.View.Scale.Scale, 0.01)
-    local content = tab.Layout.AbsoluteContentSize.Y / scale + M.Pad * 2
-    local height = M.Header + M.Nav + 2 + content
+    local content = tab.Layout.AbsoluteContentSize.Y / scale + M.Pad + 4
+    local height = M.Header + M.Nav + content
     return math.clamp(math.floor(height + 0.5), M.MinHeight, self:_maxHeight())
 end
 
@@ -403,9 +627,9 @@ end
 function Window:SetMinimized(value, instant)
     self.Minimized = value == true
     self.View.Nav.Visible = not self.Minimized
-    self.View.Divider.Visible = not self.Minimized
     self.View.Content.Visible = not self.Minimized
-    self.View.MinimizeButton.Text = self.Minimized and "+" or "—"
+    setIcon(self.View.MinimizeIcon, self.Minimized and "plus" or "minus")
+    self:_hideTooltip()
     self:Resize(instant)
     if not instant then safeCall(self.Options.OnMinimizedChanged, self.Minimized) end
 end
@@ -415,36 +639,35 @@ function Window:SetVisible(visible)
     self.View.Window.Visible = self.Visible
     self.View.Shadow.Visible = self.Visible
     self.View.Reopen.Visible = not self.Visible
+    self:_hideTooltip()
 end
 
 function Window:Toggle()
     self:SetVisible(not self.Visible)
 end
 
+function Window:_paintTab(tab, instant)
+    local active = self.ActiveTab == tab
+    local hovered = tab.Hovered and not active
+    setRole(tab.Button, "BackgroundColor3", active and "accent" or (hovered and "fieldHover" or "field"), instant)
+    local transparency = active and 0.84 or 0
+    if instant then tab.Button.BackgroundTransparency = transparency else tween(tab.Button, Theme.tweenFast, { BackgroundTransparency = transparency }) end
+    setRole(tab.Stroke, "Color", active and "accent" or (hovered and "strokeStrong" or "stroke"), instant)
+    local strokeTransparency = active and 0.35 or 0
+    if instant then tab.Stroke.Transparency = strokeTransparency else tween(tab.Stroke, Theme.tweenFast, { Transparency = strokeTransparency }) end
+    local iconRole = active and "accent" or ((hovered and "text") or (tab.Dimmed and "dim" or "muted"))
+    setRole(tab.Icon, iconColorProperty(tab.Icon), iconRole, instant)
+end
+
 function Window:SelectTab(target, instant)
     local tab = type(target) == "table" and target or self.Tabs[math.clamp(math.floor(tonumber(target) or 1), 1, math.max(1, #self.Tabs))]
     if not tab then return end
     self.ActiveTab = tab
-    local count = #self.Tabs
     for _, other in ipairs(self.Tabs) do
-        local active = other == tab
-        other.Page.Visible = active
-        local textColor = active and Theme.activeTabText or (other.Dimmed and Theme.textDim or Theme.textMuted)
-        for _, part in ipairs(other.Labels) do
-            if part:IsA("TextLabel") then
-                if instant then part.TextColor3 = textColor else tween(part, Theme.tweenFast, { TextColor3 = textColor }) end
-                part.FontFace = active and Fonts.SemiBold or Fonts.Medium
-            end
-        end
+        other.Page.Visible = other == tab
+        self:_paintTab(other, instant)
     end
-    local position = UDim2.new((tab.Index - 1) / math.max(count, 1), 1, 0, 0)
-    self.View.TabHighlight.Size = UDim2.new(1 / math.max(count, 1), -2, 1, 0)
-    if instant then
-        self.View.TabHighlight.Position = position
-    else
-        tween(self.View.TabHighlight, Theme.tweenSlide, { Position = position })
-    end
-    self.View.Mode.Text = tab.Subtitle
+    self:_refreshCaption()
     for _, dropdown in ipairs(self.Dropdowns) do dropdown:SetOpen(false) end
     self:Resize(instant)
 end
@@ -463,7 +686,10 @@ function Window:_applySearch(query)
         for _, section in ipairs(tab.Sections) do
             local any = false
             for _, entry in ipairs(section.Entries) do
-                if entry.Card.Visible then any = true break end
+                if entry.Card.Visible then
+                    any = true
+                    break
+                end
             end
             section.Frame.Visible = query == "" or any
             if query ~= "" and any and section.Collapsed then
@@ -479,19 +705,78 @@ function Window:_applySearch(query)
     local target = self.ActiveTab
     if query ~= "" and not hits[target] then
         for _, tab in ipairs(self.Tabs) do
-            if hits[tab] then target = tab break end
+            if hits[tab] then
+                target = tab
+                break
+            end
         end
     end
     self:SelectTab(target, true)
 end
 
+function Window:_refreshTitle()
+    local title = tostring(self.Options.Title or Library.Name)
+    local head, tail = title:match("^(.-)(%.[^%.]+)$")
+    if not head or head == "" then head, tail = title:match("^(.*%S)(%s+%S+)$") end
+    if not head or head == "" then
+        self.View.Title.Text = escapeRichText(title)
+        return
+    end
+    self.View.Title.Text = escapeRichText(head) .. string.format('<font color="#%s" weight="regular">%s</font>', colorHex(Theme.muted), escapeRichText(tail))
+end
+
+function Window:_refreshCaption()
+    local view = self.View
+    if not view.Mode then return end
+    local subtitle = self.ActiveTab and self.ActiveTab.Subtitle or tostring(self.Options.Subtitle or "")
+    local text = escapeRichText(self.StatusText or "Online")
+    if subtitle ~= "" then
+        text = text .. string.format('<font color="#%s">  ·  %s</font>', colorHex(Theme.dim), escapeRichText(subtitle))
+    end
+    view.Mode.Text = text
+end
+
 function Window:SetStatus(text, tone, badge)
-    setPill(self.View.StatusPill, tostring(badge or text or "Online"), resolveTone(tone, Theme.success))
+    self.StatusText = tostring(badge or text or "Online")
+    applyTone(self.View.StatusDot, "BackgroundColor3", tone, "success")
+    self:_refreshCaption()
 end
 
 function Window:SetSubtitle(text)
     self.Options.Subtitle = tostring(text or "")
-    if self.ActiveTab and self.ActiveTab.SubtitleIsDefault then self.View.Mode.Text = self.Options.Subtitle end
+    if self.ActiveTab and self.ActiveTab.SubtitleIsDefault then self.ActiveTab.Subtitle = self.Options.Subtitle end
+    self:_refreshCaption()
+end
+
+function Window:SetUser(info)
+    if type(info) ~= "table" then info = { Name = info } end
+    local view = self.View
+    if info.Name ~= nil then
+        view.UserName.Text = tostring(info.Name)
+        view.UserName.Visible = view.UserName.Text ~= "" and not self.M.Compact
+    end
+    if info.Avatar ~= nil then view.Avatar.Image = tostring(info.Avatar) end
+    if info.Visible ~= nil then view.UserChip.Visible = info.Visible ~= false end
+    self.User = info
+end
+
+function Window:SetTheme(name)
+    return Library.SetTheme(name)
+end
+
+function Window:_setGlass(enabled)
+    enabled = enabled == true
+    if self.Glass == enabled then return end
+    self.Glass = enabled
+    self.CardTransparency = enabled and Theme.glassTransparency or Theme.cardTransparency
+    for index = #self.Cards, 1, -1 do
+        local card = self.Cards[index]
+        if card.Parent then
+            tween(card, Theme.tweenMed, { BackgroundTransparency = self.CardTransparency })
+        else
+            table.remove(self.Cards, index)
+        end
+    end
 end
 
 function Window:SetBackground(image, strength)
@@ -500,18 +785,34 @@ function Window:SetBackground(image, strength)
     if type(image) == "string" and image ~= "" then
         if background.Image ~= image then background.ImageTransparency = 1 end
         background.Image = image
-        background.ImageColor3 = Color3.new(1, 1, 1)
         tween(background, Theme.tweenMed, {
             ImageTransparency = Theme.backgroundStrengths[strength] or Theme.backgroundStrengths.Medium,
         })
+        self:_setGlass(true)
     else
-        background.Image = Theme.backgroundAsset
-        background.ImageColor3 = Theme.glow
-        background.ImageTransparency = Theme.backgroundTransparency
+        background.Image = ""
+        background.ImageTransparency = 1
+        self:_setGlass(false)
     end
 end
 
-local NoticeGlyphs = { success = "✓", warning = "!", error = "×", info = "i" }
+function Window:_showTooltip(anchor, text)
+    local tip = self.View.Tooltip
+    if not tip or self.M.Compact or not anchor or text == "" then return end
+    local scale = math.max(self.View.Scale.Scale, 0.01)
+    local origin = self.View.Window.AbsolutePosition
+    local position = (anchor.AbsolutePosition - origin) / scale
+    local size = anchor.AbsoluteSize / scale
+    self.View.TooltipText.Text = text
+    tip.Position = UDim2.fromOffset(position.X + size.X / 2, position.Y + size.Y + 6)
+    tip.Visible = true
+end
+
+function Window:_hideTooltip()
+    if self.View.Tooltip then self.View.Tooltip.Visible = false end
+end
+
+local NoticeIcons = { success = "circle-check", warning = "triangle-alert", error = "circle-x", info = "info" }
 
 local function noticeOffscreen(window)
     local scale = window.View.NotificationScale and window.View.NotificationScale.Scale or 1
@@ -528,9 +829,12 @@ function Window:DismissNotification(entry)
     if index then table.remove(self.Notifications, index) end
     local holder = entry.Holder
     if not holder or not holder.Parent then return end
-    if self.Destroyed or not entry.Shown then holder:Destroy() return end
+    if self.Destroyed or not entry.Shown then
+        holder:Destroy()
+        return
+    end
     tween(entry.Card, Theme.tweenNoticeOut, { Position = noticeOffscreen(self) })
-    tween(holder, Theme.tweenNoticeOut, { Size = UDim2.new(1, 0, 0, -8) })
+    tween(holder, Theme.tweenNoticeOut, { Size = UDim2.new(1, 0, 0, -10) })
     task.delay(Theme.tweenNoticeOut.Time, function()
         if holder.Parent then holder:Destroy() end
     end)
@@ -539,13 +843,13 @@ end
 function Window:_notificationList()
     if self.View.Notifications then return self.View.Notifications end
     local list = create("Frame", {
-        Name = "Notifications", AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -16, 1, -16),
-        Size = UDim2.new(1, -32, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
+        Name = "Notifications", AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -18, 1, -18),
+        Size = UDim2.new(1, -36, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
         BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 100,
     }, self.View.Gui)
-    create("UISizeConstraint", { MaxSize = Vector2.new(340, math.huge) }, list)
+    create("UISizeConstraint", { MaxSize = Vector2.new(350, math.huge) }, list)
     create("UIListLayout", {
-        Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder,
+        Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder,
         HorizontalAlignment = Enum.HorizontalAlignment.Right, VerticalAlignment = Enum.VerticalAlignment.Bottom,
     }, list)
     self.View.NotificationScale = create("UIScale", { Scale = self.M.Compact and (self.ScaleValue or 0.85) or 1 }, list)
@@ -561,7 +865,7 @@ function Window:Notify(options)
     while #self.Notifications >= 3 do self:DismissNotification(self.Notifications[1]) end
     local list = self:_notificationList()
     local kind = (options.Type == "success" or options.Type == "warning" or options.Type == "error") and options.Type or "info"
-    local tone = Theme[kind == "error" and "danger" or kind]
+    local toneRoleName = kind == "error" and "danger" or kind
     local duration = tonumber(options.Duration) or 6
     if duration ~= duration then duration = 6 end
     duration = math.clamp(duration, 2, 15)
@@ -575,78 +879,76 @@ function Window:Notify(options)
     local card = create("Frame", {
         AnchorPoint = Vector2.new(0, 1), Position = noticeOffscreen(self),
         Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
-        BackgroundColor3 = Theme.bg1, BackgroundTransparency = 0.03, BorderSizePixel = 0, Active = true,
+        BackgroundColor3 = Role.surface, BackgroundTransparency = 0.02, BorderSizePixel = 0, Active = true,
     }, holder)
-    corner(card, UDim.new(0, 12))
-    stroke(card, Theme.border, 1, 0.86)
-    local wash = create("Frame", { Size = UDim2.new(1, 0, 1, 0), BackgroundColor3 = tone, BorderSizePixel = 0, ZIndex = 1 }, card)
-    corner(wash, UDim.new(0, 12))
-    create("UIGradient", {
-        Transparency = NumberSequence.new({
-            NumberSequenceKeypoint.new(0, 0.82), NumberSequenceKeypoint.new(0.5, 1), NumberSequenceKeypoint.new(1, 1),
-        }),
-    }, wash)
+    corner(card, UDim.new(0, 14))
+    stroke(card, "stroke")
     local body = create("Frame", {
         Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, ZIndex = 2,
     }, card)
-    padding(body, 12, 12, 12, 11)
-    create("UIListLayout", { Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder }, body)
+    padding(body, 14, 12, 13, 12)
+    create("UIListLayout", { Padding = UDim.new(0, 11), SortOrder = Enum.SortOrder.LayoutOrder }, body)
     local row = create("Frame", {
         Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, LayoutOrder = 1, ZIndex = 2,
     }, body)
-    local icon = create("Frame", {
-        Size = UDim2.new(0, 28, 0, 28), BackgroundColor3 = tone, BackgroundTransparency = 0.82, BorderSizePixel = 0, ZIndex = 3,
+    local badge = create("Frame", {
+        Size = UDim2.fromOffset(30, 30), BackgroundColor3 = Role[toneRoleName], BackgroundTransparency = 0.86, BorderSizePixel = 0, ZIndex = 3,
     }, row)
-    corner(icon, UDim.new(1, 0))
-    stroke(icon, tone, 1, 0.55)
-    label(icon, NoticeGlyphs[kind], {
-        Size = UDim2.new(1, 0, 1, 0), Position = UDim2.new(), FontFace = Fonts.Bold, TextSize = 14,
-        TextColor3 = tone, TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 4,
+    corner(badge, UDim.new(1, 0))
+    iconObject(badge, NoticeIcons[kind], {
+        AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(16, 16),
+        Color = Role[toneRoleName], ZIndex = 4,
     })
     local column = create("Frame", {
-        Position = UDim2.new(0, 40, 0, 0), Size = UDim2.new(1, -40, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
+        Position = UDim2.new(0, 42, 0, 0), Size = UDim2.new(1, -42, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
         BackgroundTransparency = 1, ZIndex = 3,
     }, row)
     create("UIListLayout", { Padding = UDim.new(0, 5), SortOrder = Enum.SortOrder.LayoutOrder }, column)
     local titleRow = create("Frame", { Size = UDim2.new(1, 0, 0, 18), BackgroundTransparency = 1, LayoutOrder = 1, ZIndex = 3 }, column)
     label(titleRow, tostring(options.Title or Library.Name):sub(1, 100), {
-        Size = UDim2.new(1, -66, 1, 0), Position = UDim2.new(), FontFace = Fonts.SemiBold, TextSize = 13,
+        Size = UDim2.new(1, -74, 1, 0), Position = UDim2.new(), FontFace = Fonts.Bold, TextSize = 13,
         TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 4,
     })
     label(titleRow, os.date("%H:%M"), {
-        AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -24, 0, 0), Size = UDim2.new(0, 40, 1, 0),
-        TextSize = 10, TextColor3 = Theme.textDim, TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 4,
+        AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -26, 0, 0), Size = UDim2.new(0, 44, 1, 0),
+        TextSize = 11, TextColor3 = Role.dim, TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 4,
     })
     local close = create("TextButton", {
-        AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, 4, 0.5, 0), Size = UDim2.new(0, 22, 0, 22),
-        BackgroundColor3 = Theme.hover, BackgroundTransparency = 1, BorderSizePixel = 0, AutoButtonColor = false,
-        Text = "×", FontFace = Fonts.Medium, TextSize = 16, TextColor3 = Theme.textMuted, ZIndex = 5,
+        AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, 2, 0.5, 0), Size = UDim2.fromOffset(22, 22),
+        BackgroundColor3 = Role.surfaceHover, BackgroundTransparency = 1, BorderSizePixel = 0, AutoButtonColor = false,
+        Text = "", ZIndex = 5,
     }, titleRow)
     corner(close, UDim.new(1, 0))
+    iconObject(close, "x", {
+        AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(13, 13),
+        Color = Role.muted, ZIndex = 6,
+    })
     if options.Code and tostring(options.Code) ~= "" then
-        local chip = label(column, tostring(options.Code):sub(1, 60), {
-            Size = UDim2.new(0, 0, 0, 22), AutomaticSize = Enum.AutomaticSize.X, Position = UDim2.new(), LayoutOrder = 2,
-            BackgroundColor3 = Theme.bg0, BackgroundTransparency = 0.15, FontFace = Fonts.SemiBold, TextSize = 12,
-            TextColor3 = tone, TextXAlignment = Enum.TextXAlignment.Center, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 4,
+        local chip = create("Frame", {
+            Size = UDim2.new(0, 0, 0, 24), AutomaticSize = Enum.AutomaticSize.X, BackgroundColor3 = Role.field,
+            BorderSizePixel = 0, LayoutOrder = 2, ZIndex = 4,
+        }, column)
+        corner(chip, UDim.new(0, 7))
+        stroke(chip, toneRoleName, 1, 0.55)
+        padding(chip, 9, 9, 0, 0)
+        create("UISizeConstraint", { MaxSize = Vector2.new(250, 24) }, chip)
+        label(chip, tostring(options.Code):sub(1, 60), {
+            Size = UDim2.new(0, 0, 1, 0), AutomaticSize = Enum.AutomaticSize.X, Position = UDim2.new(),
+            FontFace = Fonts.Bold, TextSize = 12, TextColor3 = Role[toneRoleName], TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 5,
         })
-        corner(chip, UDim.new(0, 6))
-        stroke(chip, tone, 1, 0.7)
-        padding(chip, 8, 8, 0, 0)
-        create("UISizeConstraint", { MaxSize = Vector2.new(250, 22) }, chip)
     end
     if content ~= "" then
         label(column, content, {
             Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, Position = UDim2.new(), LayoutOrder = 3,
-            FontFace = Fonts.Regular, TextSize = 12, TextColor3 = Theme.textMuted, TextWrapped = true, RichText = false, ZIndex = 4,
+            FontFace = Fonts.Regular, TextSize = 12, TextColor3 = Role.muted, TextWrapped = true, RichText = false, ZIndex = 4,
         })
     end
     local track = create("Frame", {
-        Size = UDim2.new(1, 0, 0, 2), BackgroundColor3 = Theme.border, BackgroundTransparency = 0.92,
-        BorderSizePixel = 0, LayoutOrder = 2, ZIndex = 3,
+        Size = UDim2.new(1, 0, 0, 3), BackgroundColor3 = Role.stroke, BorderSizePixel = 0, LayoutOrder = 2, ZIndex = 3,
     }, body)
     corner(track, UDim.new(1, 0))
     local fill = create("Frame", {
-        Size = UDim2.new(1, 0, 1, 0), BackgroundColor3 = tone, BackgroundTransparency = 0.1, BorderSizePixel = 0, ZIndex = 4,
+        Size = UDim2.new(1, 0, 1, 0), BackgroundColor3 = Role[toneRoleName], BorderSizePixel = 0, ZIndex = 4,
     }, track)
     corner(fill, UDim.new(1, 0))
     local entry = { Card = card, Holder = holder, Key = key, Connections = {} }
@@ -661,6 +963,8 @@ function Window:Notify(options)
         if state == Enum.PlaybackState.Completed then self:DismissNotification(entry) end
     end)
     table.insert(entry.Connections, close.Activated:Connect(function() self:DismissNotification(entry) end))
+    table.insert(entry.Connections, close.MouseEnter:Connect(function() tween(close, Theme.tweenFast, { BackgroundTransparency = 0 }) end))
+    table.insert(entry.Connections, close.MouseLeave:Connect(function() tween(close, Theme.tweenFast, { BackgroundTransparency = 1 }) end))
     table.insert(entry.Connections, card.MouseEnter:Connect(function()
         if entry.Shown and not entry.Closed then entry.ProgressTween:Pause() end
     end))
@@ -693,6 +997,7 @@ function Window:Destroy()
         if connection then connection:Disconnect() end
         self.Connections[index] = nil
     end
+    self.ThemeHooks = {}
     if self.View.Gui and self.View.Gui.Parent then self.View.Gui:Destroy() end
     if Library.Active == self then Library.Active = nil end
 end
@@ -709,61 +1014,46 @@ function Tab:Section(options)
         Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1,
         BorderSizePixel = 0, LayoutOrder = #self.Sections + 1, ZIndex = 3,
     }, self.Page)
-    create("UIListLayout", { Padding = UDim.new(0, M.Gap - 1), SortOrder = Enum.SortOrder.LayoutOrder }, frame)
+    create("UIListLayout", { Padding = UDim.new(0, M.Gap - 2), SortOrder = Enum.SortOrder.LayoutOrder }, frame)
     local titled = tostring(options.Title or "") ~= ""
     local header = create("TextButton", {
         Size = UDim2.new(1, 0, 0, M.Section), BackgroundTransparency = 1, AutoButtonColor = false, Text = "",
         LayoutOrder = 0, ZIndex = 4, Visible = titled,
     }, frame)
-    local bar = create("Frame", {
-        Position = UDim2.new(0, 2, 0.5, -7), Size = UDim2.new(0, 3, 0, 14),
-        BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0, ZIndex = 5,
-    }, header)
-    corner(bar, UDim.new(1, 0))
-    create("UIGradient", { Color = ColorSequence.new(Theme.gold, Theme.accent), Rotation = 90 }, bar)
-    local titleX = 12
+    local titleX = 2
     if options.Icon then
         iconObject(header, options.Icon, {
-            Size = UDim2.fromOffset(16, 16), Position = UDim2.new(0, 11, 0.5, -8), TextSize = 12,
-            TextColor3 = Theme.gold, ZIndex = 5,
+            AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 2, 0.5, 0), Size = UDim2.fromOffset(15, 15),
+            Color = Role.accent, ZIndex = 5,
         })
-        titleX = 31
+        titleX = 25
     end
-    label(header, string.upper(tostring(options.Title or "")), {
-        Position = UDim2.new(0, titleX, 0, 0), Size = UDim2.new(1, -(titleX + 30), 1, 0),
-        FontFace = Fonts.Bold, TextSize = M.Small + 1, TextColor3 = Theme.gold, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 5,
+    local titleLabel = sectionLabel(header, options.Title, {
+        Position = UDim2.new(0, titleX, 0, 0), Size = UDim2.new(1, -(titleX + 30), 1, 0), TextSize = 12, TextColor3 = Role.textSoft,
     })
-    local line = create("Frame", {
-        AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -26, 0.5, 0), Size = UDim2.new(0.28, 0, 0, 1),
-        BackgroundColor3 = Theme.gold, BackgroundTransparency = 0.7, BorderSizePixel = 0, ZIndex = 4,
-    }, header)
-    create("UIGradient", {
-        Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(1, 0) }),
-    }, line)
-    local chevron = label(header, "▲", {
-        AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -4, 0.5, 0), Size = UDim2.fromOffset(16, 16),
-        FontFace = Fonts.Bold, TextSize = 10, TextColor3 = Theme.gold, TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 5,
+    local chevron = iconObject(header, "chevron-down", {
+        AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -4, 0.5, 0), Size = UDim2.fromOffset(15, 15),
+        Color = Role.dim, ZIndex = 5,
     })
     chevron.Visible = options.Collapsible ~= false
     local content = create("Frame", {
         Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, LayoutOrder = 1, ZIndex = 4,
     }, frame)
     create("UIListLayout", { Padding = UDim.new(0, M.Gap), SortOrder = Enum.SortOrder.LayoutOrder }, content)
-    section.Frame, section.Content, section.Chevron = frame, content, chevron
+    section.Frame, section.Content, section.Chevron, section.Header, section.TitleLabel = frame, content, chevron, header, titleLabel
     function section:SetCollapsed(collapsed, instant)
         self.Collapsed = collapsed == true
         self.Content.Visible = not self.Collapsed
-        self.Chevron.Text = self.Collapsed and "▼" or "▲"
-        if not instant then
-            self.Chevron.TextTransparency = 0.6
-            tween(self.Chevron, Theme.tweenFast, { TextTransparency = 0 })
-        end
+        local rotation = self.Collapsed and 0 or 180
+        if instant then self.Chevron.Rotation = rotation else tween(self.Chevron, Theme.tweenMed, { Rotation = rotation }) end
     end
     if options.Collapsible ~= false and titled then
         connect(window, header.Activated, function()
             section.ExpandedBySearch = false
             section:SetCollapsed(not section.Collapsed)
         end)
+        connect(window, header.MouseEnter, function() setRole(titleLabel, "TextColor3", "text") setRole(chevron, iconColorProperty(chevron), "muted") end)
+        connect(window, header.MouseLeave, function() setRole(titleLabel, "TextColor3", "textSoft") setRole(chevron, iconColorProperty(chevron), "dim") end)
     end
     section:SetCollapsed(options.Opened == false and options.Collapsible ~= false and titled, true)
     table.insert(self.Sections, section)
@@ -775,33 +1065,58 @@ function Section:_nextOrder()
     return self.Order
 end
 
-function Section:_card(height)
-    local M = self.Window.M
-    local card = create("Frame", {
-        Size = UDim2.new(1, 0, 0, height or M.Row), BackgroundColor3 = Theme.bg2,
-        BackgroundTransparency = Theme.cardTransparency, BorderSizePixel = 0, LayoutOrder = self:_nextOrder(), ZIndex = 4,
+function Section:_card(height, className)
+    local window = self.Window
+    local M = window.M
+    local card = create(className or "Frame", {
+        Size = UDim2.new(1, 0, 0, height or M.Row), BackgroundColor3 = Role.surface,
+        BackgroundTransparency = window.CardTransparency, BorderSizePixel = 0, LayoutOrder = self:_nextOrder(), ZIndex = 4,
     }, self.Content)
+    if className == "TextButton" then
+        card.AutoButtonColor = false
+        card.Text = ""
+    end
     corner(card, UDim.new(0, M.Corner))
-    stroke(card)
+    stroke(card, "stroke")
+    table.insert(window.Cards, card)
     return card
 end
 
-function Section:_titled(card, options, rightInset)
+local function hasDescription(options)
+    return type(options.Description) == "string" and options.Description ~= ""
+end
+
+function Section:_row(options, rightWidth, asButton)
     local M = self.Window.M
-    local description = type(options.Description) == "string" and options.Description ~= "" and options.Description or nil
-    local title = label(card, tostring(options.Title or ""), {
-        Position = UDim2.new(0, 12, 0, description and 8 or 0),
-        Size = UDim2.new(1, -(rightInset + 24), 0, description and 18 or card.Size.Y.Offset),
-        FontFace = Fonts.Medium, TextSize = M.Text, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 5,
+    local card = self:_card(M.Row, asButton and "TextButton" or nil)
+    card.AutomaticSize = Enum.AutomaticSize.Y
+    padding(card, 14, 14, 12, 12)
+    create("UIListLayout", { Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder }, card)
+    local body = create("Frame", {
+        Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, LayoutOrder = 1, ZIndex = 5,
+    }, card)
+    local described = hasDescription(options)
+    local column = create("Frame", {
+        Size = UDim2.new(1, -(rightWidth > 0 and rightWidth + 12 or 0), 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
+        BackgroundTransparency = 1, ZIndex = 5,
+    }, body)
+    create("UIListLayout", { Padding = UDim.new(0, 3), SortOrder = Enum.SortOrder.LayoutOrder }, column)
+    local title = label(column, tostring(options.Title or ""), {
+        Size = UDim2.new(1, 0, 0, described and 18 or (M.Row - 24)), Position = UDim2.new(), FontFace = Fonts.Medium,
+        TextSize = M.Text, TextColor3 = Role.text, TextTruncate = Enum.TextTruncate.AtEnd, LayoutOrder = 1, ZIndex = 5,
     })
     local descriptionLabel
-    if description then
-        descriptionLabel = label(card, description, {
-            Position = UDim2.new(0, 12, 0, 27), Size = UDim2.new(1, -(rightInset + 24), 0, 16),
-            FontFace = Fonts.Regular, TextSize = M.Small, TextColor3 = Theme.textMuted, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 5,
+    if described then
+        descriptionLabel = label(column, tostring(options.Description), {
+            Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, Position = UDim2.new(), FontFace = Fonts.Regular,
+            TextSize = M.Small, TextColor3 = Role.muted, TextWrapped = true, LayoutOrder = 2, ZIndex = 5,
         })
     end
-    return title, descriptionLabel
+    local right = create("Frame", {
+        AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, 0), Size = UDim2.new(0, rightWidth, 1, 0),
+        BackgroundTransparency = 1, ZIndex = 5,
+    }, body)
+    return card, right, title, descriptionLabel, body
 end
 
 local function elementBase(entry, card)
@@ -814,134 +1129,124 @@ local function elementBase(entry, card)
     }
 end
 
-local function hasDescription(options)
-    return type(options.Description) == "string" and options.Description ~= ""
+local function hoverCard(window, card, trigger)
+    connect(window, trigger.MouseEnter, function() setRole(card, "BackgroundColor3", "surfaceHover") end)
+    connect(window, trigger.MouseLeave, function() setRole(card, "BackgroundColor3", "surface") end)
 end
 
 local function setToggleVisual(control, enabled, instant)
     control.Value = enabled == true
     local on = control.Value
-    local trackColor = on and (control.Candy and Color3.new(1, 1, 1) or Theme.toggleOn) or Theme.toggleOff
-    if control.Candy and (on or instant) then control.Candy.Enabled = on end
-    local knobPosition = on and UDim2.new(0, control.TrackWidth - control.KnobSize - 3, 0.5, -control.KnobSize / 2)
-        or UDim2.new(0, 3, 0.5, -control.KnobSize / 2)
-    local outlineColor = on and Theme.accent or Theme.border
-    local outlineTransparency = on and 0.72 or Theme.borderTransparency
+    setRole(control.Track, "BackgroundColor3", on and "accent" or "toggleOff", instant)
+    setRole(control.TrackStroke, "Color", on and "accent" or "stroke", instant)
+    setRole(control.Knob, "BackgroundColor3", on and "knobOn" or "knobOff", instant)
+    local position = on and UDim2.new(1, -(control.KnobSize + 3), 0.5, 0) or UDim2.new(0, 3, 0.5, 0)
     if instant then
-        control.Track.BackgroundColor3 = trackColor
-        control.Knob.Position = knobPosition
-        control.Outline.Color, control.Outline.Transparency = outlineColor, outlineTransparency
+        control.Knob.Position = position
     else
-        local trackTween = tween(control.Track, Theme.tweenFast, { BackgroundColor3 = trackColor })
-        if control.Candy and not on then
-            trackTween.Completed:Connect(function()
-                if not control.Value then control.Candy.Enabled = false end
-            end)
-        end
-        tween(control.Knob, Theme.tweenSpring, { Position = knobPosition })
-        tween(control.Outline, Theme.tweenMed, { Color = outlineColor, Transparency = outlineTransparency })
-        control.KnobScale.Scale = on and 1.15 or 0.88
+        tween(control.Knob, Theme.tweenSpring, { Position = position })
+        control.KnobScale.Scale = 0.86
         tween(control.KnobScale, Theme.tweenSpring, { Scale = 1 })
     end
 end
 
 function Section:Toggle(options)
+    options = type(options) == "table" and options or { Title = tostring(options or "") }
     local window = self.Window
     local M = window.M
-    local card = self:_card(hasDescription(options) and M.RowDesc or M.Row)
-    self:_titled(card, options, M.ToggleW + 10)
+    local card, right = self:_row(options, M.ToggleW, true)
     local track = create("Frame", {
-        AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -12, 0.5, 0),
-        Size = UDim2.new(0, M.ToggleW, 0, M.ToggleH), BackgroundColor3 = Theme.toggleOff, BorderSizePixel = 0, ZIndex = 5,
-    }, card)
+        AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, 0, 0.5, 0), Size = UDim2.fromOffset(M.ToggleW, M.ToggleH),
+        BackgroundColor3 = Role.toggleOff, BorderSizePixel = 0, ZIndex = 6,
+    }, right)
     corner(track, UDim.new(1, 0))
-    local candy = Theme.candyToggles and create("UIGradient", { Color = candyStripes(6), Rotation = 35, Enabled = false }, track) or nil
-    stroke(track, Theme.border, 1, 0.9)
+    local trackStroke = stroke(track, "stroke")
     local knob = create("Frame", {
-        Size = UDim2.new(0, M.Knob, 0, M.Knob), BackgroundColor3 = Theme.knob, BorderSizePixel = 0, ZIndex = 6,
+        AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 3, 0.5, 0), Size = UDim2.fromOffset(M.Knob, M.Knob),
+        BackgroundColor3 = Role.knobOff, BorderSizePixel = 0, ZIndex = 7,
     }, track)
     corner(knob, UDim.new(1, 0))
-    stroke(knob, Color3.new(0, 0, 0), 1, 0.82)
-    local button = create("TextButton", {
-        Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 1, AutoButtonColor = false, Text = "", ZIndex = 7,
-    }, card)
-    ripple(window, button, M.Corner)
     local entry = window:_register(self, card, tostring(options.Title or "") .. " " .. tostring(options.Description or ""))
     local control = elementBase(entry, card)
-    control.Track, control.Knob, control.KnobScale = track, knob, create("UIScale", {}, knob)
-    control.Outline, control.Candy = card:FindFirstChildOfClass("UIStroke"), candy
-    control.TrackWidth, control.KnobSize = M.ToggleW, M.Knob
+    control.Track, control.TrackStroke, control.Knob, control.KnobSize = track, trackStroke, knob, M.Knob
+    control.KnobScale = create("UIScale", {}, knob)
     setToggleVisual(control, options.Value, true)
     function control:Set(value, fire)
         setToggleVisual(self, value, false)
         if fire then safeCall(options.Callback, self.Value) end
     end
     function control:Get() return self.Value end
-    connect(window, button.Activated, function() control:Set(not control.Value, true) end)
-    hoverBackground(window, card, button)
+    connect(window, card.Activated, function() control:Set(not control.Value, true) end)
+    hoverCard(window, card, card)
     return control
 end
+
+local ButtonTones = {
+    default = "textSoft", danger = "danger", warning = "warning", success = "success", accent = "accentText", gold = "warning", info = "info",
+}
 
 local function buttonCard(window, parent, options, order)
     local M = window.M
     local variant = options.Variant or (options.Primary and "primary") or "default"
     local primary = variant == "primary"
+    local toneRoleName = ButtonTones[variant] or "textSoft"
     local card = create("Frame", {
-        Size = options.Size or UDim2.new(1, 0, 0, options.Height or M.Button),
-        Position = options.Position or UDim2.new(), BackgroundColor3 = primary and Color3.new(1, 1, 1) or Theme.bg2,
-        BackgroundTransparency = primary and 0 or Theme.cardTransparency, BorderSizePixel = 0, LayoutOrder = order or 0, ZIndex = 4,
+        Size = options.Size or UDim2.new(1, 0, 0, options.Height or M.Button), Position = options.Position or UDim2.new(),
+        BackgroundColor3 = primary and Role.accent or Role.surface, BackgroundTransparency = primary and 0 or window.CardTransparency,
+        BorderSizePixel = 0, LayoutOrder = order or 0, ZIndex = 4,
     }, parent)
-    corner(card, UDim.new(0, M.Corner))
-    local outline = stroke(card, primary and Theme.gold or Theme.border, 1, primary and 0.5 or Theme.borderTransparency)
+    corner(card, UDim.new(0, M.Corner - 1))
+    local outline
     if primary then
-        create("UIGradient", { Color = ColorSequence.new(Theme.accentHover, Theme.accentDeep), Rotation = 90 }, card)
+        outline = stroke(card, "accentText", 1, 0.55)
+    elseif variant == "default" then
+        outline = stroke(card, "stroke")
+        table.insert(window.Cards, card)
+    else
+        outline = stroke(card, toneRoleName, 1, 0.68)
+        table.insert(window.Cards, card)
     end
-    local textColors = {
-        default = Theme.textPri, primary = Theme.activeTabText, danger = Theme.danger,
-        warning = Theme.warning, success = Theme.success, accent = Theme.accentText, gold = Theme.gold,
-    }
-    local control = {
-        Frame = card, Outline = outline, Variant = variant, Enabled = true,
-        RestText = resolveTone(options.TextColor, textColors[variant] or Theme.textPri),
-        RestColor = primary and Color3.new(1, 1, 1) or Theme.bg2,
-    }
+    local control = { Frame = card, Outline = outline, Variant = variant, Enabled = true }
     local button = create("TextButton", {
-        Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 1, AutoButtonColor = false,
-        FontFace = Fonts.SemiBold, TextSize = options.TextSize or M.Text, TextColor3 = control.RestText,
+        Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 1, AutoButtonColor = false, FontFace = Fonts.Bold,
+        TextSize = options.TextSize or (M.Text - 1), TextColor3 = primary and Role.onAccent or Role[toneRoleName],
         Text = tostring(options.Title or ""), TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 6,
     }, card)
-    padding(button, 6, 6, 0, 0)
+    padding(button, 8, 8, 0, 0)
+    if options.TextColor ~= nil then applyTone(button, "TextColor3", options.TextColor, primary and "onAccent" or toneRoleName, true) end
     control.Button = button
     local scale = create("UIScale", {}, button)
-    ripple(window, button, M.Corner)
-    local hoverColor = primary and Color3.new(1, 1, 1) or Theme.hover
     connect(window, button.MouseEnter, function()
         if not control.Enabled then return end
-        tween(card, Theme.tweenFast, { BackgroundColor3 = hoverColor })
-        tween(scale, Theme.tweenFast, { Scale = 1.015 })
-        tween(outline, Theme.tweenFast, { Transparency = primary and 0.3 or 0.8 })
+        if primary then
+            tween(card, Theme.tweenFast, { BackgroundTransparency = 0.14 })
+        else
+            setRole(card, "BackgroundColor3", "surfaceHover")
+            if variant == "default" then setRole(outline, "Color", "strokeStrong") end
+        end
     end)
     connect(window, button.MouseLeave, function()
-        tween(card, Theme.tweenFast, { BackgroundColor3 = control.RestColor })
+        if primary then
+            tween(card, Theme.tweenFast, { BackgroundTransparency = 0 })
+        else
+            setRole(card, "BackgroundColor3", "surface")
+            if variant == "default" then setRole(outline, "Color", "stroke") end
+        end
         tween(scale, Theme.tweenFast, { Scale = 1 })
-        tween(outline, Theme.tweenFast, { Transparency = primary and 0.5 or Theme.borderTransparency })
     end)
     connect(window, button.MouseButton1Down, function()
-        if control.Enabled then tween(scale, Theme.tweenSnap, { Scale = 0.97 }) end
+        if control.Enabled then tween(scale, Theme.tweenSnap, { Scale = 0.96 }) end
     end)
     connect(window, button.MouseButton1Up, function() tween(scale, Theme.tweenSpring, { Scale = 1 }) end)
     connect(window, button.Activated, function()
         if control.Enabled then safeCall(options.Callback) end
     end)
     function control:SetText(value) self.Button.Text = tostring(value or "") end
-    function control:SetTextColor(tone)
-        self.RestText = resolveTone(tone, self.RestText)
-        self.Button.TextColor3 = self.RestText
-    end
+    function control:SetTextColor(tone) applyTone(self.Button, "TextColor3", tone, primary and "onAccent" or toneRoleName) end
     function control:SetEnabled(enabled)
         self.Enabled = enabled ~= false
         self.Button.Active = self.Enabled
-        self.Button.TextTransparency = self.Enabled and 0 or 0.35
+        self.Button.TextTransparency = self.Enabled and 0 or 0.45
     end
     return control
 end
@@ -960,7 +1265,7 @@ function Section:Buttons(list)
     local row = create("Frame", {
         Size = UDim2.new(1, 0, 0, M.Button), BackgroundTransparency = 1, LayoutOrder = self:_nextOrder(), ZIndex = 4,
     }, self.Content)
-    local controls, titles, count, gap = {}, {}, #list, 6
+    local controls, titles, count, gap = {}, {}, #list, 8
     for index, options in ipairs(list) do
         options.Size = UDim2.new(1 / count, -gap * (count - 1) / count, 1, 0)
         options.Position = UDim2.new((index - 1) / count, (index - 1) * gap / count, 0, 0)
@@ -976,33 +1281,34 @@ end
 local function inputField(window, parent, options, position, size)
     local M = window.M
     local field = create("Frame", {
-        AnchorPoint = options.Anchor or Vector2.new(), Position = position, Size = size,
-        BackgroundColor3 = Theme.inputBg, BackgroundTransparency = Theme.inputTransparency, BorderSizePixel = 0,
-        ClipsDescendants = true, ZIndex = 5,
+        AnchorPoint = options.Anchor or Vector2.zero, Position = position, Size = size,
+        BackgroundColor3 = Role.field, BorderSizePixel = 0, ClipsDescendants = true, ZIndex = 6,
     }, parent)
-    corner(field, UDim.new(0, 8))
-    local outline = stroke(field, Theme.border, 1, 0.9)
+    corner(field, UDim.new(0, 9))
+    local outline = stroke(field, "stroke")
     local box = create("TextBox", {
-        Position = UDim2.new(0, 8, 0, 0), Size = UDim2.new(1, -16, 1, 0), BackgroundTransparency = 1, BorderSizePixel = 0,
+        Position = UDim2.new(0, 11, 0, 0), Size = UDim2.new(1, -22, 1, 0), BackgroundTransparency = 1, BorderSizePixel = 0,
         ClearTextOnFocus = false, MultiLine = options.MultiLine == true, TextWrapped = options.MultiLine == true,
-        FontFace = Fonts.Medium, TextSize = options.TextSize or M.Text, TextColor3 = Theme.textPri,
-        PlaceholderText = tostring(options.Placeholder or ""), PlaceholderColor3 = Theme.textDim,
+        FontFace = Fonts.Medium, TextSize = options.TextSize or (M.Text - 1), TextColor3 = Role.text,
+        PlaceholderText = tostring(options.Placeholder or ""), PlaceholderColor3 = Role.dim,
         TextXAlignment = options.Align or Enum.TextXAlignment.Left,
         TextYAlignment = options.MultiLine and Enum.TextYAlignment.Top or Enum.TextYAlignment.Center,
-        Text = tostring(options.Value or ""), ClipsDescendants = true, ZIndex = 6,
+        Text = tostring(options.Value or ""), ClipsDescendants = true, ZIndex = 7,
     }, field)
     if options.MultiLine then
-        padding(box, 2, 2, 8, 8)
+        padding(box, 0, 0, 9, 9)
     else
         box.TextTruncate = Enum.TextTruncate.AtEnd
         connect(window, box.Focused, function() box.TextTruncate = Enum.TextTruncate.None end)
         connect(window, box.FocusLost, function() box.TextTruncate = Enum.TextTruncate.AtEnd end)
     end
     connect(window, box.Focused, function()
-        tween(outline, Theme.tweenFast, { Color = Theme.accent, Transparency = 0.35 })
+        setRole(outline, "Color", "accent")
+        setRole(field, "BackgroundColor3", "fieldHover")
     end)
     connect(window, box.FocusLost, function()
-        tween(outline, Theme.tweenFast, { Color = Theme.border, Transparency = 0.9 })
+        setRole(outline, "Color", "stroke")
+        setRole(field, "BackgroundColor3", "field")
     end)
     return field, box
 end
@@ -1011,25 +1317,17 @@ function Section:Input(options)
     local window = self.Window
     local M = window.M
     local stacked = options.Stacked == true
-    local described = hasDescription(options)
     local width = options.Width or 96
-    local box
-    local card
+    local card, right, box
     if stacked then
-        local top = described and 46 or 34
-        card = self:_card(top + M.Field + 8)
-        self:_titled(card, { Title = options.Title, Description = options.Description }, 0)
-        for _, child in ipairs(card:GetChildren()) do
-            if child:IsA("TextLabel") and child.Text == tostring(options.Title or "") and not described then
-                child.Size = UDim2.new(1, -24, 0, 32)
-            end
-        end
-        box = select(2, inputField(window, card, options, UDim2.new(0, 10, 0, top), UDim2.new(1, -20, 0, M.Field)))
+        card = self:_row(options, 0, false)
+        local field
+        field, box = inputField(window, card, options, UDim2.new(), UDim2.new(1, 0, 0, M.Field))
+        field.LayoutOrder = 2
     else
-        card = self:_card(described and M.RowDesc or M.Row)
-        self:_titled(card, options, width + 8)
+        card, right = self:_row(options, width, false)
         options.Anchor = Vector2.new(1, 0.5)
-        box = select(2, inputField(window, card, options, UDim2.new(1, -10, 0.5, 0), UDim2.new(0, width, 0, M.Input)))
+        box = select(2, inputField(window, right, options, UDim2.new(1, 0, 0.5, 0), UDim2.new(0, width, 0, M.Input)))
         box.TextXAlignment = options.Align or Enum.TextXAlignment.Center
     end
     local entry = window:_register(self, card, tostring(options.Title or "") .. " " .. tostring(options.Description or ""))
@@ -1045,7 +1343,6 @@ function Section:Input(options)
     if options.Changed then
         connect(window, box:GetPropertyChangedSignal("Text"), function() safeCall(options.Changed, box.Text) end)
     end
-    hoverBackground(window, card, box)
     return control
 end
 
@@ -1054,16 +1351,18 @@ function Section:TextArea(options)
     local M = window.M
     local height = options.Height or 82
     local titled = options.Title and tostring(options.Title) ~= ""
-    local card = self:_card(height + (titled and 44 or 20))
-    card.ClipsDescendants = true
+    local card = self:_card(M.Row)
+    card.AutomaticSize = Enum.AutomaticSize.Y
+    padding(card, 14, 14, titled and 10 or 12, 12)
+    create("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }, card)
     if titled then
         label(card, tostring(options.Title), {
-            Position = UDim2.new(0, 12, 0, 5), Size = UDim2.new(1, -24, 0, 26),
-            FontFace = Fonts.SemiBold, TextSize = M.Text - 1, ZIndex = 5,
+            Size = UDim2.new(1, 0, 0, 20), Position = UDim2.new(), FontFace = Fonts.Medium, TextSize = M.Text, LayoutOrder = 1, ZIndex = 5,
         })
     end
     options.MultiLine = true
-    local _, box = inputField(window, card, options, UDim2.new(0, 10, 0, titled and 34 or 10), UDim2.new(1, -20, 0, height))
+    local field, box = inputField(window, card, options, UDim2.new(), UDim2.new(1, 0, 0, height))
+    field.LayoutOrder = 2
     local entry = window:_register(self, card, options.Title)
     local control = elementBase(entry, card)
     control.TextBox = box
@@ -1076,22 +1375,21 @@ function Section:Segmented(options)
     local window = self.Window
     local M = window.M
     local items = options.Options or { "Low", "Medium", "High" }
-    local width = options.Width or 186
-    local card = self:_card(M.Row)
-    self:_titled(card, options, width + 8)
+    local width = options.Width or 192
+    local card, right = self:_row(options, width, false)
     local frame = create("Frame", {
-        AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -8, 0.5, 0), Size = UDim2.new(0, width, 0, M.Row - 14),
-        BackgroundColor3 = Theme.segment, BackgroundTransparency = 0.2, BorderSizePixel = 0, ZIndex = 5,
-    }, card)
-    corner(frame, UDim.new(0, 10))
-    stroke(frame, Theme.border, 1, 0.9)
+        AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, 0, 0.5, 0), Size = UDim2.new(0, width, 0, M.Input),
+        BackgroundColor3 = Role.field, BorderSizePixel = 0, ZIndex = 6,
+    }, right)
+    corner(frame, UDim.new(0, 9))
+    stroke(frame, "stroke")
     padding(frame, 3, 3, 3, 3)
     local highlight = create("Frame", {
-        Size = UDim2.new(1 / #items, -2, 1, 0), BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0, ZIndex = 6,
+        Size = UDim2.new(1 / #items, -2, 1, 0), BackgroundColor3 = Role.accent, BackgroundTransparency = 0.84,
+        BorderSizePixel = 0, ZIndex = 7,
     }, frame)
     corner(highlight, UDim.new(0, 7))
-    stroke(highlight, Theme.gold, 1, 0.55)
-    create("UIGradient", { Color = ColorSequence.new(Theme.accentHover, Theme.accentDeep), Rotation = 90 }, highlight)
+    stroke(highlight, "accent", 1, 0.45)
     local entry = window:_register(self, card, tostring(options.Title or "") .. " " .. table.concat(items, " "))
     local control = elementBase(entry, card)
     local buttons = {}
@@ -1100,8 +1398,8 @@ function Section:Segmented(options)
         self.Value = items[index]
         for current, button in ipairs(buttons) do
             local active = current == index
-            button.FontFace = active and Fonts.SemiBold or Fonts.Medium
-            tween(button, Theme.tweenFast, { TextColor3 = active and Theme.activeTabText or Theme.textMuted })
+            button.FontFace = active and Fonts.Bold or Fonts.Medium
+            setRole(button, "TextColor3", active and "accentText" or "muted", instant)
         end
         local position = UDim2.new((index - 1) / #items, 1, 0, 0)
         if instant then highlight.Position = position else tween(highlight, Theme.tweenSlide, { Position = position }) end
@@ -1112,7 +1410,7 @@ function Section:Segmented(options)
         local button = create("TextButton", {
             Size = UDim2.new(1 / #items, -2, 1, 0), Position = UDim2.new((index - 1) / #items, 1, 0, 0),
             BackgroundTransparency = 1, AutoButtonColor = false, FontFace = Fonts.Medium, TextSize = 12,
-            TextColor3 = Theme.textMuted, Text = tostring(item), ZIndex = 7,
+            TextColor3 = Role.muted, Text = tostring(item), ZIndex = 8,
         }, frame)
         buttons[index] = button
         connect(window, button.Activated, function()
@@ -1131,22 +1429,27 @@ function Section:Dropdown(options)
         items[#items + 1] = type(item) == "table" and { Text = tostring(item.Text or item.Value), Value = item.Value }
             or { Text = tostring(item), Value = item }
     end
-    local width, rowHeight = options.Width or 150, 32
-    local card = self:_card(M.Row)
-    card.ClipsDescendants = true
-    self:_titled(card, options, width + 8)
+    local width, rowHeight = options.Width or 156, 34
+    local card, right = self:_row(options, width, false)
     local head = create("TextButton", {
-        AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -8, 0, (M.Row - M.Input) / 2), Size = UDim2.new(0, width, 0, M.Input),
-        BackgroundColor3 = Theme.inputBg, BackgroundTransparency = Theme.inputTransparency, AutoButtonColor = false,
-        FontFace = Fonts.SemiBold, TextSize = 12, TextColor3 = Theme.gold, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 6,
-    }, card)
-    corner(head, UDim.new(0, 8))
-    stroke(head, Theme.border, 1, 0.88)
+        AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, 0, 0.5, 0), Size = UDim2.new(0, width, 0, M.Input),
+        BackgroundColor3 = Role.field, BorderSizePixel = 0, AutoButtonColor = false, Text = "", ZIndex = 6,
+    }, right)
+    corner(head, UDim.new(0, 9))
+    local headStroke = stroke(head, "stroke")
+    local headText = label(head, "", {
+        Position = UDim2.new(0, 11, 0, 0), Size = UDim2.new(1, -36, 1, 0), FontFace = Fonts.SemiBold, TextSize = 13,
+        TextColor3 = Role.textSoft, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 7,
+    })
+    local chevron = iconObject(head, "chevron-down", {
+        AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0), Size = UDim2.fromOffset(14, 14),
+        Color = Role.muted, ZIndex = 7,
+    })
     local menu = create("Frame", {
-        Position = UDim2.new(0, 10, 0, M.Row + 2), Size = UDim2.new(1, -20, 0, #items * (rowHeight + 4)),
-        BackgroundTransparency = 1, Visible = false, ZIndex = 6,
+        Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, Visible = false,
+        LayoutOrder = 2, ZIndex = 6,
     }, card)
-    create("UIListLayout", { Padding = UDim.new(0, 4), SortOrder = Enum.SortOrder.LayoutOrder }, menu)
+    create("UIListLayout", { Padding = UDim.new(0, 5), SortOrder = Enum.SortOrder.LayoutOrder }, menu)
     local texts = {}
     for _, item in ipairs(items) do texts[#texts + 1] = item.Text end
     local entry = window:_register(self, card, tostring(options.Title or "") .. " " .. table.concat(texts, " "))
@@ -1167,13 +1470,15 @@ function Section:Dropdown(options)
             end
         end
         menu.Visible = self.Open
-        card.Size = UDim2.new(1, 0, 0, self.Open and M.Row + 8 + #items * (rowHeight + 4) or M.Row)
-        head.Text = display(self.Value) .. (self.Open and "  ▲" or "  ▼")
+        headText.Text = display(self.Value)
+        tween(chevron, Theme.tweenMed, { Rotation = self.Open and 180 or 0 })
+        setRole(headStroke, "Color", self.Open and "accent" or "stroke")
         for index, item in ipairs(items) do
             local button = optionButtons[index]
             local selected = item.Value == self.Value
-            button.BackgroundColor3 = selected and Theme.hover or Theme.inputBg
-            button.TextColor3 = selected and Theme.gold or Theme.textPri
+            setRole(button.Frame, "BackgroundColor3", selected and "raised" or "field", true)
+            setRole(button.Label, "TextColor3", selected and "accentText" or "textSoft", true)
+            button.Check.Visible = selected
         end
     end
     function control:Set(value, fire)
@@ -1184,15 +1489,27 @@ function Section:Dropdown(options)
     function control:Get() return self.Value end
     for index, item in ipairs(items) do
         local button = create("TextButton", {
-            Size = UDim2.new(1, 0, 0, rowHeight), BackgroundColor3 = Theme.inputBg, BorderSizePixel = 0,
-            AutoButtonColor = false, FontFace = Fonts.Medium, TextSize = 12, TextColor3 = Theme.textPri,
-            Text = item.Text, LayoutOrder = index, ZIndex = 7,
+            Size = UDim2.new(1, 0, 0, rowHeight), BackgroundColor3 = Role.field, BorderSizePixel = 0,
+            AutoButtonColor = false, Text = "", LayoutOrder = index, ZIndex = 7,
         }, menu)
-        corner(button, UDim.new(0, 8))
-        stroke(button, Theme.border, 1, 0.92)
-        optionButtons[index] = button
+        corner(button, UDim.new(0, 9))
+        stroke(button, "stroke")
+        local text = label(button, item.Text, {
+            Position = UDim2.new(0, 12, 0, 0), Size = UDim2.new(1, -44, 1, 0), FontFace = Fonts.Medium, TextSize = 13,
+            TextColor3 = Role.textSoft, ZIndex = 8,
+        })
+        local check = iconObject(button, "check", {
+            AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -12, 0.5, 0), Size = UDim2.fromOffset(14, 14),
+            Color = Role.accent, ZIndex = 8,
+        })
+        optionButtons[index] = { Frame = button, Label = text, Check = check }
         connect(window, button.Activated, function() control:Set(item.Value, true) end)
-        hoverBackground(window, button, button, Theme.inputBg)
+        connect(window, button.MouseEnter, function()
+            if item.Value ~= control.Value then setRole(button, "BackgroundColor3", "fieldHover") end
+        end)
+        connect(window, button.MouseLeave, function()
+            setRole(button, "BackgroundColor3", item.Value == control.Value and "raised" or "field")
+        end)
     end
     connect(window, head.Activated, function() control:SetOpen(not control.Open) end)
     table.insert(window.Dropdowns, control)
@@ -1206,30 +1523,29 @@ function Section:Slider(options)
     local M = window.M
     local minimum, maximum = tonumber(options.Min) or 0, tonumber(options.Max) or 100
     local step = tonumber(options.Step) or 1
-    local card = self:_card(M.Row + 14)
+    local card = self:_card(M.Row + 18)
     label(card, tostring(options.Title or ""), {
-        Position = UDim2.new(0, 12, 0, 6), Size = UDim2.new(1, -90, 0, 20), FontFace = Fonts.Medium, TextSize = M.Text, ZIndex = 5,
+        Position = UDim2.new(0, 14, 0, 9), Size = UDim2.new(1, -100, 0, 20), FontFace = Fonts.Medium, TextSize = M.Text, ZIndex = 5,
     })
     local valueLabel = label(card, "", {
-        AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 6), Size = UDim2.new(0, 70, 0, 20),
-        FontFace = Fonts.SemiBold, TextSize = 12, TextColor3 = Theme.gold, TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 5,
+        AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -14, 0, 9), Size = UDim2.new(0, 80, 0, 20),
+        FontFace = Fonts.Bold, TextSize = 13, TextColor3 = Role.accentText, TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 5,
     })
     local bar = create("Frame", {
-        Position = UDim2.new(0, 12, 0, M.Row - 6), Size = UDim2.new(1, -24, 0, 6), BackgroundColor3 = Theme.toggleOff,
+        Position = UDim2.new(0, 14, 0, M.Row - 2), Size = UDim2.new(1, -28, 0, 6), BackgroundColor3 = Role.toggleOff,
         BorderSizePixel = 0, ZIndex = 5,
     }, card)
     corner(bar, UDim.new(1, 0))
-    local fill = create("Frame", { Size = UDim2.new(0, 0, 1, 0), BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0, ZIndex = 6 }, bar)
+    local fill = create("Frame", { Size = UDim2.new(0, 0, 1, 0), BackgroundColor3 = Role.accent, BorderSizePixel = 0, ZIndex = 6 }, bar)
     corner(fill, UDim.new(1, 0))
-    create("UIGradient", { Color = candyStripes(8), Rotation = 0 }, fill)
     local knob = create("Frame", {
-        AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0, 0, 0.5, 0), Size = UDim2.fromOffset(14, 14),
-        BackgroundColor3 = Theme.knob, BorderSizePixel = 0, ZIndex = 7,
+        AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0, 0, 0.5, 0), Size = UDim2.fromOffset(16, 16),
+        BackgroundColor3 = Role.knobOn, BorderSizePixel = 0, ZIndex = 7,
     }, bar)
     corner(knob, UDim.new(1, 0))
-    stroke(knob, Theme.gold, 1, 0.4)
+    stroke(knob, "accent", 2, 0)
     local hit = create("TextButton", {
-        Position = UDim2.new(0, 0, 0, M.Row - 16), Size = UDim2.new(1, 0, 0, 26), BackgroundTransparency = 1, Text = "", ZIndex = 8,
+        Position = UDim2.new(0, 0, 0, M.Row - 14), Size = UDim2.new(1, 0, 0, 30), BackgroundTransparency = 1, Text = "", ZIndex = 8,
     }, card)
     local entry = window:_register(self, card, options.Title)
     local control = elementBase(entry, card)
@@ -1273,25 +1589,28 @@ end
 
 function Section:Keybind(options)
     local window = self.Window
-    local M = window.M
-    local card = self:_card(hasDescription(options) and M.RowDesc or M.Row)
-    self:_titled(card, options, 112)
+    local card, right = self:_row(options, 112, false)
     local keyButton = create("TextButton", {
-        AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -42, 0.5, 0), Size = UDim2.new(0, 66, 0, 28),
-        BackgroundColor3 = Theme.inputBg, BackgroundTransparency = Theme.inputTransparency, BorderSizePixel = 0,
-        AutoButtonColor = false, FontFace = Fonts.SemiBold, TextSize = 12, TextColor3 = Theme.accentText, ZIndex = 6,
-    }, card)
+        AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -38, 0.5, 0), Size = UDim2.new(0, 72, 0, 30),
+        BackgroundColor3 = Role.field, BorderSizePixel = 0, AutoButtonColor = false, FontFace = Fonts.Bold, TextSize = 12,
+        TextColor3 = Role.accentText, ZIndex = 6,
+    }, right)
     corner(keyButton, UDim.new(0, 8))
-    stroke(keyButton, Theme.border, 1, 0.88)
+    local keyStroke = stroke(keyButton, "stroke")
     local reset = create("TextButton", {
-        AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0), Size = UDim2.new(0, 28, 0, 28),
-        BackgroundColor3 = Theme.inputBg, BackgroundTransparency = Theme.inputTransparency, BorderSizePixel = 0,
-        AutoButtonColor = false, FontFace = Fonts.SemiBold, TextSize = 15, TextColor3 = Theme.textMuted, Text = "×", ZIndex = 6,
-    }, card)
+        AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, 0, 0.5, 0), Size = UDim2.new(0, 30, 0, 30),
+        BackgroundColor3 = Role.field, BorderSizePixel = 0, AutoButtonColor = false, Text = "", ZIndex = 6,
+    }, right)
     corner(reset, UDim.new(0, 8))
-    stroke(reset, Theme.border, 1, 0.9)
-    hoverBackground(window, keyButton, keyButton, Theme.inputBg)
-    hoverBackground(window, reset, reset, Theme.inputBg)
+    stroke(reset, "stroke")
+    iconObject(reset, "rotate-ccw", {
+        AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(14, 14),
+        Color = Role.muted, ZIndex = 7,
+    })
+    for _, target in ipairs({ keyButton, reset }) do
+        connect(window, target.MouseEnter, function() setRole(target, "BackgroundColor3", "fieldHover") end)
+        connect(window, target.MouseLeave, function() setRole(target, "BackgroundColor3", "field") end)
+    end
     local entry = window:_register(self, card, options.Title)
     local control = elementBase(entry, card)
     control.Value = typeof(options.Value) == "EnumItem" and options.Value or Enum.KeyCode.F6
@@ -1301,14 +1620,16 @@ function Section:Keybind(options)
         self.Value = key
         self.Waiting = false
         keyButton.Text = key.Name
-        keyButton.TextColor3 = Theme.accentText
+        setRole(keyButton, "TextColor3", "accentText")
+        setRole(keyStroke, "Color", "stroke")
         if fire then safeCall(options.Callback, key) end
     end
     function control:Get() return self.Value end
     connect(window, keyButton.Activated, function()
         control.Waiting = not control.Waiting
         keyButton.Text = control.Waiting and "PRESS..." or control.Value.Name
-        keyButton.TextColor3 = control.Waiting and Theme.warning or Theme.accentText
+        setRole(keyButton, "TextColor3", control.Waiting and "warning" or "accentText")
+        setRole(keyStroke, "Color", control.Waiting and "warning" or "stroke")
     end)
     connect(window, reset.Activated, function() control:Set(default, true) end)
     connect(window, UserInputService.InputBegan, function(input, processed)
@@ -1332,30 +1653,22 @@ function Section:Paragraph(options)
     local window = self.Window
     local M = window.M
     local card = create("Frame", {
-        Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundColor3 = Theme.bg2,
-        BackgroundTransparency = Theme.cardTransparency, BorderSizePixel = 0, LayoutOrder = self:_nextOrder(), ZIndex = 4,
+        Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundColor3 = Role.field,
+        BackgroundTransparency = 0.2, BorderSizePixel = 0, LayoutOrder = self:_nextOrder(), ZIndex = 4,
     }, self.Content)
     corner(card, UDim.new(0, M.Corner))
-    stroke(card)
-    padding(card, 18, 12, 9, 10)
-    local bar = create("Frame", {
-        Size = UDim2.new(0, 2, 1, -2), Position = UDim2.new(0, -10, 0, 1),
-        BackgroundColor3 = Theme.accent, BorderSizePixel = 0, ZIndex = 5,
-    }, card)
-    corner(bar, UDim.new(1, 0))
-    local column = create("Frame", {
-        Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, ZIndex = 5,
-    }, card)
-    create("UIListLayout", { Padding = UDim.new(0, 3), SortOrder = Enum.SortOrder.LayoutOrder }, column)
-    local title = label(column, tostring(options.Title or ""), {
-        Position = UDim2.new(), Size = UDim2.new(1, 0, 0, 18), FontFace = Fonts.SemiBold, TextSize = M.Text,
+    stroke(card, "stroke")
+    padding(card, 14, 14, 11, 12)
+    create("UIListLayout", { Padding = UDim.new(0, 4), SortOrder = Enum.SortOrder.LayoutOrder }, card)
+    local title = label(card, tostring(options.Title or ""), {
+        Position = UDim2.new(), Size = UDim2.new(1, 0, 0, 18), FontFace = Fonts.Bold, TextSize = M.Text - 1,
         LayoutOrder = 1, ZIndex = 5,
     })
     title.Visible = title.Text ~= ""
-    local body = label(column, tostring(options.Content or ""), {
+    local body = label(card, tostring(options.Content or ""), {
         Position = UDim2.new(), Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
-        FontFace = Fonts.Regular, TextSize = M.Small + 1, TextColor3 = Theme.textMuted, TextWrapped = true,
-        TextYAlignment = Enum.TextYAlignment.Top, LayoutOrder = 2, ZIndex = 5,
+        FontFace = Fonts.Regular, TextSize = M.Small + 1, TextColor3 = Role.muted, TextWrapped = true,
+        TextYAlignment = Enum.TextYAlignment.Top, LineHeight = 1.12, LayoutOrder = 2, ZIndex = 5,
     })
     local entry = window:_register(self, card, tostring(options.Title or "") .. " " .. tostring(options.Content or ""))
     local control = elementBase(entry, card)
@@ -1374,19 +1687,25 @@ function Section:Status(options)
     local window = self.Window
     local M = window.M
     local card = self:_card(M.Status)
-    card.BackgroundColor3 = Theme.bg3
+    local dot = create("Frame", {
+        AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 15, 0.5, 0), Size = UDim2.fromOffset(7, 7),
+        BackgroundColor3 = Role.muted, BorderSizePixel = 0, ZIndex = 5,
+    }, card)
+    corner(dot, UDim.new(1, 0))
     local text = label(card, tostring(options.Text or ""), {
-        FontFace = Fonts.SemiBold, TextSize = 12,
-        TextColor3 = resolveTone(options.Tone, Theme.textMuted), TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 5,
+        Position = UDim2.new(0, 31, 0, 0), Size = UDim2.new(1, -45, 1, 0), FontFace = Fonts.SemiBold, TextSize = M.Text - 1,
+        TextColor3 = Role.textSoft, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 5,
     })
     local entry = window:_register(self, card, options.Title or options.Text)
     local control = elementBase(entry, card)
     control.Label = text
     function control:Set(value, tone)
         text.Text = tostring(value or "")
-        text.TextColor3 = resolveTone(tone, Theme.textMuted)
+        applyTone(text, "TextColor3", tone, "textSoft", true)
+        applyTone(dot, "BackgroundColor3", tone, "muted", true)
     end
     function control:Get() return text.Text end
+    control:Set(options.Text, options.Tone)
     return control
 end
 
@@ -1394,24 +1713,19 @@ function Section:Display(options)
     local window = self.Window
     local M = window.M
     local card = self:_card(M.Display)
-    label(card, tostring(options.Title or ""), {
-        Position = UDim2.new(0, 12, 0, 6), Size = UDim2.new(1, -110, 0, 18),
-        FontFace = Fonts.SemiBold, TextSize = 11, TextColor3 = Theme.textMuted, ZIndex = 5,
+    sectionLabel(card, options.Title, { Position = UDim2.new(0, 14, 0, 8), Size = UDim2.new(1, -130, 0, 22) })
+    local badge = makePill(card, tostring(options.Badge or ""), "muted", {
+        Dot = true, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 8), Height = 22, ZIndex = 6,
     })
-    local badge = makePill(card, tostring(options.Badge or ""), Theme.textDim, UDim2.new(1, -10, 0, 15), 18, 6, true)
-    badge.Visible = options.Badge ~= nil
+    badge.Frame.Visible = options.Badge ~= nil
     local box = create("Frame", {
-        Position = UDim2.new(0, 10, 0, 28), Size = UDim2.new(1, -20, 0, M.Display - 36), BackgroundColor3 = Theme.inputBg,
-        BackgroundTransparency = Theme.inputTransparency, BorderSizePixel = 0, ClipsDescendants = true, ZIndex = 5,
+        Position = UDim2.new(0, 12, 0, 38), Size = UDim2.new(1, -24, 0, M.Display - 50), BackgroundColor3 = Role.field,
+        BorderSizePixel = 0, ClipsDescendants = true, ZIndex = 5,
     }, card)
-    corner(box, UDim.new(0, 8))
-    stroke(box, Theme.border, 1, 0.92)
-    local bar = create("Frame", {
-        Size = UDim2.new(0, 2, 1, -14), Position = UDim2.new(0, 8, 0, 7), BackgroundColor3 = Theme.accent, BorderSizePixel = 0, ZIndex = 6,
-    }, box)
-    corner(bar, UDim.new(1, 0))
+    corner(box, UDim.new(0, 9))
+    stroke(box, "stroke")
     local message = label(box, "", {
-        Size = UDim2.new(1, -28, 1, 0), Position = UDim2.new(0, 18, 0, 0), TextSize = M.Text,
+        Size = UDim2.new(1, -24, 1, 0), Position = UDim2.new(0, 12, 0, 0), TextSize = M.Text - 1,
         TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 6,
     })
     local entry = window:_register(self, card, options.Title)
@@ -1421,10 +1735,10 @@ function Section:Display(options)
         value = tostring(value or "")
         local has = value ~= ""
         message.Text = has and value or placeholder
-        message.TextColor3 = has and Theme.textPri or Theme.textMuted
+        setRole(message, "TextColor3", has and "text" or "dim", true)
         if badgeText then
-            badge.Visible = true
-            setPill(badge, tostring(badgeText), resolveTone(tone, Theme.textDim), has and Theme.textPri or Theme.textMuted)
+            badge.Frame.Visible = true
+            setPill(badge, tostring(badgeText), tone, "muted")
         end
     end
     control:Set(options.Text, options.Badge, options.BadgeTone)
@@ -1436,24 +1750,22 @@ function Section:Log(options)
     local window = self.Window
     local M = window.M
     local height = options.Height or 260
-    local card = self:_card(height + 36)
-    label(card, tostring(options.Title or "Activity Log"), {
-        Position = UDim2.new(0, 12, 0, 0), Size = UDim2.new(1, -110, 0, 30), FontFace = Fonts.SemiBold, TextSize = 12, ZIndex = 5,
-    })
+    local card = self:_card(height + 44)
+    sectionLabel(card, options.Title or "Activity Log", { Position = UDim2.new(0, 14, 0, 4), Size = UDim2.new(1, -120, 0, 30) })
     local count = label(card, "0 lines", {
-        AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 0), Size = UDim2.new(0, 90, 0, 30),
-        TextSize = 11, TextColor3 = Theme.textDim, TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 5,
+        AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -14, 0, 4), Size = UDim2.new(0, 90, 0, 30),
+        TextSize = 11, FontFace = Fonts.Medium, TextColor3 = Role.dim, TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 5,
     })
     local scroll = create("ScrollingFrame", {
-        Position = UDim2.new(0, 8, 0, 30), Size = UDim2.new(1, -16, 0, height),
-        BackgroundColor3 = Theme.bg0, BackgroundTransparency = 0.3, BorderSizePixel = 0,
-        ScrollBarThickness = 3, ScrollBarImageColor3 = Theme.border, ScrollBarImageTransparency = 0.72,
+        Position = UDim2.new(0, 10, 0, 34), Size = UDim2.new(1, -20, 0, height),
+        BackgroundColor3 = Role.field, BorderSizePixel = 0,
+        ScrollBarThickness = 3, ScrollBarImageColor3 = Role.strokeStrong, ScrollBarImageTransparency = 0.2,
         AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(), ClipsDescendants = true, ZIndex = 5,
     }, card)
-    corner(scroll, UDim.new(0, 8))
-    stroke(scroll)
-    create("UIListLayout", { Padding = UDim.new(0, 3), SortOrder = Enum.SortOrder.LayoutOrder }, scroll)
-    padding(scroll, 10, 10, 8, 8)
+    corner(scroll, UDim.new(0, 9))
+    stroke(scroll, "stroke")
+    create("UIListLayout", { Padding = UDim.new(0, 4), SortOrder = Enum.SortOrder.LayoutOrder }, scroll)
+    padding(scroll, 11, 11, 9, 9)
     local entry = window:_register(self, card, tostring(options.Title or "Activity Log"))
     local control = elementBase(entry, card)
     control.Labels, control.Max = {}, options.MaxLines or (M.Compact and 80 or 140)
@@ -1465,7 +1777,7 @@ function Section:Log(options)
         message = message:gsub("(" .. string.rep("%x", 8) .. ")" .. string.rep("%x", 24) .. "%x*", "%1…")
         order = order + 1
         local line = label(scroll, string.format('<font color="#%s">%s</font>   <font color="#%s">%s</font>',
-            colorHex(Theme.textDim), escapeRichText(timestamp), colorHex(logColor(message)), escapeRichText(message)), {
+            colorHex(Theme.dim), escapeRichText(timestamp), colorHex(Theme[logRole(message)]), escapeRichText(message)), {
             Size = UDim2.new(1, -4, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, Position = UDim2.new(),
             FontFace = Fonts.Medium, TextSize = 12, TextWrapped = true, RichText = true, LayoutOrder = order, ZIndex = 6,
         })
@@ -1580,24 +1892,22 @@ function Section:Gallery(options)
     local window = self.Window
     local M = window.M
     local height = options.Height or 220
-    local rowHeight = options.RowHeight or 46
-    local card = self:_card(height + 36)
-    label(card, tostring(options.Title or "Gallery"), {
-        Position = UDim2.new(0, 12, 0, 0), Size = UDim2.new(1, -110, 0, 30), FontFace = Fonts.SemiBold, TextSize = 12, ZIndex = 5,
-    })
-    local count = makePill(card, "0", Theme.gold, UDim2.new(1, -10, 0, 15), 18, 6, false)
+    local rowHeight = options.RowHeight or 48
+    local card = self:_card(height + 44)
+    sectionLabel(card, options.Title or "Gallery", { Position = UDim2.new(0, 14, 0, 4), Size = UDim2.new(1, -120, 0, 30) })
+    local count = makePill(card, "0", "accentText", { Position = UDim2.new(1, -12, 0, 19), Height = 20, ZIndex = 6 })
     local scroll = create("ScrollingFrame", {
-        Position = UDim2.new(0, 8, 0, 30), Size = UDim2.new(1, -16, 0, height),
-        BackgroundColor3 = Theme.bg0, BackgroundTransparency = 0.3, BorderSizePixel = 0,
-        ScrollBarThickness = 3, ScrollBarImageColor3 = Theme.border, ScrollBarImageTransparency = 0.72,
+        Position = UDim2.new(0, 10, 0, 34), Size = UDim2.new(1, -20, 0, height),
+        BackgroundColor3 = Role.field, BorderSizePixel = 0,
+        ScrollBarThickness = 3, ScrollBarImageColor3 = Role.strokeStrong, ScrollBarImageTransparency = 0.2,
         AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(), ClipsDescendants = true, ZIndex = 5,
     }, card)
-    corner(scroll, UDim.new(0, 8))
-    stroke(scroll)
+    corner(scroll, UDim.new(0, 9))
+    stroke(scroll, "stroke")
     create("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }, scroll)
     padding(scroll, 8, 8, 8, 8)
     local empty = label(scroll, tostring(options.Empty or "Nothing here yet"), {
-        Size = UDim2.new(1, 0, 0, 30), Position = UDim2.new(), TextSize = 12, TextColor3 = Theme.textMuted,
+        Size = UDim2.new(1, 0, 0, 34), Position = UDim2.new(), TextSize = 13, TextColor3 = Role.dim,
         TextXAlignment = Enum.TextXAlignment.Center, LayoutOrder = 1, ZIndex = 6,
     })
     local entry = window:_register(self, card, tostring(options.Title or "Gallery"))
@@ -1605,7 +1915,7 @@ function Section:Gallery(options)
     control.Rows, control.Max = {}, options.Max or 30
     local order = 0
     local function refresh()
-        count.Text = tostring(#control.Rows)
+        count.Label.Text = tostring(#control.Rows)
         empty.Visible = #control.Rows == 0
     end
     function control:Add(item)
@@ -1614,21 +1924,20 @@ function Section:Gallery(options)
         local titleText = tostring(item.Title or "")
         local subtitleText = item.Subtitle ~= nil and tostring(item.Subtitle) or nil
         local row = create("Frame", {
-            Size = UDim2.new(1, -4, 0, rowHeight), BackgroundColor3 = Theme.bg2, BackgroundTransparency = Theme.cardTransparency,
-            BorderSizePixel = 0, LayoutOrder = order, ZIndex = 6,
+            Size = UDim2.new(1, -4, 0, rowHeight), BackgroundColor3 = Role.surface, BorderSizePixel = 0, LayoutOrder = order, ZIndex = 6,
         }, scroll)
         corner(row, UDim.new(0, 10))
-        stroke(row)
+        stroke(row, "stroke")
         local size = rowHeight - 12
         local circle = create("Frame", {
             Position = UDim2.new(0, 6, 0.5, -size / 2), Size = UDim2.fromOffset(size, size),
-            BackgroundColor3 = Theme.bg0, BorderSizePixel = 0, ZIndex = 7,
+            BackgroundColor3 = Role.field, BorderSizePixel = 0, ZIndex = 7,
         }, row)
         corner(circle, UDim.new(1, 0))
-        stroke(circle, Theme.gold, 1.5, 0.35)
+        stroke(circle, "accent", 1.5, 0.45)
         local initial = label(circle, string.upper(string.sub(titleText, 1, 1)), {
             Size = UDim2.new(1, 0, 1, 0), Position = UDim2.new(), FontFace = Fonts.Bold, TextSize = 15,
-            TextColor3 = Theme.gold, TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 8,
+            TextColor3 = Role.accentText, TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 8,
         })
         local image = create("ImageLabel", {
             Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Crop,
@@ -1637,12 +1946,12 @@ function Section:Gallery(options)
         corner(image, UDim.new(1, 0))
         local textX = size + 16
         local title = label(row, titleText, {
-            Position = UDim2.new(0, textX, 0, subtitleText and 6 or 0), Size = UDim2.new(1, -(textX + 10), 0, subtitleText and 18 or rowHeight),
+            Position = UDim2.new(0, textX, 0, subtitleText and 7 or 0), Size = UDim2.new(1, -(textX + 10), 0, subtitleText and 18 or rowHeight),
             FontFace = Fonts.SemiBold, TextSize = M.Text, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 7,
         })
         local subtitle = label(row, subtitleText or "", {
-            Position = UDim2.new(0, textX, 0, 24), Size = UDim2.new(1, -(textX + 10), 0, 14),
-            TextSize = 11, TextColor3 = Theme.textDim, TextTruncate = Enum.TextTruncate.AtEnd, Visible = subtitleText ~= nil, ZIndex = 7,
+            Position = UDim2.new(0, textX, 0, 26), Size = UDim2.new(1, -(textX + 10), 0, 14),
+            TextSize = 11, TextColor3 = Role.muted, TextTruncate = Enum.TextTruncate.AtEnd, Visible = subtitleText ~= nil, ZIndex = 7,
         })
         local handle = { Frame = row }
         local imageAsset, viewport = "", nil
@@ -1679,7 +1988,7 @@ function Section:Gallery(options)
             local has = value ~= nil and tostring(value) ~= ""
             subtitle.Text = has and tostring(value) or ""
             subtitle.Visible = has
-            title.Position = UDim2.new(0, textX, 0, has and 6 or 0)
+            title.Position = UDim2.new(0, textX, 0, has and 7 or 0)
             title.Size = UDim2.new(1, -(textX + 10), 0, has and 18 or rowHeight)
         end
         function handle:MoveToTop()
@@ -1727,46 +2036,51 @@ function Section:Gallery(options)
     return control
 end
 
+function Window:_layoutTabs()
+    local count = #self.Tabs
+    local gap = 6
+    for position, tab in ipairs(self.Tabs) do
+        tab.Button.Size = UDim2.new(1 / count, -gap * (count - 1) / count, 1, 0)
+        tab.Button.LayoutOrder = position
+    end
+end
+
 function Window:Tab(options)
     options = type(options) == "table" and options or { Title = tostring(options or "") }
     local M = self.M
     local index = #self.Tabs + 1
     local tab = setmetatable({
-        Window = self, Index = index, Title = tostring(options.Title or ("Tab " .. index)), Sections = {}, Labels = {},
+        Window = self, Index = index, Title = tostring(options.Title or ("Tab " .. index)), Sections = {},
         Subtitle = tostring(options.Subtitle or options.Title or ""), SubtitleIsDefault = options.Subtitle == nil,
     }, Tab)
     local button = create("TextButton", {
-        BackgroundTransparency = 1, BorderSizePixel = 0, AutoButtonColor = false, Text = "", ZIndex = 7,
-    }, self.View.Segment)
+        Size = UDim2.new(0, 40, 1, 0), BackgroundColor3 = Role.field, BorderSizePixel = 0, AutoButtonColor = false,
+        Text = "", LayoutOrder = index, ZIndex = 6,
+    }, self.View.TabRow)
+    corner(button, UDim.new(0, 10))
+    tab.Stroke = stroke(button, "stroke")
     tab.Button = button
-    local short = tostring(options.Short or tab.Title)
     if options.Icon then
-        tab.Labels[#tab.Labels + 1] = iconObject(button, options.Icon, {
-            Size = UDim2.new(1, 0, 0, 16), Position = UDim2.new(0, 0, 0, 3), TextSize = 13, TextColor3 = Theme.textMuted, ZIndex = 8,
+        tab.Icon = iconObject(button, options.Icon, {
+            AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(18, 18),
+            Color = Role.muted, ZIndex = 7,
         })
-        local text = label(button, short, {
-            Size = UDim2.new(1, -4, 0, 13), Position = UDim2.new(0, 2, 1, -16), FontFace = Fonts.Medium, TextScaled = true,
-            TextColor3 = Theme.textMuted, TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 8,
-        })
-        create("UITextSizeConstraint", { MinTextSize = 7, MaxTextSize = 10 }, text)
-        tab.Labels[#tab.Labels + 1] = text
     else
-        local text = label(button, short, {
-            Size = UDim2.new(1, -4, 1, 0), Position = UDim2.new(0, 2, 0, 0), FontFace = Fonts.Medium, TextScaled = true,
-            TextColor3 = Theme.textMuted, TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 8,
+        tab.Icon = label(button, tostring(options.Short or tab.Title), {
+            Size = UDim2.new(1, -6, 1, 0), Position = UDim2.new(0, 3, 0, 0), FontFace = Fonts.Bold, TextScaled = true,
+            TextColor3 = Role.muted, TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 7,
         })
-        create("UITextSizeConstraint", { MinTextSize = 8, MaxTextSize = 12 }, text)
-        tab.Labels[#tab.Labels + 1] = text
+        create("UITextSizeConstraint", { MinTextSize = 8, MaxTextSize = 12 }, tab.Icon)
     end
     tab.Page = create("ScrollingFrame", {
         Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 1, BorderSizePixel = 0, Visible = false,
-        ScrollBarThickness = 2, ScrollBarImageColor3 = Theme.border, ScrollBarImageTransparency = 0.7,
+        ScrollBarThickness = 3, ScrollBarImageColor3 = Role.strokeStrong, ScrollBarImageTransparency = 0.3,
         AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(), ScrollingDirection = Enum.ScrollingDirection.Y, ZIndex = 3,
     }, self.View.Content)
     tab.Layout = create("UIListLayout", {
-        Padding = UDim.new(0, M.Gap + 3), SortOrder = Enum.SortOrder.LayoutOrder, HorizontalAlignment = Enum.HorizontalAlignment.Center,
+        Padding = UDim.new(0, M.Gap + 8), SortOrder = Enum.SortOrder.LayoutOrder, HorizontalAlignment = Enum.HorizontalAlignment.Center,
     }, tab.Page)
-    padding(tab.Page, M.Pad, M.Pad, M.Pad - 2, M.Pad)
+    padding(tab.Page, M.Pad, M.Pad, 4, M.Pad)
     connect(self, tab.Layout:GetPropertyChangedSignal("AbsoluteContentSize"), function()
         if self.ActiveTab == tab then self:_queueResize() end
     end)
@@ -1776,25 +2090,17 @@ function Window:Tab(options)
         safeCall(self.Options.OnTabChanged, tab.Index, tab.Title)
     end)
     connect(self, button.MouseEnter, function()
-        if self.ActiveTab ~= tab then
-            for _, part in ipairs(tab.Labels) do
-                if part:IsA("TextLabel") then tween(part, Theme.tweenFast, { TextColor3 = Theme.textPri }) end
-            end
-        end
+        tab.Hovered = true
+        self:_paintTab(tab)
+        self:_showTooltip(button, tab.Title)
     end)
     connect(self, button.MouseLeave, function()
-        if self.ActiveTab ~= tab then
-            for _, part in ipairs(tab.Labels) do
-                if part:IsA("TextLabel") then tween(part, Theme.tweenFast, { TextColor3 = tab.Dimmed and Theme.textDim or Theme.textMuted }) end
-            end
-        end
+        tab.Hovered = false
+        self:_paintTab(tab)
+        self:_hideTooltip()
     end)
     table.insert(self.Tabs, tab)
-    local count = #self.Tabs
-    for position, other in ipairs(self.Tabs) do
-        other.Button.Size = UDim2.new(1 / count, -2, 1, 0)
-        other.Button.Position = UDim2.new((position - 1) / count, 1, 0, 0)
-    end
+    self:_layoutTabs()
     if index == 1 then
         self:SelectTab(tab, true)
     else
@@ -1803,143 +2109,28 @@ function Window:Tab(options)
     return tab
 end
 
-local function headerButton(window, parent, text, order)
-    local M = window.M
+local function roundButton(window, parent, icon, order, size)
     local button = create("TextButton", {
-        Size = UDim2.fromOffset(M.HeaderButton, M.HeaderButton), BackgroundColor3 = Theme.hover, BackgroundTransparency = 1,
-        BorderSizePixel = 0, AutoButtonColor = false, FontFace = Fonts.SemiBold, TextSize = 14,
-        TextColor3 = Theme.textMuted, Text = text, LayoutOrder = order, ZIndex = 6,
+        Size = UDim2.fromOffset(size, size), BackgroundColor3 = Role.field, BorderSizePixel = 0, AutoButtonColor = false,
+        Text = "", LayoutOrder = order or 0, ZIndex = 6,
     }, parent)
-    corner(button, UDim.new(0, 8))
+    corner(button, UDim.new(1, 0))
+    local outline = stroke(button, "stroke")
+    local glyph = iconObject(button, icon, {
+        AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(math.floor(size * 0.48), math.floor(size * 0.48)),
+        Color = Role.muted, ZIndex = 7,
+    })
     connect(window, button.MouseEnter, function()
-        tween(button, Theme.tweenFast, { BackgroundTransparency = 0.55, TextColor3 = Theme.textPri })
+        setRole(button, "BackgroundColor3", "surfaceHover")
+        setRole(outline, "Color", "strokeStrong")
+        if not button:GetAttribute("Armed") then setRole(glyph, iconColorProperty(glyph), "text") end
     end)
     connect(window, button.MouseLeave, function()
-        tween(button, Theme.tweenFast, { BackgroundTransparency = 1, TextColor3 = Theme.textMuted })
+        setRole(button, "BackgroundColor3", "field")
+        setRole(outline, "Color", button:GetAttribute("Armed") and "danger" or "stroke")
+        if not button:GetAttribute("Armed") then setRole(glyph, iconColorProperty(glyph), "muted") end
     end)
-    return button
-end
-
-local function buildDecorations(window)
-    local view = window.View
-    local function glowLayer(name, rotation, transparency, color)
-        local layer = create("Frame", {
-            Name = name, Size = UDim2.new(1, 0, 1, 0), BackgroundColor3 = color or Theme.glow, BorderSizePixel = 0, ZIndex = 1,
-        }, view.Window)
-        corner(layer, UDim.new(0, 14))
-        create("UIGradient", { Rotation = rotation, Transparency = transparency }, layer)
-        return layer
-    end
-    glowLayer("GlowRise", 90, NumberSequence.new({
-        NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.35, 0.94), NumberSequenceKeypoint.new(1, 0.62),
-    }))
-    glowLayer("GlowCore", 0, NumberSequence.new({
-        NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.42, 0.9), NumberSequenceKeypoint.new(1, 1),
-    }))
-    glowLayer("Frost", 90, NumberSequence.new({
-        NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.8, 1), NumberSequenceKeypoint.new(1, 0.9),
-    }), Theme.snow)
-    view.Background = create("ImageLabel", {
-        Name = "Background", Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 1, BorderSizePixel = 0,
-        Image = Theme.backgroundAsset, ImageColor3 = Theme.glow, ImageTransparency = Theme.backgroundTransparency,
-        ScaleType = Enum.ScaleType.Crop, ZIndex = 1,
-    }, view.Window)
-    corner(view.Background, UDim.new(0, 14))
-    view.SnowLayer = create("Frame", {
-        Name = "Snowfall", Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 1, BorderSizePixel = 0,
-        ClipsDescendants = true, ZIndex = 2,
-    }, view.Window)
-    view.Snowflakes = {}
-    if Theme.snowfall then
-        local specs = {
-            { 0.06, -0.10, 16, 0.040, 0.020, 0.30 }, { 0.21, 0.22, 11, 0.028, 0.014, 0.50 },
-            { 0.37, -0.34, 19, 0.034, 0.024, 0.28 }, { 0.55, 0.05, 13, 0.044, 0.016, 0.42 },
-            { 0.72, -0.24, 17, 0.031, 0.022, 0.34 }, { 0.90, 0.30, 12, 0.039, 0.015, 0.48 },
-            { 0.14, 0.58, 14, 0.036, 0.018, 0.40 }, { 0.47, 0.70, 18, 0.042, 0.020, 0.32 },
-            { 0.80, 0.52, 15, 0.030, 0.017, 0.38 }, { 0.30, 0.86, 10, 0.026, 0.012, 0.55 },
-            { 0.10, 0.36, 0, 0.022, 0.010, 0.45 }, { 0.33, 0.12, 0, 0.025, 0.012, 0.55 },
-            { 0.52, 0.44, 0, 0.020, 0.010, 0.50 }, { 0.66, 0.80, 0, 0.027, 0.014, 0.45 },
-            { 0.86, 0.06, 0, 0.023, 0.011, 0.55 }, { 0.96, 0.66, 0, 0.021, 0.012, 0.50 },
-            { 0.62, 0.26, 14, 0.033, 0.019, 0.36 }, { 0.04, 0.78, 0, 0.024, 0.011, 0.50 },
-            { 0.42, 0.94, 0, 0.026, 0.013, 0.48 }, { 0.75, 0.40, 0, 0.022, 0.010, 0.52 },
-        }
-        for index, spec in ipairs(specs) do
-            local transparency = math.max(0.14, spec[6] - 0.1)
-            local flake
-            if spec[3] > 0 then
-                flake = label(view.SnowLayer, "❄", {
-                    AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(spec[1], spec[2]),
-                    Size = UDim2.fromOffset(spec[3] + 6, spec[3] + 6), FontFace = Fonts.Regular,
-                    TextSize = spec[3], TextColor3 = Theme.snow, TextTransparency = transparency,
-                    TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 2,
-                })
-            else
-                local dot = 3 + index % 3
-                flake = create("Frame", {
-                    AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(spec[1], spec[2]),
-                    Size = UDim2.fromOffset(dot, dot), BackgroundColor3 = Theme.snow,
-                    BackgroundTransparency = transparency, BorderSizePixel = 0, ZIndex = 2,
-                }, view.SnowLayer)
-                corner(flake, UDim.new(1, 0))
-            end
-            view.Snowflakes[index] = { Object = flake, X = spec[1], Y = spec[2], Speed = spec[4], Sway = spec[5], Spin = spec[3] > 0, Phase = index * 0.83 }
-        end
-    end
-    if Theme.snowDrift then
-        for _, drift in ipairs({
-            { 0.12, 58, 16, 0.80 }, { 0.27, 74, 20, 0.84 }, { 0.43, 54, 14, 0.80 }, { 0.58, 80, 22, 0.85 },
-            { 0.74, 60, 16, 0.81 }, { 0.88, 50, 14, 0.83 },
-        }) do
-            local mound = create("Frame", {
-                Name = "SnowDrift", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(drift[1], 0, 1, 2),
-                Size = UDim2.fromOffset(drift[2], drift[3]), BackgroundColor3 = Theme.snow,
-                BackgroundTransparency = drift[4], BorderSizePixel = 0, ZIndex = 2,
-            }, view.SnowLayer)
-            corner(mound, UDim.new(1, 0))
-        end
-    end
-    view.Lights = {}
-    if Theme.christmasLights then
-        local garland = create("Frame", {
-            Name = "ChristmasLights", Size = UDim2.new(1, -36, 0, 12), Position = UDim2.new(0, 18, 0, 0),
-            BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 3,
-        }, view.Window)
-        create("Frame", {
-            Name = "Wire", Size = UDim2.new(1, 0, 0, 1), Position = UDim2.new(0, 0, 0, 1),
-            BackgroundColor3 = Color3.fromRGB(52, 98, 68), BorderSizePixel = 0, ZIndex = 3,
-        }, garland)
-        local count = window.M.Compact and 14 or 16
-        for index = 1, count do
-            local color = Theme.lightColors[(index - 1) % #Theme.lightColors + 1]
-            local drop = index % 2 == 0 and 2 or 0
-            local x = (index - 0.5) / count
-            create("Frame", {
-                Name = "Socket", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(x, 0, 0, 1),
-                Size = UDim2.fromOffset(2, drop + 2), BackgroundColor3 = Color3.fromRGB(52, 98, 68), BorderSizePixel = 0, ZIndex = 3,
-            }, garland)
-            local bulb = create("Frame", {
-                Name = "Bulb", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(x, 0, 0, 2 + drop),
-                Size = UDim2.fromOffset(5, 7), BackgroundColor3 = color, BorderSizePixel = 0, ZIndex = 3,
-            }, garland)
-            corner(bulb, UDim.new(1, 0))
-            view.Lights[index] = { Bulb = bulb, Glow = stroke(bulb, color, 2, 0.45), Phase = index * 1.9, Rate = 1.6 + (index % 3) * 0.55 }
-        end
-    end
-    local border = create("UIStroke", {
-        Color = Color3.new(1, 1, 1), Thickness = 1, Transparency = 0,
-        ApplyStrokeMode = Enum.ApplyStrokeMode.Border, LineJoinMode = Enum.LineJoinMode.Round,
-    }, view.Window)
-    view.Glow = create("UIGradient", {
-        Color = ColorSequence.new({
-            ColorSequenceKeypoint.new(0, Color3.new(1, 1, 1)), ColorSequenceKeypoint.new(0.42, Color3.new(1, 1, 1)),
-            ColorSequenceKeypoint.new(0.5, Theme.gold), ColorSequenceKeypoint.new(0.58, Color3.new(1, 1, 1)),
-            ColorSequenceKeypoint.new(1, Color3.new(1, 1, 1)),
-        }),
-        Transparency = NumberSequence.new({
-            NumberSequenceKeypoint.new(0, 0.86), NumberSequenceKeypoint.new(0.4, 0.86),
-            NumberSequenceKeypoint.new(0.5, 0.3), NumberSequenceKeypoint.new(0.6, 0.86), NumberSequenceKeypoint.new(1, 0.86),
-        }),
-    }, border)
+    return button, glyph, outline
 end
 
 local function buildWindow(window)
@@ -1954,7 +2145,7 @@ local function buildWindow(window)
     }, parent)
     view.Shadow = create("ImageLabel", {
         Name = "Shadow", BackgroundTransparency = 1, BorderSizePixel = 0, Image = "rbxassetid://6014261993",
-        ImageColor3 = Color3.new(0, 0, 0), ImageTransparency = 0.3, ScaleType = Enum.ScaleType.Slice,
+        ImageColor3 = Role.shadow, ImageTransparency = 0.35, ScaleType = Enum.ScaleType.Slice,
         SliceCenter = Rect.new(49, 49, 450, 450), ZIndex = 0,
     }, view.Gui)
     local startHeight = math.floor((M.MinHeight + M.MaxHeight) / 2)
@@ -1964,165 +2155,228 @@ local function buildWindow(window)
         Position = options.Position or UDim2.new(0.5, -M.Width / 2, 0.5, -startHeight / 2),
         BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0, Active = true, ClipsDescendants = true, ZIndex = 1,
     }, view.Gui)
-    corner(view.Window, UDim.new(0, 14))
+    corner(view.Window, UDim.new(0, 18))
     view.Scale = create("UIScale", { Scale = 0.92 }, view.Window)
-    create("UIGradient", {
-        Color = ColorSequence.new({
-            ColorSequenceKeypoint.new(0, Theme.windowTop), ColorSequenceKeypoint.new(0.5, Theme.windowMid),
-            ColorSequenceKeypoint.new(1, Theme.windowBottom),
-        }),
-        Rotation = 90,
-    }, view.Window)
+    themedGradient(view.Window, { "bgTop", "bg", "bg" }, { Rotation = 90 })
     local function syncShadow()
         local position, size = view.Window.Position, view.Window.Size
         local scale = view.Scale.Scale
-        view.Shadow.Position = UDim2.new(position.X.Scale, position.X.Offset - 22, position.Y.Scale, position.Y.Offset - 14)
-        view.Shadow.Size = UDim2.new(0, size.X.Offset * scale + 44, 0, size.Y.Offset * scale + 52)
+        view.Shadow.Position = UDim2.new(position.X.Scale, position.X.Offset - 24, position.Y.Scale, position.Y.Offset - 16)
+        view.Shadow.Size = UDim2.new(0, size.X.Offset * scale + 48, 0, size.Y.Offset * scale + 56)
     end
     connect(window, view.Window:GetPropertyChangedSignal("Position"), syncShadow)
     connect(window, view.Window:GetPropertyChangedSignal("Size"), syncShadow)
     connect(window, view.Scale:GetPropertyChangedSignal("Scale"), syncShadow)
     syncShadow()
-    buildDecorations(window)
 
-    local headerHeight = M.Header
-    view.Header = create("Frame", {
-        Size = UDim2.new(1, 0, 0, headerHeight), BackgroundTransparency = 1, BorderSizePixel = 0, Active = true, ZIndex = 4,
+    view.Background = create("ImageLabel", {
+        Name = "Background", Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 1, BorderSizePixel = 0,
+        Image = "", ImageTransparency = 1, ScaleType = Enum.ScaleType.Crop, ZIndex = 1,
     }, view.Window)
-    local mark = create("Frame", {
-        Size = UDim2.new(0, 30, 0, 30), Position = UDim2.new(0, 12, 0.5, -15),
-        BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0, ZIndex = 5,
-    }, view.Header)
-    corner(mark, UDim.new(0, 9))
-    stroke(mark, Theme.gold, 1, 0.45)
-    create("UIGradient", { Color = ColorSequence.new(Theme.accentHover, Theme.accentDeep), Rotation = 135 }, mark)
-    if type(options.Logo) == "string" and options.Logo:find("^rbxasset") then
-        create("ImageLabel", {
-            Size = UDim2.new(1, -4, 1, -4), Position = UDim2.new(0, 2, 0, 2), BackgroundTransparency = 1,
-            Image = options.Logo, ScaleType = Enum.ScaleType.Fit, ZIndex = 6,
-        }, mark)
-    else
-        label(mark, tostring(options.Logo or "Z"), {
-            Size = UDim2.new(1, 0, 1, 0), Position = UDim2.new(), FontFace = Fonts.Bold, TextSize = 16,
-            TextColor3 = Theme.activeTabText, TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 6,
+    corner(view.Background, UDim.new(0, 18))
+    local sheen = create("Frame", {
+        Name = "Sheen", Size = UDim2.new(1, 0, 0, 170), BackgroundColor3 = Role.accent, BorderSizePixel = 0, ZIndex = 1,
+    }, view.Window)
+    corner(sheen, UDim.new(0, 18))
+    create("UIGradient", {
+        Rotation = 90,
+        Transparency = NumberSequence.new({
+            NumberSequenceKeypoint.new(0, 0.9), NumberSequenceKeypoint.new(0.45, 0.965), NumberSequenceKeypoint.new(1, 1),
+        }),
+    }, sheen)
+    local border = stroke(view.Window, "strokeStrong")
+    create("UIGradient", {
+        Rotation = 90,
+        Transparency = NumberSequence.new({
+            NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.35, 0.45), NumberSequenceKeypoint.new(1, 0.6),
+        }),
+    }, border)
+
+    view.Header = create("Frame", {
+        Size = UDim2.new(1, 0, 0, M.Header), BackgroundTransparency = 1, BorderSizePixel = 0, Active = true, ZIndex = 4,
+    }, view.Window)
+    local logoWidth = 0
+    if type(options.Logo) == "string" and options.Logo ~= "" then
+        local mark = create("Frame", {
+            AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, M.Pad + 2, 0.5, 0), Size = UDim2.fromOffset(34, 34),
+            BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0, ZIndex = 5,
+        }, view.Header)
+        corner(mark, UDim.new(0, 10))
+        themedGradient(mark, { "accent", "accentDeep" }, { Rotation = 135 })
+        iconObject(mark, options.Logo, {
+            AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(18, 18),
+            Color = Role.onAccent, Tint = options.LogoTint ~= false, ZIndex = 6,
         })
+        logoWidth = 46
     end
-    for _, cap in ipairs({ { 0.24, 13, 7 }, { 0.52, 17, 8 }, { 0.8, 12, 6 } }) do
-        local blob = create("Frame", {
-            AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(cap[1], 0, 0, 1), Size = UDim2.fromOffset(cap[2], cap[3]),
-            BackgroundColor3 = Theme.snow, BorderSizePixel = 0, ZIndex = 7,
-        }, mark)
-        corner(blob, UDim.new(1, 0))
-    end
+    local rightWidth = (M.Compact and 0 or 100) + M.Avatar + M.HeaderButton * 2 + 30
     view.TitleBlock = create("Frame", {
-        Position = UDim2.new(0, 52, 0, 0), Size = UDim2.new(0, 190, 1, 0), BackgroundTransparency = 1, ZIndex = 5,
+        Position = UDim2.new(0, M.Pad + 2 + logoWidth, 0, 0), Size = UDim2.new(1, -(M.Pad + 2 + logoWidth + rightWidth), 1, 0),
+        BackgroundTransparency = 1, ZIndex = 5,
     }, view.Header)
-    view.Title = label(view.TitleBlock, tostring(options.Title or Library.Name) .. "  🎄", {
-        Position = UDim2.new(0, 0, 0, headerHeight / 2 - 17), Size = UDim2.new(1, 0, 0, 18),
-        FontFace = Fonts.SemiBold, TextSize = M.Title, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 5,
+    view.Title = label(view.TitleBlock, "", {
+        Position = UDim2.new(0, 0, 0, M.Header / 2 - 20), Size = UDim2.new(1, 0, 0, 22), FontFace = Fonts.Bold,
+        TextSize = M.Title, RichText = true, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 5,
     })
-    view.Mode = label(view.TitleBlock, tostring(options.Subtitle or ""), {
-        Position = UDim2.new(0, 0, 0, headerHeight / 2 + 2), Size = UDim2.new(1, 0, 0, 14),
-        TextSize = 11, TextColor3 = Theme.textMuted, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 5,
+    view.StatusDot = create("Frame", {
+        AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 1, 0, M.Header / 2 + 12), Size = UDim2.fromOffset(7, 7),
+        BackgroundColor3 = Role.success, BorderSizePixel = 0, ZIndex = 5,
+    }, view.TitleBlock)
+    corner(view.StatusDot, UDim.new(1, 0))
+    view.Mode = label(view.TitleBlock, "", {
+        Position = UDim2.new(0, 14, 0, M.Header / 2 + 4), Size = UDim2.new(1, -14, 0, 16), FontFace = Fonts.Medium,
+        TextSize = 12, TextColor3 = Role.muted, RichText = true, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 5,
     })
-    view.SearchBox = create("TextBox", {
-        Position = UDim2.new(0, 52, 0.5, -15), Size = UDim2.new(0, 0, 0, 30), BackgroundColor3 = Theme.inputBg,
-        BackgroundTransparency = 0.15, BorderSizePixel = 0, ClearTextOnFocus = false, FontFace = Fonts.Medium, TextSize = 13,
-        TextColor3 = Theme.textPri, Text = "", PlaceholderText = "Search...", PlaceholderColor3 = Theme.textDim,
-        TextXAlignment = Enum.TextXAlignment.Left, Visible = false, ClipsDescendants = true, ZIndex = 6,
-    }, view.Header)
-    corner(view.SearchBox, UDim.new(0, 8))
-    stroke(view.SearchBox, Theme.gold, 1, 0.6)
-    padding(view.SearchBox, 10, 10, 0, 0)
 
     local controls = create("Frame", {
-        AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -8, 0.5, 0), Size = UDim2.new(0, 0, 0, M.HeaderButton),
+        AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -M.Pad, 0.5, 0), Size = UDim2.new(0, 0, 0, M.Avatar),
         AutomaticSize = Enum.AutomaticSize.X, BackgroundTransparency = 1, ZIndex = 5,
     }, view.Header)
     create("UIListLayout", {
-        FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 2), SortOrder = Enum.SortOrder.LayoutOrder,
+        FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder,
         VerticalAlignment = Enum.VerticalAlignment.Center, HorizontalAlignment = Enum.HorizontalAlignment.Right,
     }, controls)
     view.Controls = controls
-    view.StatusPill = makePill(controls, "Online", Theme.success, nil, 22, 6, true)
-    view.StatusPill.AnchorPoint = Vector2.new()
-    view.StatusPill.LayoutOrder = 0
-    view.StatusPill.Visible = not M.Compact
-    create("Frame", { Size = UDim2.fromOffset(4, 1), BackgroundTransparency = 1, LayoutOrder = 1 }, controls)
-    view.SearchButton = headerButton(window, controls, "🔍", 2)
-    view.SearchButton.TextSize = 12
-    if options.OnDiscord then view.DiscordButton = headerButton(window, controls, "💬", 3) end
-    view.MinimizeButton = headerButton(window, controls, "—", 4)
-    view.CloseButton = headerButton(window, controls, "×", 5)
-    view.CloseButton.TextSize = 17
+    view.UserChip = create("Frame", {
+        Size = UDim2.new(0, 0, 0, M.Avatar), AutomaticSize = Enum.AutomaticSize.X, BackgroundTransparency = 1, LayoutOrder = 1, ZIndex = 5,
+    }, controls)
+    create("UIListLayout", {
+        FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 9), SortOrder = Enum.SortOrder.LayoutOrder,
+        VerticalAlignment = Enum.VerticalAlignment.Center, HorizontalAlignment = Enum.HorizontalAlignment.Right,
+    }, view.UserChip)
+    view.UserName = label(view.UserChip, "", {
+        Size = UDim2.new(0, 0, 0, 20), AutomaticSize = Enum.AutomaticSize.X, Position = UDim2.new(), FontFace = Fonts.Bold,
+        TextSize = 13, TextXAlignment = Enum.TextXAlignment.Right, TextTruncate = Enum.TextTruncate.AtEnd, LayoutOrder = 1, ZIndex = 5,
+    })
+    create("UISizeConstraint", { MaxSize = Vector2.new(96, 20) }, view.UserName)
+    view.Avatar = create("ImageLabel", {
+        Size = UDim2.fromOffset(M.Avatar, M.Avatar), BackgroundColor3 = Role.raised, BorderSizePixel = 0, Image = "",
+        ScaleType = Enum.ScaleType.Crop, LayoutOrder = 2, ZIndex = 6,
+    }, view.UserChip)
+    corner(view.Avatar, UDim.new(1, 0))
+    stroke(view.Avatar, "strokeStrong", 1.5)
+    create("Frame", { Size = UDim2.fromOffset(2, 1), BackgroundTransparency = 1, LayoutOrder = 2 }, controls)
+    view.MinimizeButton, view.MinimizeIcon = roundButton(window, controls, "minus", 3, M.HeaderButton)
+    view.CloseButton, view.CloseIcon, view.CloseStroke = roundButton(window, controls, "x", 4, M.HeaderButton)
 
     view.Nav = create("Frame", {
-        Position = UDim2.new(0, 0, 0, headerHeight), Size = UDim2.new(1, 0, 0, M.Nav),
-        BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 4,
+        Position = UDim2.new(0, 0, 0, M.Header), Size = UDim2.new(1, 0, 0, M.Nav), BackgroundTransparency = 1,
+        BorderSizePixel = 0, ZIndex = 4,
     }, view.Window)
-    view.Segment = create("Frame", {
-        Name = "Segment", Position = UDim2.new(0, 10, 0, 3), Size = UDim2.new(1, -20, 1, -8),
-        BackgroundColor3 = Theme.segment, BackgroundTransparency = 0.2, BorderSizePixel = 0, ZIndex = 4,
+    local navHeight = M.Nav - 14
+    view.TabRow = create("Frame", {
+        Position = UDim2.new(0, M.Pad, 0, 4), Size = UDim2.new(1, -(M.Pad * 2 + navHeight + 8), 0, navHeight),
+        BackgroundTransparency = 1, ZIndex = 4,
     }, view.Nav)
-    corner(view.Segment, UDim.new(0, 11))
-    stroke(view.Segment, Theme.border, 1, 0.9)
-    padding(view.Segment, 3, 3, 3, 3)
-    view.TabHighlight = create("Frame", {
-        Name = "Highlight", Size = UDim2.new(1, -2, 1, 0), Position = UDim2.new(0, 1, 0, 0),
-        BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0, ZIndex = 5,
-    }, view.Segment)
-    corner(view.TabHighlight, UDim.new(0, 8))
-    stroke(view.TabHighlight, Theme.gold, 1, 0.5)
-    create("UIGradient", {
-        Color = ColorSequence.new({
-            ColorSequenceKeypoint.new(0, Theme.accentHover), ColorSequenceKeypoint.new(0.55, Theme.accent),
-            ColorSequenceKeypoint.new(1, Theme.accentDeep),
-        }),
-        Rotation = 90,
-    }, view.TabHighlight)
+    create("UIListLayout", {
+        FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder,
+        VerticalAlignment = Enum.VerticalAlignment.Center,
+    }, view.TabRow)
+    view.SearchButton = create("TextButton", {
+        AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -M.Pad, 0, 4), Size = UDim2.fromOffset(navHeight, navHeight),
+        BackgroundColor3 = Role.field, BorderSizePixel = 0, AutoButtonColor = false, Text = "", ZIndex = 6,
+    }, view.Nav)
+    corner(view.SearchButton, UDim.new(0, 10))
+    local searchStroke = stroke(view.SearchButton, "stroke")
+    local searchIcon = iconObject(view.SearchButton, "search", {
+        AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(17, 17),
+        Color = Role.muted, ZIndex = 7,
+    })
+    connect(window, view.SearchButton.MouseEnter, function()
+        setRole(view.SearchButton, "BackgroundColor3", "fieldHover")
+        setRole(searchStroke, "Color", "strokeStrong")
+        setRole(searchIcon, iconColorProperty(searchIcon), "text")
+        window:_showTooltip(view.SearchButton, "Search")
+    end)
+    connect(window, view.SearchButton.MouseLeave, function()
+        setRole(view.SearchButton, "BackgroundColor3", "field")
+        setRole(searchStroke, "Color", "stroke")
+        setRole(searchIcon, iconColorProperty(searchIcon), "muted")
+        window:_hideTooltip()
+    end)
+    view.SearchBar = create("Frame", {
+        Position = UDim2.new(0, M.Pad, 0, 4), Size = UDim2.new(1, -M.Pad * 2, 0, navHeight), BackgroundColor3 = Role.field,
+        BorderSizePixel = 0, Visible = false, ZIndex = 8,
+    }, view.Nav)
+    corner(view.SearchBar, UDim.new(0, 10))
+    stroke(view.SearchBar, "accent", 1, 0.35)
+    iconObject(view.SearchBar, "search", {
+        AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 12, 0.5, 0), Size = UDim2.fromOffset(16, 16),
+        Color = Role.accent, ZIndex = 9,
+    })
+    view.SearchBox = create("TextBox", {
+        Position = UDim2.new(0, 38, 0, 0), Size = UDim2.new(1, -80, 1, 0), BackgroundTransparency = 1, BorderSizePixel = 0,
+        ClearTextOnFocus = false, FontFace = Fonts.Medium, TextSize = M.Text - 1, TextColor3 = Role.text, Text = "",
+        PlaceholderText = "Search settings...", PlaceholderColor3 = Role.dim, TextXAlignment = Enum.TextXAlignment.Left,
+        ClipsDescendants = true, ZIndex = 9,
+    }, view.SearchBar)
+    view.SearchClose = create("TextButton", {
+        AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -6, 0.5, 0), Size = UDim2.fromOffset(navHeight - 10, navHeight - 10),
+        BackgroundColor3 = Role.surfaceHover, BackgroundTransparency = 1, BorderSizePixel = 0, AutoButtonColor = false, Text = "", ZIndex = 9,
+    }, view.SearchBar)
+    corner(view.SearchClose, UDim.new(0, 8))
+    iconObject(view.SearchClose, "x", {
+        AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(14, 14),
+        Color = Role.muted, ZIndex = 10,
+    })
 
-    view.Divider = create("Frame", {
-        Size = UDim2.new(1, -20, 0, 2), Position = UDim2.new(0, 10, 0, headerHeight + M.Nav),
-        BackgroundColor3 = Theme.border, BackgroundTransparency = Theme.tinsel and 0.35 or 0.92, BorderSizePixel = 0, ZIndex = 4,
-    }, view.Window)
-    if Theme.tinsel then
-        view.Tinsel = create("UIGradient", {
-            Color = ColorSequence.new({
-                ColorSequenceKeypoint.new(0, Theme.accent), ColorSequenceKeypoint.new(0.25, Theme.gold),
-                ColorSequenceKeypoint.new(0.5, Theme.lightColors[3]), ColorSequenceKeypoint.new(0.75, Theme.gold),
-                ColorSequenceKeypoint.new(1, Theme.accent),
-            }),
-            Transparency = NumberSequence.new({
-                NumberSequenceKeypoint.new(0, 0.7), NumberSequenceKeypoint.new(0.5, 0.1), NumberSequenceKeypoint.new(1, 0.7),
-            }),
-        }, view.Divider)
-    end
     view.Content = create("Frame", {
-        Position = UDim2.new(0, 0, 0, headerHeight + M.Nav + 2), Size = UDim2.new(1, 0, 1, -(headerHeight + M.Nav + 2)),
+        Position = UDim2.new(0, 0, 0, M.Header + M.Nav), Size = UDim2.new(1, 0, 1, -(M.Header + M.Nav)),
         BackgroundTransparency = 1, ClipsDescendants = true, ZIndex = 3,
     }, view.Window)
 
+    view.Tooltip = create("Frame", {
+        AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.new(0, 0, 0, 24), AutomaticSize = Enum.AutomaticSize.X,
+        BackgroundColor3 = Role.raised, BorderSizePixel = 0, Visible = false, ZIndex = 60,
+    }, view.Window)
+    corner(view.Tooltip, UDim.new(0, 7))
+    stroke(view.Tooltip, "strokeStrong")
+    padding(view.Tooltip, 9, 9, 0, 0)
+    view.TooltipText = label(view.Tooltip, "", {
+        Size = UDim2.new(0, 0, 1, 0), AutomaticSize = Enum.AutomaticSize.X, Position = UDim2.new(), FontFace = Fonts.SemiBold,
+        TextSize = 12, TextColor3 = Role.text, ZIndex = 61,
+    })
+
     view.Reopen = create("TextButton", {
-        AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 12), Size = UDim2.fromOffset(44, 44),
-        BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0, AutoButtonColor = false, Text = "🎄",
-        FontFace = Fonts.Bold, TextSize = 21, Visible = false, ZIndex = 20,
+        AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 12), Size = UDim2.new(0, 0, 0, 38),
+        AutomaticSize = Enum.AutomaticSize.X, BackgroundColor3 = Role.surface, BorderSizePixel = 0, AutoButtonColor = false,
+        Text = "", Visible = false, ZIndex = 20,
     }, view.Gui)
     corner(view.Reopen, UDim.new(1, 0))
-    stroke(view.Reopen, Theme.gold, 1.5, 0.2)
-    create("UIGradient", { Color = ColorSequence.new(Theme.accentHover, Theme.accentDeep), Rotation = 135 }, view.Reopen)
+    stroke(view.Reopen, "strokeStrong")
+    padding(view.Reopen, 12, 15, 0, 0)
+    create("UIListLayout", {
+        FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder,
+        VerticalAlignment = Enum.VerticalAlignment.Center,
+    }, view.Reopen)
+    iconObject(view.Reopen, options.ReopenIcon or "layout-grid", { Size = UDim2.fromOffset(16, 16), Color = Role.accent, LayoutOrder = 1, ZIndex = 21 })
+    label(view.Reopen, tostring(options.Title or Library.Name), {
+        Size = UDim2.new(0, 0, 1, 0), AutomaticSize = Enum.AutomaticSize.X, Position = UDim2.new(), FontFace = Fonts.Bold,
+        TextSize = 13, LayoutOrder = 2, ZIndex = 21,
+    })
+
+    local player = Players.LocalPlayer
+    window:SetUser({
+        Name = player and player.DisplayName or "",
+        Avatar = player and ("rbxthumb://type=AvatarHeadShot&id=" .. player.UserId .. "&w=150&h=150") or "",
+        Visible = options.ShowUser ~= false,
+    })
+    window:_refreshTitle()
+    window:_refreshCaption()
+    window:_onTheme(function()
+        window:_refreshTitle()
+        window:_refreshCaption()
+    end)
 end
 
 local function wireWindow(window)
-    local view, options, M = window.View, window.Options, window.M
+    local view, options = window.View, window.Options
     connect(window, view.MinimizeButton.Activated, function() window:SetMinimized(not window.Minimized) end)
-    connect(window, view.SearchButton.Activated, function()
-        local open = not view.SearchBox.Visible
-        view.SearchBox.Visible = open
-        view.TitleBlock.Visible = not open
-        view.StatusPill.Visible = not open and not M.Compact
-        local controlsWidth = view.Controls.AbsoluteSize.X / math.max(view.Scale.Scale, 0.01)
-        local width = math.max(90, M.Width - 52 - controlsWidth - 18)
-        tween(view.SearchBox, Theme.tweenFast, { Size = UDim2.new(0, open and width or 0, 0, 30) })
+    local function setSearchOpen(open)
+        view.SearchBar.Visible = open
+        view.TabRow.Visible = not open
+        view.SearchButton.Visible = not open
+        window:_hideTooltip()
         if open then
             if window.Minimized then window:SetMinimized(false) end
             view.SearchBox:CaptureFocus()
@@ -2130,30 +2384,43 @@ local function wireWindow(window)
             view.SearchBox.Text = ""
             window:_applySearch("")
         end
-    end)
-    connect(window, view.SearchBox:GetPropertyChangedSignal("Text"), function() window:_applySearch(view.SearchBox.Text) end)
-    if view.DiscordButton then
-        connect(window, view.DiscordButton.Activated, function() safeCall(options.OnDiscord) end)
     end
+    connect(window, view.SearchButton.Activated, function() setSearchOpen(true) end)
+    connect(window, view.SearchClose.Activated, function() setSearchOpen(false) end)
+    connect(window, view.SearchClose.MouseEnter, function() tween(view.SearchClose, Theme.tweenFast, { BackgroundTransparency = 0 }) end)
+    connect(window, view.SearchClose.MouseLeave, function() tween(view.SearchClose, Theme.tweenFast, { BackgroundTransparency = 1 }) end)
+    connect(window, view.SearchBox:GetPropertyChangedSignal("Text"), function() window:_applySearch(view.SearchBox.Text) end)
     local closeArmed = false
+    local function disarm()
+        closeArmed = false
+        view.CloseButton:SetAttribute("Armed", false)
+        setRole(view.CloseIcon, iconColorProperty(view.CloseIcon), "muted")
+        setRole(view.CloseStroke, "Color", "stroke")
+    end
     connect(window, view.CloseButton.Activated, function()
         if not closeArmed then
             closeArmed = true
-            view.CloseButton.Text = "?"
-            view.CloseButton.TextColor3 = Theme.danger
+            view.CloseButton:SetAttribute("Armed", true)
+            setRole(view.CloseIcon, iconColorProperty(view.CloseIcon), "danger")
+            setRole(view.CloseStroke, "Color", "danger")
+            window:_showTooltip(view.CloseButton, "Click again to close")
             task.delay(2.5, function()
                 if not window.Destroyed and closeArmed then
-                    closeArmed = false
-                    view.CloseButton.Text = "×"
-                    view.CloseButton.TextColor3 = Theme.textMuted
+                    disarm()
+                    window:_hideTooltip()
                 end
             end)
             return
         end
-        closeArmed = false
+        disarm()
         if options.OnClose then safeCall(options.OnClose) else window:Destroy() end
     end)
+    connect(window, view.CloseButton.MouseLeave, function()
+        if not closeArmed then window:_hideTooltip() end
+    end)
     connect(window, view.Reopen.Activated, function() window:SetVisible(true) end)
+    connect(window, view.Reopen.MouseEnter, function() setRole(view.Reopen, "BackgroundColor3", "surfaceHover") end)
+    connect(window, view.Reopen.MouseLeave, function() setRole(view.Reopen, "BackgroundColor3", "surface") end)
     local dragging, dragStart, startPosition = false, nil, nil
     connect(window, view.Header.InputBegan, function(input)
         if input.UserInputType ~= Enum.UserInputType.MouseButton1 and input.UserInputType ~= Enum.UserInputType.Touch then return end
@@ -2187,50 +2454,55 @@ local function wireWindow(window)
             end
         end)
     end
-    local elapsed = 0
-    connect(window, RunService.Heartbeat, function(delta)
+    connect(window, RunService.Heartbeat, function()
         if not view.Gui.Enabled or not view.Window.Visible then return end
-        elapsed = elapsed + delta
-        if elapsed < (M.Compact and 0.09 or 0.05) then return end
-        local step = elapsed
-        elapsed = 0
-        local now = os.clock()
-        for _, flake in ipairs(view.Snowflakes) do
-            flake.Y = flake.Y + step * flake.Speed
-            if flake.Y > 1.08 then
-                flake.Y = -0.08
-                flake.X = 0.03 + ((flake.X + 0.41) % 0.94)
-            end
-            flake.Object.Position = UDim2.fromScale(flake.X + math.sin(now * 0.8 + flake.Phase) * flake.Sway, flake.Y)
-            if flake.Spin then flake.Object.Rotation = (now * 22 + flake.Phase * 40) % 360 end
-        end
-        for _, light in ipairs(view.Lights) do
-            local dim = 0.5 - 0.5 * math.sin(now * light.Rate + light.Phase)
-            light.Bulb.BackgroundTransparency = 0.5 * dim
-            light.Glow.Transparency = 0.3 + 0.65 * dim
-        end
-        if view.Tinsel then view.Tinsel.Offset = Vector2.new(math.sin(now * 0.7) * 0.4, 0) end
-        view.Glow.Rotation = (now * 48) % 360
-        local dot = view.StatusPill:FindFirstChild("Dot")
-        if dot then dot.BackgroundTransparency = 0.15 + 0.35 * (0.5 + 0.5 * math.sin(now * 3.4)) end
+        view.StatusDot.BackgroundTransparency = 0.12 * (0.5 + 0.5 * math.sin(os.clock() * 3.2)) * 3
     end)
+end
+
+function Library.SetTheme(name, instant)
+    local source = Themes[name]
+    if not source then return false end
+    Library.ThemeName = name
+    loadThemeValues(source)
+    for object, map in pairs(Bindings) do
+        for property, role in pairs(map) do
+            local value = Theme[role]
+            if value ~= nil then
+                if instant then
+                    pcall(function() object[property] = value end)
+                else
+                    pcall(tween, object, Theme.tweenMed, { [property] = value })
+                end
+            end
+        end
+    end
+    for gradient, roles in pairs(GradientBindings) do
+        pcall(function() gradient.Color = gradientSequence(roles) end)
+    end
+    local window = Library.Active
+    if window and not window.Destroyed then
+        for _, hook in ipairs(window.ThemeHooks) do safeCall(hook) end
+    end
+    return true
 end
 
 function Library.CreateWindow(options)
     if Library.Active then Library.Active:Destroy() end
     options = type(options) == "table" and options or {}
+    if type(options.Theme) == "string" and Themes[options.Theme] then Library.SetTheme(options.Theme, true) end
     local compact = Library.IsTouch or options.Compact == true
     local window = setmetatable({
-        Options = options, Connections = {}, Tabs = {}, Dropdowns = {}, Searchable = {},
-        Notifications = {}, NotificationKeys = {}, NotificationOrder = 0,
-        View = {}, Minimized = false, Visible = true, Destroyed = false, SearchQuery = "",
+        Options = options, Connections = {}, Tabs = {}, Dropdowns = {}, Searchable = {}, Cards = {}, ThemeHooks = {},
+        Notifications = {}, NotificationKeys = {}, NotificationOrder = 0, CardTransparency = Theme.cardTransparency,
+        View = {}, Minimized = false, Visible = true, Destroyed = false, SearchQuery = "", StatusText = "Online",
         M = compact and Library.Profiles.Touch or Library.Profiles.Desktop,
     }, Window)
     Library.Active = window
     buildWindow(window)
     wireWindow(window)
     local target = window:UpdateScale(true)
-    window.View.Scale.Scale = target * 0.92
+    window.View.Scale.Scale = target * 0.94
     window.View.Window.Position = window:Clamp(window.View.Window.Position)
     tween(window.View.Scale, Theme.tweenSpring, { Scale = target })
     window.Gui = window.View.Gui
@@ -2253,6 +2525,323 @@ end
 
 function Library.destroy()
     if Library.Active then Library.Active:Destroy() end
+end
+
+lucideSheetData = function()
+    return [[
+iVBORw0KGgoAAAANSUhEUgAAA0AAAAI8CAMAAADvKjt+AAAAwFBMVEX/////////////////////////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////+Kz6mvAAAA
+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
+]]
 end
 
 return Library
