@@ -1,4 +1,3 @@
---XD2
 local cloneref = cloneref or function(object) return object end
 local getService = setmetatable({}, {
     __index = function(self, serviceName)
@@ -77,7 +76,7 @@ loadThemeValues(Themes.Lavender)
 
 local Library = {
     Name = "Zelqyn Hub",
-    Version = "39",
+    Version = "40",
     IsTouch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled,
     Active = nil,
     Theme = Theme,
@@ -584,14 +583,15 @@ local function dotField(parent, props)
                 Floor = random:NextNumber(0.1, 0.2), Peak = random:NextNumber(0.78, 1),
             }
         end
-        local spacing, inset, size = props.Spacing or 14, props.Inset or 9, props.DotSize or 3
-        local columns = math.max(1, math.floor((props.Width - inset * 2) / spacing) + 1)
-        local rows = math.max(1, math.floor((props.Height - inset * 2) / spacing) + 1)
+        local spacing, size = props.Spacing or 14, props.DotSize or 3
+        local insetX, insetY = props.InsetX or props.Inset or 9, props.InsetY or props.Inset or 9
+        local columns = math.max(1, math.floor((props.Width - insetX * 2) / spacing) + 1)
+        local rows = math.max(1, math.floor((props.Height - insetY * 2) / spacing) + 1)
         local startX = math.floor((props.Width - (columns - 1) * spacing) / 2)
         for row = 0, rows - 1 do
             for column = 0, columns - 1 do
                 local dot = create("Frame", {
-                    AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(startX + column * spacing, inset + row * spacing),
+                    AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(startX + column * spacing, insetY + row * spacing),
                     Size = UDim2.fromOffset(size, size), BackgroundColor3 = Role[props.Role or "accent"], BorderSizePixel = 0, ZIndex = zIndex,
                 }, groups[random:NextInteger(1, #groups)].Frame)
                 corner(dot, UDim.new(1, 0))
@@ -802,6 +802,7 @@ function Window:_refreshCaption()
     local view = self.View
     if not view.Mode then return end
     local subtitle = self.ActiveTab and self.ActiveTab.Subtitle or tostring(self.Options.Subtitle or "")
+    if self.OnlineCount then subtitle = self.OnlineCount == 1 and "1 user" or (self.OnlineCount .. " users") end
     local text = escapeRichText(self.StatusText or "Online")
     if subtitle ~= "" then
         text = text .. string.format('<font color="#%s">  ·  %s</font>', colorHex(Theme.dim), escapeRichText(subtitle))
@@ -812,6 +813,12 @@ end
 function Window:SetStatus(text, tone, badge)
     self.StatusText = tostring(badge or text or "Online")
     applyTone(self.View.StatusDot, "BackgroundColor3", tone, "success")
+    self:_refreshCaption()
+end
+
+function Window:SetOnlineCount(count)
+    count = tonumber(count)
+    self.OnlineCount = count and count >= 1 and math.floor(count) or nil
     self:_refreshCaption()
 end
 
@@ -2249,7 +2256,7 @@ local function buildDotMatrix(window)
     local height = M.Header + M.Nav + 48
     view.DotMatrix, view.DotGroups = dotField(view.Window, {
         Name = "DotMatrix", Size = UDim2.new(1, 0, 0, height), Width = M.Width, Height = height,
-        Spacing = M.Compact and 16 or 14, Inset = 9, DotSize = 3, Groups = M.Compact and 4 or 7, Seed = 73, Role = "accent", Rotation = 90,
+        Spacing = M.Compact and 16 or 14, InsetX = 4, InsetY = 8, DotSize = 3, Groups = M.Compact and 4 or 7, Seed = 73, Role = "accent", Rotation = 90,
         Visible = window.Options.DotMatrix ~= false, ZIndex = 2,
         Mask = NumberSequence.new({
             NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.45, 0.3), NumberSequenceKeypoint.new(0.8, 0.82),
