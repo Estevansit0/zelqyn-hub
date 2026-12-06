@@ -1,4 +1,4 @@
---XD23
+--XD123
 local cloneref = cloneref or function(object) return object end
 local getService = setmetatable({}, {
     __index = function(self, serviceName)
@@ -77,7 +77,7 @@ loadThemeValues(Themes.Lavender)
 
 local Library = {
     Name = "Zelqyn Hub",
-    Version = "41",
+    Version = "42",
     IsTouch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled,
     Active = nil,
     Theme = Theme,
@@ -897,20 +897,29 @@ function Window:SetBackground(image, strength)
     end
 end
 
+local function topInset()
+    local ok, inset = pcall(function() return getService.GuiService:GetGuiInset() end)
+    return ok and typeof(inset) == "Vector2" and inset.Y or 58
+end
+
 function Window:_showTooltip(anchor, text)
     local tip = self.View.Tooltip
-    if not tip or self.M.Compact or not anchor or text == "" then return end
+    if not tip or self.M.Compact or not anchor or not anchor.Parent or text == "" then return end
     local scale = math.max(self.View.Scale.Scale, 0.01)
-    local origin = self.View.Window.AbsolutePosition
-    local position = (anchor.AbsolutePosition - origin) / scale
-    local size = anchor.AbsoluteSize / scale
+    if self.View.TooltipScale then self.View.TooltipScale.Scale = scale end
     self.View.TooltipText.Text = text
     local ok, bounds = pcall(function()
         return TextService:GetTextSize(text, 12, Enum.Font.GothamMedium, Vector2.new(1000, 40))
     end)
-    local width = (ok and bounds.X or #text * 7) + 22
-    local x = math.clamp(position.X + size.X / 2, width / 2 + 8, math.max(width / 2 + 8, self.M.Width - width / 2 - 8))
-    tip.Position = UDim2.fromOffset(x, position.Y + size.Y + 6)
+    local width = ((ok and bounds.X or #text * 7) + 22) * scale
+    local height = 24 * scale
+    local screen = viewportSize()
+    local inset = topInset()
+    local position, size = anchor.AbsolutePosition, anchor.AbsoluteSize
+    local x = math.clamp(position.X + size.X / 2, width / 2 + 6, math.max(width / 2 + 6, screen.X - width / 2 - 6))
+    local y = position.Y + inset + size.Y + 6 * scale
+    if y + height > screen.Y - 4 then y = position.Y + inset - height - 6 * scale end
+    tip.Position = UDim2.fromOffset(math.floor(x), math.floor(math.max(2, y)))
     tip.Visible = true
 end
 
@@ -923,11 +932,6 @@ local NoticeIcons = { success = "circle-check", warning = "triangle-alert", erro
 local function noticeOffscreen(window)
     local scale = window.View.NotificationScale and window.View.NotificationScale.Scale or 1
     return UDim2.new(0, viewportSize().X / math.max(scale, 0.01), window.M.Compact and 0 or 1, 0)
-end
-
-local function topInset()
-    local ok, inset = pcall(function() return getService.GuiService:GetGuiInset() end)
-    return ok and typeof(inset) == "Vector2" and inset.Y or 58
 end
 
 function Window:DismissNotification(entry)
@@ -2039,94 +2043,316 @@ function Section:Log(options)
     return control
 end
 
-function Section:Chat(options)
-    options = options or {}
-    local window = self.Window
+local ChatEmojis = {
+    "😀", "😂", "🤣", "😍", "😎", "😭", "😡", "🤔", "😴", "🥶", "🤑", "💀",
+    "👍", "👎", "🙏", "👏", "🔥", "💯", "🎉", "❤️", "👀", "✅", "❌", "⚡",
+}
+Library.ChatEmojis = ChatEmojis
+
+local function buildChat(window, host, props)
     local M = window.M
-    local height = options.Height or 220
-    local card = self:_card(height + 44 + M.Field + 10)
-    sectionLabel(card, options.Title or "Chat", { Position = UDim2.new(0, 14, 0, 4), Size = UDim2.new(1, -150, 0, 30) })
-    local status = label(card, "", {
-        AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -14, 0, 4), Size = UDim2.new(0, 140, 0, 30),
-        TextSize = 11, FontFace = Fonts.Medium, TextColor3 = Role.dim, TextXAlignment = Enum.TextXAlignment.Right,
-        TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 5,
-    })
+    local connections = {}
+    local function link(signal, callback)
+        local connection = connect(window, signal, callback)
+        table.insert(connections, connection)
+        return connection
+    end
+    local top, height = props.Top or 34, props.Height or 220
     local scroll = create("ScrollingFrame", {
-        Position = UDim2.new(0, 10, 0, 34), Size = UDim2.new(1, -20, 0, height), BackgroundColor3 = Role.field, BorderSizePixel = 0,
+        Position = UDim2.new(0, 10, 0, top), Size = UDim2.new(1, -20, 0, height), BackgroundColor3 = Role.field, BorderSizePixel = 0,
         ScrollBarThickness = 3, ScrollBarImageColor3 = Role.strokeStrong, ScrollBarImageTransparency = 0.2,
-        AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(), ClipsDescendants = true, ZIndex = 5,
-    }, card)
+        AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(), ScrollingDirection = Enum.ScrollingDirection.Y,
+        ClipsDescendants = true, ZIndex = 5,
+    }, host)
     corner(scroll, UDim.new(0, 9))
     stroke(scroll, "stroke")
-    create("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }, scroll)
+    create("UIListLayout", { Padding = UDim.new(0, 9), SortOrder = Enum.SortOrder.LayoutOrder }, scroll)
     padding(scroll, 11, 11, 9, 9)
-    local empty = label(scroll, tostring(options.Empty or "No messages yet. Say hi!"), {
+    local empty = label(scroll, tostring(props.Empty or "No messages yet. Say hi!"), {
         Size = UDim2.new(1, 0, 0, 30), Position = UDim2.new(), TextSize = 13, TextColor3 = Role.dim,
         TextXAlignment = Enum.TextXAlignment.Center, LayoutOrder = 0, ZIndex = 6,
     })
-    local inputTop = 34 + height + 8
-    local field, box = inputField(window, card, {
-        Placeholder = options.Placeholder or "Write a message...", TextSize = M.Text - 1,
-    }, UDim2.new(0, 10, 0, inputTop), UDim2.new(1, -(20 + M.Field + 8), 0, M.Field))
+    local inputTop = top + height + 8
+    local field, box = inputField(window, host, {
+        Placeholder = props.Placeholder or "Write a message...", TextSize = M.Text - 1,
+    }, UDim2.new(0, 10 + M.Field + 6, 0, inputTop), UDim2.new(1, -(20 + (M.Field + 6) * 2), 0, M.Field))
     field.ClipsDescendants = true
+    box.ClearTextOnFocus = false
+    local emojiButton = create("TextButton", {
+        Position = UDim2.new(0, 10, 0, inputTop), Size = UDim2.fromOffset(M.Field, M.Field), BackgroundColor3 = Role.field,
+        BorderSizePixel = 0, AutoButtonColor = false, Text = "😀", TextSize = 17, FontFace = Fonts.Regular, ZIndex = 6,
+    }, host)
+    corner(emojiButton, UDim.new(0, 9))
+    stroke(emojiButton, "stroke")
     local sendButton = create("TextButton", {
         AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -10, 0, inputTop), Size = UDim2.fromOffset(M.Field, M.Field),
         BackgroundColor3 = Role.accent, BorderSizePixel = 0, AutoButtonColor = false, Text = "", ZIndex = 6,
-    }, card)
+    }, host)
     corner(sendButton, UDim.new(0, 9))
     iconObject(sendButton, "send", {
         AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(16, 16), Color = Role.onAccent, ZIndex = 7,
     })
-    local entry = window:_register(self, card, tostring(options.Title or "Chat"))
-    local control = elementBase(entry, card)
-    control.Lines, control.Max, control.TextBox = {}, options.Max or 80, box
-    local order, scrollPending, statusToken = 0, false, 0
-    local function scrollDown()
-        if scrollPending then return end
-        scrollPending = true
-        task.defer(function()
-            scrollPending = false
-            if scroll.Parent then scroll.CanvasPosition = Vector2.new(0, math.huge) end
+    local pickerColumns = 6
+    local picker = create("Frame", {
+        AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 10, 0, inputTop - 6),
+        Size = UDim2.fromOffset(pickerColumns * 34 + 12, math.ceil(#ChatEmojis / pickerColumns) * 34 + 12),
+        BackgroundColor3 = Role.raised, BorderSizePixel = 0, Active = true, Visible = false, ZIndex = 30,
+    }, host)
+    corner(picker, UDim.new(0, 10))
+    stroke(picker, "strokeStrong")
+    padding(picker, 7, 7, 7, 7)
+    create("UIGridLayout", { CellSize = UDim2.fromOffset(32, 32), CellPadding = UDim2.fromOffset(2, 2), SortOrder = Enum.SortOrder.LayoutOrder }, picker)
+    for index, emoji in ipairs(ChatEmojis) do
+        local pick = create("TextButton", {
+            BackgroundColor3 = Role.surfaceHover, BackgroundTransparency = 1, BorderSizePixel = 0, AutoButtonColor = false,
+            Text = emoji, TextSize = 18, FontFace = Fonts.Regular, LayoutOrder = index, ZIndex = 31,
+        }, picker)
+        corner(pick, UDim.new(0, 7))
+        link(pick.MouseEnter, function() tween(pick, Theme.tweenFast, { BackgroundTransparency = 0 }) end)
+        link(pick.MouseLeave, function() tween(pick, Theme.tweenFast, { BackgroundTransparency = 1 }) end)
+        link(pick.Activated, function()
+            if #box.Text + #emoji <= (props.MaxLength or 200) then box.Text = box.Text .. emoji end
         end)
+    end
+    local lock = create("Frame", {
+        Position = UDim2.new(0, 10, 0, top), Size = UDim2.new(1, -20, 0, height + 8 + M.Field), BackgroundColor3 = Role.field,
+        BorderSizePixel = 0, Active = true, Visible = false, ZIndex = 40,
+    }, host)
+    corner(lock, UDim.new(0, 10))
+    stroke(lock, "strokeStrong")
+    local lockMark = create("Frame", {
+        AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, -38), Size = UDim2.fromOffset(44, 44),
+        BackgroundColor3 = Role.accent, BackgroundTransparency = 0.82, BorderSizePixel = 0, ZIndex = 41,
+    }, lock)
+    corner(lockMark, UDim.new(1, 0))
+    iconObject(lockMark, "lock", {
+        AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(20, 20), Color = Role.accent, ZIndex = 42,
+    })
+    local lockText = label(lock, "", {
+        AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0.5, -6), Size = UDim2.new(1, -36, 0, 0),
+        AutomaticSize = Enum.AutomaticSize.Y, TextSize = 13, FontFace = Fonts.Medium, TextColor3 = Role.textSoft, TextWrapped = true,
+        TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 41,
+    })
+    local control = {
+        Lines = {}, Max = props.Max or 80, TextBox = box, Scroll = scroll, Animations = {}, Locked = false, Connections = connections,
+    }
+    local order, stick = 0, true
+    local function maxScroll()
+        return math.max(0, scroll.AbsoluteCanvasSize.Y - scroll.AbsoluteWindowSize.Y)
+    end
+    local function toBottom()
+        if scroll.Parent then scroll.CanvasPosition = Vector2.new(0, maxScroll()) end
+    end
+    local function effectiveScale()
+        local width = emojiButton.AbsoluteSize.X
+        return width > 0 and width / M.Field or 1
+    end
+    link(scroll:GetPropertyChangedSignal("CanvasPosition"), function()
+        stick = scroll.CanvasPosition.Y >= maxScroll() - 24 * effectiveScale()
+    end)
+    link(scroll:GetPropertyChangedSignal("AbsoluteCanvasSize"), function()
+        if stick then toBottom() end
+    end)
+    link(scroll:GetPropertyChangedSignal("AbsoluteWindowSize"), function()
+        if stick then toBottom() end
+    end)
+    link(RunService.RenderStepped, function(delta)
+        if #control.Animations == 0 then return end
+        for index = #control.Animations, 1, -1 do
+            local animation = control.Animations[index]
+            if not animation.Image.Parent then
+                table.remove(control.Animations, index)
+            else
+                animation.Elapsed = animation.Elapsed + delta
+                local frameTime = math.max(0.02, tonumber(animation.Delays[animation.Index]) or 0.1)
+                if animation.Elapsed >= frameTime then
+                    animation.Elapsed = math.min(animation.Elapsed - frameTime, 0.5)
+                    animation.Index = animation.Index % #animation.Frames + 1
+                    animation.Image.Image = animation.Frames[animation.Index]
+                end
+            end
+        end
+    end)
+    local function mediaSize(width, height)
+        local available = scroll.AbsoluteWindowSize.X / effectiveScale() - 30
+        local maxWidth = math.max(110, math.min(props.MediaWidth or 220, available))
+        width, height = tonumber(width) or maxWidth, tonumber(height) or math.floor(maxWidth * 0.6)
+        local fit = math.min(maxWidth / math.max(width, 1), 160 / math.max(height, 1), 1.5)
+        return UDim2.fromOffset(math.max(24, math.floor(width * fit)), math.max(24, math.floor(height * fit)))
     end
     function control:Add(message)
         if type(message) ~= "table" then message = { Text = tostring(message or "") } end
         local text = tostring(message.Text or "")
-        if text == "" then return nil end
         order = order + 1
-        local parts = {}
-        local time = tonumber(message.Time)
-        if time then
-            parts[#parts + 1] = string.format('<font color="#%s">%s</font>  ', colorHex(Theme.dim), os.date("%H:%M", math.floor(time > 1e11 and time / 1000 or time)))
-        end
+        local row = create("Frame", {
+            Size = UDim2.new(1, -4, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, LayoutOrder = order, ZIndex = 6,
+        }, scroll)
+        create("UIListLayout", { Padding = UDim.new(0, 3), SortOrder = Enum.SortOrder.LayoutOrder }, row)
+        local handle = { Frame = row, Message = message }
         if message.System then
-            parts[#parts + 1] = string.format('<font color="#%s"><i>%s</i></font>', colorHex(Theme.muted), escapeRichText(text))
+            label(row, text, {
+                Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, Position = UDim2.new(), FontFace = Fonts.Medium,
+                TextSize = 12, TextColor3 = Role.muted, TextWrapped = true, LayoutOrder = 1, ZIndex = 7,
+            })
         else
-            local nameColor = message.Mine and Theme.accentText or Theme.textSoft
-            parts[#parts + 1] = string.format('<font color="#%s"><b>%s</b></font>  %s', colorHex(nameColor),
-                escapeRichText(tostring(message.Name or "User")), escapeRichText(text))
+            local head = create("Frame", {
+                Size = UDim2.new(1, 0, 0, 18), BackgroundTransparency = 1, LayoutOrder = 1, ZIndex = 7,
+            }, row)
+            create("UIListLayout", {
+                FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 7), SortOrder = Enum.SortOrder.LayoutOrder,
+                VerticalAlignment = Enum.VerticalAlignment.Center,
+            }, head)
+            local clickable = props.OnName ~= nil and not message.Mine and message.Clickable ~= false
+            local nameButton = create("TextButton", {
+                Size = UDim2.new(0, 0, 1, 0), AutomaticSize = Enum.AutomaticSize.X, BackgroundTransparency = 1, BorderSizePixel = 0,
+                AutoButtonColor = false, FontFace = Fonts.Bold, TextSize = 13, Text = tostring(message.Name or "User"),
+                TextColor3 = message.Mine and Role.accentText or Role.textSoft, TextTruncate = Enum.TextTruncate.AtEnd,
+                Active = clickable, LayoutOrder = 1, ZIndex = 8,
+            }, head)
+            create("UISizeConstraint", { MaxSize = Vector2.new(170, 18) }, nameButton)
+            if clickable then
+                link(nameButton.MouseEnter, function() setRole(nameButton, "TextColor3", "accentText") end)
+                link(nameButton.MouseLeave, function() setRole(nameButton, "TextColor3", "textSoft") end)
+                link(nameButton.Activated, function() safeCall(props.OnName, message) end)
+            end
+            local time = tonumber(message.Time)
+            if time then
+                label(head, os.date("%H:%M", math.floor(time > 1e11 and time / 1000 or time)), {
+                    Size = UDim2.new(0, 0, 1, 0), AutomaticSize = Enum.AutomaticSize.X, Position = UDim2.new(), FontFace = Fonts.Medium,
+                    TextSize = 11, TextColor3 = Role.dim, LayoutOrder = 2, ZIndex = 8,
+                })
+            end
+            if message.Badge then
+                label(head, tostring(message.Badge), {
+                    Size = UDim2.new(0, 0, 1, 0), AutomaticSize = Enum.AutomaticSize.X, Position = UDim2.new(), FontFace = Fonts.Bold,
+                    TextSize = 11, TextColor3 = Role[message.BadgeRole or "warning"] or Role.warning, LayoutOrder = 3, ZIndex = 8,
+                })
+            end
+            if text ~= "" then
+                handle.Text = label(row, text, {
+                    Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, Position = UDim2.new(), FontFace = Fonts.Medium,
+                    TextSize = 13, TextColor3 = Role.text, TextWrapped = true, RichText = false, LayoutOrder = 2, ZIndex = 7,
+                })
+            end
         end
-        local line = label(scroll, table.concat(parts), {
-            Size = UDim2.new(1, -4, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, Position = UDim2.new(), FontFace = Fonts.Medium,
-            TextSize = 13, TextWrapped = true, RichText = true, TextColor3 = Role.text, LayoutOrder = order, ZIndex = 6,
-        })
-        table.insert(self.Lines, line)
+        local media
+        local function ensureMedia(width, height)
+            if not media then
+                media = create("ImageLabel", {
+                    Size = mediaSize(width, height), BackgroundColor3 = Role.surface, BorderSizePixel = 0, ScaleType = Enum.ScaleType.Fit,
+                    Image = "", LayoutOrder = 3, ZIndex = 7,
+                }, row)
+                corner(media, UDim.new(0, 8))
+            else
+                media.Size = mediaSize(width, height)
+            end
+            return media
+        end
+        function handle:SetImage(asset, width, height)
+            if type(asset) ~= "string" or asset == "" or not row.Parent then return end
+            ensureMedia(width, height).Image = asset
+        end
+        function handle:SetFrames(frames, delays, width, height)
+            if type(frames) ~= "table" or #frames == 0 or not row.Parent then return end
+            local image = ensureMedia(width, height)
+            image.Image = frames[1]
+            if #frames > 1 then
+                table.insert(control.Animations, { Image = image, Frames = frames, Delays = delays or {}, Index = 1, Elapsed = 0 })
+            end
+        end
+        function handle:Remove()
+            if row.Parent then row:Destroy() end
+        end
+        table.insert(self.Lines, row)
         while #self.Lines > self.Max do
             local oldest = table.remove(self.Lines, 1)
             if oldest and oldest.Parent then oldest:Destroy() end
         end
         empty.Visible = false
-        scrollDown()
-        return line
+        if stick or message.Mine then
+            stick = true
+            task.defer(toBottom)
+        end
+        return handle
     end
     function control:Clear()
         for _, line in ipairs(self.Lines) do
             if line.Parent then line:Destroy() end
         end
         self.Lines = {}
+        self.Animations = {}
         empty.Visible = true
+        stick = true
     end
-    function control:SetStatus(text, tone)
+    function control:SetLocked(text)
+        self.Locked = type(text) == "string" and text ~= ""
+        lock.Visible = self.Locked
+        lockText.Text = self.Locked and text or ""
+        scroll.Visible = not self.Locked
+        field.Visible = not self.Locked
+        emojiButton.Visible = not self.Locked
+        sendButton.Visible = not self.Locked
+        picker.Visible = false
+        if self.Locked then box:ReleaseFocus() end
+    end
+    function control:Count() return #self.Lines end
+    function control:ScrollToBottom()
+        stick = true
+        toBottom()
+    end
+    function control:Disconnect()
+        for _, connection in ipairs(connections) do connection:Disconnect() end
+        table.clear(connections)
+        self.Animations = {}
+    end
+    local function submit()
+        if control.Locked then return end
+        local text = box.Text
+        if not text:match("%S") then return end
+        local accepted = safeCall(props.OnSend, text)
+        if accepted ~= false then
+            box.Text = ""
+            picker.Visible = false
+            stick = true
+        end
+    end
+    link(box.FocusLost, function(enterPressed)
+        if enterPressed then submit() end
+    end)
+    link(sendButton.Activated, submit)
+    link(emojiButton.Activated, function()
+        if not control.Locked then picker.Visible = not picker.Visible end
+    end)
+    link(sendButton.MouseEnter, function() tween(sendButton, Theme.tweenFast, { BackgroundTransparency = 0.14 }) end)
+    link(sendButton.MouseLeave, function() tween(sendButton, Theme.tweenFast, { BackgroundTransparency = 0 }) end)
+    link(emojiButton.MouseEnter, function() setRole(emojiButton, "BackgroundColor3", "fieldHover") end)
+    link(emojiButton.MouseLeave, function() setRole(emojiButton, "BackgroundColor3", "field") end)
+    return control
+end
+
+function Section:Chat(options)
+    options = options or {}
+    local window = self.Window
+    local M = window.M
+    local height = options.Height or 220
+    local card = self:_card(height + 44 + M.Field + 10)
+    sectionLabel(card, options.Title or "Chat", { Position = UDim2.new(0, 14, 0, 4), Size = UDim2.new(1, -170, 0, 30) })
+    local status = label(card, "", {
+        AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -14, 0, 4), Size = UDim2.new(0, 160, 0, 30),
+        TextSize = 11, FontFace = Fonts.Medium, TextColor3 = Role.dim, TextXAlignment = Enum.TextXAlignment.Right,
+        TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 5,
+    })
+    local chat = buildChat(window, card, {
+        Top = 34, Height = height, Empty = options.Empty, Placeholder = options.Placeholder, Max = options.Max,
+        MaxLength = options.MaxLength, OnSend = options.OnSend, OnName = options.OnName,
+    })
+    local entry = window:_register(self, card, tostring(options.Title or "Chat"))
+    local base = elementBase(entry, card)
+    for key, value in pairs(base) do
+        if chat[key] == nil then chat[key] = value end
+    end
+    local statusToken = 0
+    function chat:SetStatus(text, tone)
         statusToken = statusToken + 1
         local token = statusToken
         status.Text = tostring(text or "")
@@ -2137,20 +2363,150 @@ function Section:Chat(options)
             end)
         end
     end
-    function control:Count() return #self.Lines end
-    local function submit()
-        local text = box.Text
-        if not text:match("%S") then return end
-        local accepted = safeCall(options.OnSend, text)
-        if accepted ~= false then box.Text = "" end
+    return chat
+end
+
+function Window:GetChat(key)
+    local panel = self.ChatPanels and self.ChatPanels[tostring(key)]
+    if panel and not panel.Closed and panel.Frame.Parent then return panel end
+    return nil
+end
+
+function Window:OpenChat(options)
+    options = type(options) == "table" and options or {}
+    local window = self
+    self.ChatPanels = self.ChatPanels or {}
+    local key = tostring(options.Key or options.Title or "chat")
+    local existing = self:GetChat(key)
+    if existing then
+        existing.Frame.Visible = true
+        return existing, false
     end
-    connect(window, box.FocusLost, function(enterPressed)
-        if enterPressed then submit() end
+    local open = {}
+    for panelKey, panel in pairs(self.ChatPanels) do
+        if not panel.Closed and panel.Frame.Parent then table.insert(open, panel) else self.ChatPanels[panelKey] = nil end
+    end
+    local limit = options.Limit or 3
+    if #open >= limit then
+        table.sort(open, function(a, b) return a.OpenedAt < b.OpenedAt end)
+        open[1]:Close()
+        table.remove(open, 1)
+    end
+    local M = self.M
+    local width, height = 310, 410
+    local scale = math.max(self.View.Scale.Scale, 0.01)
+    local screen = viewportSize()
+    local inset = topInset()
+    local base = self.View.Window.AbsolutePosition
+    local size = self.View.Window.AbsoluteSize
+    local x = base.X + size.X + 12
+    if not self.Visible or x + width * scale > screen.X - 8 then x = base.X - width * scale - 12 end
+    if x < 8 then x = screen.X / 2 - width * scale / 2 end
+    x = math.clamp(x + #open * 24, 8, math.max(8, screen.X - width * scale - 8))
+    local y = math.clamp(base.Y + inset + #open * 24, 8, math.max(8, screen.Y - height * scale - 8))
+    local frame = create("Frame", {
+        Name = "ChatPanel", Position = UDim2.fromOffset(math.floor(x), math.floor(y)), Size = UDim2.fromOffset(width, height),
+        BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0, Active = true, ClipsDescendants = true, ZIndex = 70,
+    }, self.View.Gui)
+    local panelScale = create("UIScale", { Scale = scale }, frame)
+    corner(frame, UDim.new(0, 16))
+    themedGradient(frame, { "bgTop", "bg", "bg" }, { Rotation = 90 })
+    stroke(frame, "strokeStrong")
+    local header = create("Frame", { Size = UDim2.new(1, 0, 0, 52), BackgroundTransparency = 1, Active = true, ZIndex = 71 }, frame)
+    local mark = create("Frame", {
+        AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 12, 0.5, 0), Size = UDim2.fromOffset(30, 30),
+        BackgroundColor3 = Role.accent, BackgroundTransparency = 0.82, BorderSizePixel = 0, ZIndex = 72,
+    }, header)
+    corner(mark, UDim.new(1, 0))
+    iconObject(mark, options.Icon or "lock", {
+        AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(14, 14), Color = Role.accent, ZIndex = 73,
+    })
+    local title = label(header, tostring(options.Title or "Chat"), {
+        Position = UDim2.new(0, 50, 0, 9), Size = UDim2.new(1, -96, 0, 18), FontFace = Fonts.Bold, TextSize = 14,
+        TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 72,
+    })
+    local subtitle = label(header, tostring(options.Subtitle or ""), {
+        Position = UDim2.new(0, 50, 0, 27), Size = UDim2.new(1, -96, 0, 15), FontFace = Fonts.Medium, TextSize = 11,
+        TextColor3 = Role.muted, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 72,
+    })
+    local closeButton = create("TextButton", {
+        AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -12, 0.5, 0), Size = UDim2.fromOffset(28, 28),
+        BackgroundColor3 = Role.field, BorderSizePixel = 0, AutoButtonColor = false, Text = "", ZIndex = 72,
+    }, header)
+    corner(closeButton, UDim.new(1, 0))
+    stroke(closeButton, "stroke")
+    iconObject(closeButton, "x", {
+        AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(13, 13), Color = Role.muted, ZIndex = 73,
+    })
+    local listHeight = height - 52 - (8 + M.Field + 12)
+    local chat = buildChat(self, frame, {
+        Top = 52, Height = listHeight, Empty = options.Empty or "No messages yet.", Placeholder = options.Placeholder,
+        Max = options.Max or 100, MaxLength = options.MaxLength, OnSend = options.OnSend, MediaWidth = 200,
+    })
+    chat.Frame, chat.Key, chat.OpenedAt, chat.Closed = frame, key, os.clock(), false
+    local subtitleToken = 0
+    function chat:SetStatus(text, tone, duration)
+        subtitleToken = subtitleToken + 1
+        local token = subtitleToken
+        subtitle.Text = tostring(text or options.Subtitle or "")
+        applyTone(subtitle, "TextColor3", tone, "muted", true)
+        if duration then
+            task.delay(duration, function()
+                if subtitleToken == token and subtitle.Parent then
+                    subtitle.Text = tostring(options.Subtitle or "")
+                    setRole(subtitle, "TextColor3", "muted", true)
+                end
+            end)
+        end
+    end
+    function chat:SetTitle(text)
+        title.Text = tostring(text or "")
+    end
+    function chat:Close()
+        if self.Closed then return end
+        self.Closed = true
+        self:Disconnect()
+        if window.ChatPanels and window.ChatPanels[key] == self then window.ChatPanels[key] = nil end
+        if frame.Parent then frame:Destroy() end
+        safeCall(options.OnClose, self)
+    end
+    self.ChatPanels[key] = chat
+    local function link(signal, callback)
+        table.insert(chat.Connections, connect(self, signal, callback))
+    end
+    link(closeButton.Activated, function() chat:Close() end)
+    link(closeButton.MouseEnter, function() setRole(closeButton, "BackgroundColor3", "surfaceHover") end)
+    link(closeButton.MouseLeave, function() setRole(closeButton, "BackgroundColor3", "field") end)
+    link(self.View.Scale:GetPropertyChangedSignal("Scale"), function()
+        panelScale.Scale = math.max(self.View.Scale.Scale, 0.01)
     end)
-    connect(window, sendButton.Activated, submit)
-    connect(window, sendButton.MouseEnter, function() tween(sendButton, Theme.tweenFast, { BackgroundTransparency = 0.14 }) end)
-    connect(window, sendButton.MouseLeave, function() tween(sendButton, Theme.tweenFast, { BackgroundTransparency = 0 }) end)
-    return control
+    local dragging, dragInput, dragStart, startPosition = false, nil, nil, nil
+    link(header.InputBegan, function(input)
+        if input.UserInputType ~= Enum.UserInputType.MouseButton1 and input.UserInputType ~= Enum.UserInputType.Touch then return end
+        dragging, dragInput, dragStart, startPosition = true, input, input.Position, frame.Position
+        local zMax = 70
+        for _, panel in pairs(self.ChatPanels) do
+            if panel ~= chat and panel.Frame and panel.Frame.Parent then zMax = math.max(zMax, panel.Frame.ZIndex) end
+        end
+        if frame.ZIndex <= zMax then frame.ZIndex = zMax + 1 end
+    end)
+    link(UserInputService.InputChanged, function(input)
+        if not dragging or not frame.Parent then return end
+        if input.UserInputType == Enum.UserInputType.Touch then
+            if dragInput and dragInput.UserInputType == Enum.UserInputType.Touch and input ~= dragInput then return end
+        elseif input.UserInputType ~= Enum.UserInputType.MouseMovement then
+            return
+        end
+        local delta = input.Position - dragStart
+        local screenNow = viewportSize()
+        local px = math.clamp(startPosition.X.Offset + delta.X, 0, math.max(0, screenNow.X - frame.AbsoluteSize.X))
+        local py = math.clamp(startPosition.Y.Offset + delta.Y, 0, math.max(0, screenNow.Y - frame.AbsoluteSize.Y))
+        frame.Position = UDim2.fromOffset(px, py)
+    end)
+    link(UserInputService.InputEnded, function(input)
+        if input == dragInput or input.UserInputType == Enum.UserInputType.MouseButton1 then dragging = false end
+    end)
+    return chat, true
 end
 
 local ViewportStrip = {
@@ -2687,8 +3043,9 @@ local function buildWindow(window)
 
     view.Tooltip = create("Frame", {
         AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.new(0, 0, 0, 24), AutomaticSize = Enum.AutomaticSize.X,
-        BackgroundColor3 = Role.raised, BorderSizePixel = 0, Visible = false, ZIndex = 60,
-    }, view.Window)
+        BackgroundColor3 = Role.raised, BorderSizePixel = 0, Visible = false, ZIndex = 200,
+    }, view.Gui)
+    view.TooltipScale = create("UIScale", { Scale = 1 }, view.Tooltip)
     corner(view.Tooltip, UDim.new(0, 7))
     stroke(view.Tooltip, "strokeStrong")
     padding(view.Tooltip, 9, 9, 0, 0)
