@@ -1,4 +1,4 @@
---XD124124
+--XD"54523451254123
 local cloneref = cloneref or function(object) return object end
 local getService = setmetatable({}, {
     __index = function(self, serviceName)
@@ -77,7 +77,7 @@ loadThemeValues(Themes.Lavender)
 
 local Library = {
     Name = "Zelqyn Hub",
-    Version = "44",
+    Version = "45",
     IsTouch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled,
     Active = nil,
     Theme = Theme,
@@ -310,6 +310,11 @@ end
 
 local function base64Decode(data)
     data = (string.gsub(data, "[^%w%+/]", ""))
+    local length = #data
+    local full = math.floor(length / 4)
+    local rest = length % 4
+    local size = full * 3 + (rest == 3 and 2 or rest == 2 and 1 or 0)
+    local padded = data .. string.rep("=", (4 - rest) % 4)
     local decoders = {
         crypt and crypt.base64decode, crypt and crypt.base64_decode,
         crypt and type(crypt.base64) == "table" and crypt.base64.decode,
@@ -318,14 +323,11 @@ local function base64Decode(data)
     for index = 1, 5 do
         local decoder = decoders[index]
         if type(decoder) == "function" then
-            local ok, result = pcall(decoder, data)
-            if ok and type(result) == "string" and string.sub(result, 1, 4) == "\137PNG" then return result end
+            local ok, result = pcall(decoder, padded)
+            if ok and type(result) == "string" and #result == size then return result end
         end
     end
-    local length = #data
-    local full = math.floor(length / 4)
-    local rest = length % 4
-    local out = buffer.create(full * 3 + (rest == 3 and 2 or rest == 2 and 1 or 0))
+    local out = buffer.create(size)
     local position = 0
     for group = 0, full - 1 do
         local a, b, c, d = string.byte(data, group * 4 + 1, group * 4 + 4)
@@ -880,9 +882,72 @@ function Window:_setGlass(enabled)
     end
 end
 
+function Window:StopBackgroundFrames()
+    local playback = self.BackgroundFrames
+    self.BackgroundFrames = nil
+    if not playback then return end
+    if playback.Connection then playback.Connection:Disconnect() end
+    if playback.Holder and playback.Holder.Parent then playback.Holder:Destroy() end
+end
+
+function Window:SetBackgroundFrames(frames, delays, strength)
+    local background = self.View.Background
+    if self.Destroyed or not background or type(frames) ~= "table" or #frames == 0 then return false end
+    self:StopBackgroundFrames()
+    background.Image = ""
+    background.ImageTransparency = 1
+    local transparency = Theme.backgroundStrengths[strength] or Theme.backgroundStrengths.Medium
+    local holder = create("Frame", {
+        Name = "BackgroundFrames", Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = background.ZIndex,
+    }, background)
+    local layers = {}
+    for index, asset in ipairs(frames) do
+        layers[index] = create("ImageLabel", {
+            Name = "Frame" .. index, Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 1, BorderSizePixel = 0, Image = asset,
+            ImageTransparency = transparency, ScaleType = Enum.ScaleType.Crop, ZIndex = background.ZIndex, Visible = index == 1,
+        }, holder)
+        corner(layers[index], UDim.new(0, 18))
+    end
+    local playback = { Holder = holder, Layers = layers, Delays = type(delays) == "table" and delays or {}, Index = 1, Elapsed = 0, Speed = 1 }
+    self.BackgroundFrames = playback
+    if #layers > 1 then
+        playback.Connection = connect(self, RunService.RenderStepped, function(delta)
+            if self.BackgroundFrames ~= playback or not holder.Parent then
+                playback.Connection:Disconnect()
+                return
+            end
+            playback.Elapsed = playback.Elapsed + delta
+            local frameTime = math.max(0.02, (tonumber(playback.Delays[playback.Index]) or 0.1) * playback.Speed)
+            if playback.Elapsed >= frameTime then
+                playback.Elapsed = math.min(playback.Elapsed - frameTime, 0.5)
+                layers[playback.Index].Visible = false
+                playback.Index = playback.Index % #layers + 1
+                layers[playback.Index].Visible = true
+            end
+        end)
+    end
+    self:_setGlass(true)
+    return true
+end
+
+function Window:SetBackgroundSpeed(factor)
+    if self.BackgroundFrames then self.BackgroundFrames.Speed = math.max(0.1, tonumber(factor) or 1) end
+end
+
+function Window:SetBackgroundStrength(strength)
+    local transparency = Theme.backgroundStrengths[strength] or Theme.backgroundStrengths.Medium
+    local playback = self.BackgroundFrames
+    if playback then
+        for _, layer in ipairs(playback.Layers) do layer.ImageTransparency = transparency end
+    elseif self.View.Background and self.View.Background.Image ~= "" then
+        tween(self.View.Background, Theme.tweenMed, { ImageTransparency = transparency })
+    end
+end
+
 function Window:SetBackground(image, strength)
     local background = self.View.Background
     if self.Destroyed or not background then return end
+    self:StopBackgroundFrames()
     if type(image) == "string" and image ~= "" then
         if background.Image ~= image then background.ImageTransparency = 1 end
         background.Image = image
@@ -2214,15 +2279,21 @@ local function buildChat(window, host, props)
         if #control.Animations == 0 then return end
         for index = #control.Animations, 1, -1 do
             local animation = control.Animations[index]
-            if not animation.Image.Parent then
+            if not animation.Image.Parent or (animation.Layers and not animation.Layers[1].Parent) then
                 table.remove(control.Animations, index)
             else
                 animation.Elapsed = animation.Elapsed + delta
                 local frameTime = math.max(0.02, tonumber(animation.Delays[animation.Index]) or 0.1)
                 if animation.Elapsed >= frameTime then
                     animation.Elapsed = math.min(animation.Elapsed - frameTime, 0.5)
-                    animation.Index = animation.Index % #animation.Frames + 1
-                    animation.Image.Image = animation.Frames[animation.Index]
+                    if animation.Layers then
+                        animation.Layers[animation.Index].Visible = false
+                        animation.Index = animation.Index % #animation.Layers + 1
+                        animation.Layers[animation.Index].Visible = true
+                    else
+                        animation.Index = animation.Index % #animation.Frames + 1
+                        animation.Image.Image = animation.Frames[animation.Index]
+                    end
                 end
             end
         end
@@ -2362,18 +2433,34 @@ local function buildChat(window, host, props)
                 })
             end
         end
+        local function clearFrameLayers(image)
+            for _, child in ipairs(image:GetChildren()) do
+                if child.Name == "MediaFrame" then child:Destroy() end
+            end
+        end
         function handle:SetImage(asset, width, height)
             if type(asset) ~= "string" or asset == "" or not row.Parent then return end
             stopLoading()
-            ensureMedia(width, height).Image = asset
+            local image = ensureMedia(width, height)
+            clearFrameLayers(image)
+            image.Image = asset
         end
         function handle:SetFrames(frames, delays, width, height)
             if type(frames) ~= "table" or #frames == 0 or not row.Parent then return end
             stopLoading()
             local image = ensureMedia(width, height)
-            image.Image = frames[1]
-            if #frames > 1 then
-                table.insert(control.Animations, { Image = image, Frames = frames, Delays = delays or {}, Index = 1, Elapsed = 0 })
+            clearFrameLayers(image)
+            image.Image = ""
+            local layers = {}
+            for index, asset in ipairs(frames) do
+                layers[index] = create("ImageLabel", {
+                    Name = "MediaFrame", Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 1, BorderSizePixel = 0, Image = asset,
+                    ScaleType = Enum.ScaleType.Fit, ZIndex = 8, Visible = index == 1,
+                }, image)
+                corner(layers[index], UDim.new(0, 8))
+            end
+            if #layers > 1 then
+                table.insert(control.Animations, { Image = image, Layers = layers, Delays = delays or {}, Index = 1, Elapsed = 0 })
             end
         end
         function handle:Remove()
