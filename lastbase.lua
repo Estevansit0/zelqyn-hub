@@ -5,6 +5,7 @@ return {
     { Name = "Bunny Basket" },
     { Name = "Candy" },
     { Name = "Christmas" },
+    { Name = "Christmas Tree" },
     { Name = "Crystal" },
     { Name = "Cursed" },
     { Name = "Cyber" },
@@ -15,6 +16,7 @@ return {
     { Name = "Galaxy" },
     { Name = "Gingerbread" },
     { Name = "Gold" },
+    { Name = "Hacker" },
     { Name = "Halloween" },
     { Name = "Haunted" },
     { Name = "Headless" },
@@ -36,6 +38,7 @@ return {
     { Name = "Summer" },
     { Name = "Taco" },
     { Name = "Tralalero" },
+    { Name = "Turkey" },
     { Name = "Valentines" },
     { Name = "YinYang" },
 }
