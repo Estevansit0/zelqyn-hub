@@ -1,4 +1,4 @@
---XD"54523451254123
+--XD12412345
 local cloneref = cloneref or function(object) return object end
 local getService = setmetatable({}, {
     __index = function(self, serviceName)
@@ -77,7 +77,7 @@ loadThemeValues(Themes.Lavender)
 
 local Library = {
     Name = "Zelqyn Hub",
-    Version = "45",
+    Version = "46",
     IsTouch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled,
     Active = nil,
     Theme = Theme,
@@ -1493,21 +1493,23 @@ local function buttonCard(window, parent, options, order)
     local variant = options.Variant or (options.Primary and "primary") or "default"
     local primary = variant == "primary"
     local toneRoleName = ButtonTones[variant] or "textSoft"
+    local fill, fillHover = options.Fill or "surface", options.FillHover or "surfaceHover"
+    local solid = primary or options.Fill ~= nil
     local card = create("Frame", {
         Size = options.Size or UDim2.new(1, 0, 0, options.Height or M.Button), Position = options.Position or UDim2.new(),
-        BackgroundColor3 = primary and Role.accent or Role.surface, BackgroundTransparency = primary and 0 or window.CardTransparency,
-        BorderSizePixel = 0, LayoutOrder = order or 0, ZIndex = 4,
+        BackgroundColor3 = primary and Role.accent or Role[fill], BackgroundTransparency = solid and 0 or window.CardTransparency,
+        BorderSizePixel = 0, LayoutOrder = order or 0, ZIndex = options.ZIndex or 4,
     }, parent)
-    corner(card, UDim.new(0, M.Corner - 1))
+    corner(card, options.Radius or UDim.new(0, M.Corner - 1))
     local outline
     if primary then
         outline = stroke(card, "accentText", 1, 0.55)
     elseif variant == "default" then
         outline = stroke(card, "stroke")
-        table.insert(window.Cards, card)
+        if not solid then table.insert(window.Cards, card) end
     else
         outline = stroke(card, toneRoleName, 1, 0.68)
-        table.insert(window.Cards, card)
+        if not solid then table.insert(window.Cards, card) end
     end
     local control = { Frame = card, Outline = outline, Variant = variant, Enabled = true }
     local button = create("TextButton", {
@@ -1524,7 +1526,7 @@ local function buttonCard(window, parent, options, order)
         if primary then
             tween(card, Theme.tweenFast, { BackgroundTransparency = 0.14 })
         else
-            setRole(card, "BackgroundColor3", "surfaceHover")
+            setRole(card, "BackgroundColor3", fillHover)
             if variant == "default" then setRole(outline, "Color", "strokeStrong") end
         end
     end)
@@ -1532,7 +1534,7 @@ local function buttonCard(window, parent, options, order)
         if primary then
             tween(card, Theme.tweenFast, { BackgroundTransparency = 0 })
         else
-            setRole(card, "BackgroundColor3", "surface")
+            setRole(card, "BackgroundColor3", fill)
             if variant == "default" then setRole(outline, "Color", "stroke") end
         end
         tween(scale, Theme.tweenFast, { Scale = 1 })
@@ -2045,6 +2047,214 @@ function Section:Display(options)
         end
     end
     control:Set(options.Text, options.Badge, options.BadgeTone)
+    return control
+end
+
+local function valueCard(section, options)
+    local window = section.Window
+    local M = window.M
+    local card = section:_card(M.Display)
+    local buttonWidth = options.Button and 78 or 0
+    local head = create("Frame", {
+        Position = UDim2.new(0, 14, 0, 10), Size = UDim2.new(1, -(buttonWidth > 0 and buttonWidth + 36 or 28), 0, 24),
+        BackgroundTransparency = 1, BorderSizePixel = 0, ClipsDescendants = true, ZIndex = 5,
+    }, card)
+    create("UIListLayout", {
+        FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder,
+        VerticalAlignment = Enum.VerticalAlignment.Center,
+    }, head)
+    sectionLabel(head, options.Title, {
+        Position = UDim2.new(), Size = UDim2.new(0, 0, 1, 0), AutomaticSize = Enum.AutomaticSize.X,
+        TextTruncate = Enum.TextTruncate.None, LayoutOrder = 1,
+    })
+    local meta = label(head, "", {
+        Position = UDim2.new(), Size = UDim2.new(0, 0, 1, 0), AutomaticSize = Enum.AutomaticSize.X, FontFace = Fonts.Medium,
+        TextSize = 12, TextColor3 = Role.muted, LayoutOrder = 2, ZIndex = 5,
+    })
+    local view = { Card = card, Meta = meta, Text = "", ButtonTitle = string.upper(tostring(options.Button or "")) }
+    if options.Button then
+        view.Button = buttonCard(window, card, {
+            Title = view.ButtonTitle, Size = UDim2.fromOffset(buttonWidth, 26), Position = UDim2.new(1, -(buttonWidth + 10), 0, 9),
+            TextSize = 11, TextColor = "text", Fill = "field", FillHover = "fieldHover", Radius = UDim.new(1, 0), ZIndex = 5,
+            Callback = options.Callback,
+        })
+    end
+    local value = label(card, "", {
+        Position = UDim2.new(0, 14, 0, 38), Size = UDim2.new(1, -28, 0, M.Display - 48), FontFace = Fonts.Medium,
+        TextScaled = true, RichText = true, TextColor3 = Role.dim, ZIndex = 5,
+    })
+    local limit = create("UITextSizeConstraint", { MinTextSize = 11, MaxTextSize = M.Text }, value)
+    local placeholder = escapeRichText(options.Placeholder or "")
+    view.Label = value
+    function view:Paint(markup, plain, tone, instant)
+        plain = tostring(plain or "")
+        local has = tostring(markup or "") ~= ""
+        self.Text = plain
+        value.FontFace = has and Fonts.Bold or Fonts.Medium
+        limit.MaxTextSize = has and (M.Title + 3) or M.Text
+        value.Text = has and markup or placeholder
+        if has then
+            applyTone(value, "TextColor3", tone, "text", instant)
+        else
+            setRole(value, "TextColor3", "dim", true)
+        end
+    end
+    function view:SetMeta(text) meta.Text = tostring(text or "") end
+    view:Paint("", "", nil, true)
+    return view
+end
+
+function Section:Code(options)
+    options = type(options) == "table" and options or { Title = tostring(options or "Code") }
+    local window = self.Window
+    local view = valueCard(self, {
+        Title = options.Title or "Code", Placeholder = options.Placeholder or "Waiting for a code...",
+        Button = options.Button == nil and "Delete" or options.Button, Callback = options.Callback,
+    })
+    local entry = window:_register(self, view.Card, options.Title or "Code")
+    local control = elementBase(entry, view.Card)
+    control.Button, control.Label, control.Parts = view.Button, view.Label, {}
+    local unit = tostring(options.Unit or "word")
+    local defaultTone = options.Tone or "success"
+    local status, tone, revision = nil, defaultTone, 0
+    local function render(fresh, instant)
+        local pieces, plain = {}, {}
+        for index, part in ipairs(control.Parts) do
+            if part then
+                plain[#plain + 1] = part
+                local safe = escapeRichText(part)
+                pieces[index] = fresh and fresh[index]
+                    and string.format('<font color="#%s">%s</font>', colorHex(Theme.text), safe) or safe
+            else
+                pieces[index] = string.format('<font color="#%s">···</font>', colorHex(Theme.dim))
+            end
+        end
+        local count = #control.Parts
+        local words = count > 0 and ("|  " .. count .. " " .. unit .. (count == 1 and "" or "s")) or ""
+        local note = status and tostring(status) or ""
+        view:SetMeta(words ~= "" and note ~= "" and (words .. "  ·  " .. note) or (words ~= "" and words or note))
+        view:Paint(table.concat(pieces), table.concat(plain), tone, instant)
+    end
+    function control:SetParts(parts, newStatus, newTone)
+        local previous, list, fresh, changed = self.Parts, {}, {}, false
+        for index = 1, type(parts) == "table" and #parts or 0 do
+            local part = parts[index]
+            list[index] = type(part) == "string" and part ~= "" and part or false
+            if list[index] and list[index] ~= previous[index] then
+                fresh[index] = true
+                changed = true
+            end
+        end
+        self.Parts = list
+        status, tone = newStatus, newTone or defaultTone
+        revision = revision + 1
+        local current = revision
+        render(changed and fresh or nil, false)
+        if not changed then return end
+        task.delay(0.5, function()
+            if current == revision and view.Card.Parent then render(nil, false) end
+        end)
+    end
+    function control:Set(text, newStatus, newTone)
+        text = tostring(text or "")
+        self:SetParts(text ~= "" and { text } or {}, newStatus, newTone)
+    end
+    function control:SetStatus(newStatus, newTone)
+        status, tone = newStatus, newTone or tone
+        revision = revision + 1
+        render(nil, false)
+    end
+    function control:Clear(newStatus)
+        self:SetParts({}, newStatus)
+    end
+    function control:Get() return view.Text end
+    function control:Count() return #self.Parts end
+    if options.Parts or options.Text then
+        if options.Parts then control:SetParts(options.Parts, options.Status, options.Tone) else control:Set(options.Text, options.Status, options.Tone) end
+    else
+        status = options.Status
+        render(nil, true)
+    end
+    return control
+end
+
+function Section:Riddle(options)
+    options = type(options) == "table" and options or {}
+    local window = self.Window
+    local M = window.M
+    local questionCard = self:_card(M.Row)
+    questionCard.AutomaticSize = Enum.AutomaticSize.Y
+    padding(questionCard, 14, 14, 10, 14)
+    create("UIListLayout", { Padding = UDim.new(0, 4), SortOrder = Enum.SortOrder.LayoutOrder }, questionCard)
+    sectionLabel(questionCard, options.QuestionTitle or "Question", {
+        Position = UDim2.new(), Size = UDim2.new(1, 0, 0, 24), LayoutOrder = 1,
+    })
+    local question = label(questionCard, "", {
+        Position = UDim2.new(), Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, FontFace = Fonts.Medium,
+        TextSize = M.Text, TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top, LineHeight = 1.12, LayoutOrder = 2, ZIndex = 5,
+    })
+    local questionPlaceholder = tostring(options.QuestionPlaceholder or "Waiting for a riddle...")
+    local control = { Frame = questionCard, Question = "" }
+    local view = valueCard(self, {
+        Title = options.AnswerTitle or "Answer", Placeholder = options.AnswerPlaceholder or "No answer yet",
+        Button = options.Button == nil and "Copy" or options.Button,
+        Callback = function() control:Copy() end,
+    })
+    local entries = {
+        window:_register(self, questionCard, tostring(options.QuestionTitle or "Question") .. " riddle"),
+        window:_register(self, view.Card, tostring(options.AnswerTitle or "Answer") .. " riddle"),
+    }
+    control.AnswerFrame, control.Button, control.Label = view.Card, view.Button, view.Label
+    local copyRevision = 0
+    function control:SetVisible(visible)
+        for _, entry in ipairs(entries) do
+            entry.Hidden = visible == false
+            entry.Card.Visible = not entry.Hidden
+        end
+    end
+    function control:SetQuestion(text)
+        text = tostring(text or "")
+        self.Question = text
+        question.Text = text ~= "" and text or questionPlaceholder
+        setRole(question, "TextColor3", text ~= "" and "text" or "dim", true)
+    end
+    function control:SetAnswer(text, status, tone)
+        text = tostring(text or "")
+        view:SetMeta(status)
+        view:Paint(escapeRichText(text), text, tone, false)
+    end
+    function control:SetStatus(status, tone)
+        view:SetMeta(status)
+        if tone ~= nil and view.Text ~= "" then view:Paint(escapeRichText(view.Text), view.Text, tone, false) end
+    end
+    function control:Set(questionText, answerText, status, tone)
+        self:SetQuestion(questionText)
+        self:SetAnswer(answerText, status, tone)
+    end
+    function control:Clear()
+        self:SetQuestion("")
+        self:SetAnswer("", "")
+    end
+    function control:GetQuestion() return self.Question end
+    function control:GetAnswer() return view.Text end
+    function control:Copy()
+        local text = view.Text
+        if text == "" then return false end
+        local write = setclipboard or toclipboard
+        local copied = type(write) == "function" and pcall(write, text) or false
+        safeCall(options.OnCopy, text, copied)
+        if copied and view.Button then
+            copyRevision = copyRevision + 1
+            local current = copyRevision
+            view.Button:SetText("COPIED")
+            task.delay(1.2, function()
+                if current == copyRevision and view.Card.Parent then view.Button:SetText(view.ButtonTitle) end
+            end)
+        end
+        return copied
+    end
+    control:SetQuestion(options.Question)
+    control:SetAnswer(options.Answer, options.Status, options.Tone)
     return control
 end
 
