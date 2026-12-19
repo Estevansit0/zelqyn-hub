@@ -33,6 +33,7 @@ return {
     { Name = "Reaper" },
     { Name = "Rose" },
     { Name = "Skibidi" },
+    { Name = "Snow Globe" },
     { Name = "Spyder" },
     { Name = "Strawberry" },
     { Name = "Summer" },
