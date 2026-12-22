@@ -1,4 +1,4 @@
---XD13414
+--XD123123123123123123
 local cloneref = cloneref or function(object) return object end
 local getService = setmetatable({}, {
     __index = function(self, serviceName)
@@ -85,7 +85,7 @@ loadThemeValues(Themes.Lavender)
 
 local Library = {
     Name = "Zelqyn Hub",
-    Version = "49",
+    Version = "50",
     IsTouch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled,
     Active = nil,
     Theme = Theme,
@@ -3947,8 +3947,49 @@ do
             ZIndex = properties.ZIndex,
         })
         corner(text, UDim.new(1, 0))
-        padding(text, 7, 7, 0, 0)
+        padding(text, properties.Inset or 7, properties.Inset or 7, 0, 0)
         return text
+    end
+
+    local function cardSwitch(scope, parent, text, right, y, zIndex, callback)
+        local width = math.ceil(measureText(scope, text, Fonts.SemiBold, 12)) + 2
+        local button = create("TextButton", {
+            AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -right, 0, y), Size = UDim2.fromOffset(width + 37, 27), BackgroundTransparency = 1,
+            AutoButtonColor = false, Text = "", ZIndex = zIndex,
+        }, parent)
+        local caption = label(button, text, {
+            Position = UDim2.new(), Size = UDim2.new(0, width, 1, 0), FontFace = Fonts.SemiBold, TextSize = 12, TextColor3 = Role.muted, ZIndex = zIndex,
+        })
+        local track = create("Frame", {
+            AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, 0, 0.5, 0), Size = UDim2.fromOffset(30, 17), BackgroundColor3 = Role.toggleOff,
+            BorderSizePixel = 0, ZIndex = zIndex,
+        }, button)
+        corner(track, UDim.new(1, 0))
+        local control = { Button = button, Width = width + 37, KnobSize = 11, Value = false, TrackStroke = stroke(track, "strokeStrong") }
+        control.Glow = shadow(track, { Role = "fillBottom", Blur = 10, Y = 2, Spread = -1, Transparency = 1 })
+        control.Lit = create("Frame", {
+            Size = UDim2.fromScale(1, 1), BackgroundColor3 = Role.light, BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = zIndex,
+        }, track)
+        corner(control.Lit, UDim.new(1, 0))
+        themedGradient(control.Lit, { "fillTop", "fillBottom" }, { Rotation = 90 })
+        control.Knob = create("Frame", {
+            AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 3, 0.5, 0), Size = UDim2.fromOffset(11, 11), BackgroundColor3 = Role.knobOff,
+            BorderSizePixel = 0, ZIndex = zIndex + 1,
+        }, track)
+        corner(control.Knob, UDim.new(1, 0))
+        function control:Set(value, instant)
+            button.Visible = value ~= nil
+            setToggleVisual(self, value == true, instant)
+            setRole(caption, "TextColor3", value == true and "accentText" or "muted", instant)
+        end
+        connect(scope, button.MouseEnter, function()
+            if not control.Value then setRole(caption, "TextColor3", "text") end
+        end)
+        connect(scope, button.MouseLeave, function()
+            if not control.Value then setRole(caption, "TextColor3", "muted") end
+        end)
+        connect(scope, button.Activated, function() safeCall(callback, not control.Value) end)
+        return control
     end
 
     local function stage(parent, properties, radius, role, color, fill, lift)
@@ -4181,6 +4222,7 @@ do
         local control = elementBase(entry, base.Card)
         control.Cards, control.Total, control.Filter = {}, 0, base.Filter
         local actions = type(options.Actions) == "table" and options.Actions or {}
+        local toggle = type(options.Toggle) == "table" and options.Toggle or nil
         local unit = tostring(options.Unit or "logged")
         local emptyTitle = tostring(options.EmptyTitle or "Nothing here yet")
         local emptyHint = tostring(options.EmptyHint or "")
@@ -4252,12 +4294,19 @@ do
                     Position = UDim2.new(0, 9, 0, 9), Size = UDim2.new(0, stageWidth, 1, -18), ZIndex = 7,
                 }, 10, role, color, 0.88, data.Value ~= nil and 0.055 or 0)
                 self.Viewport, self.PaintModel = viewport, setModelState
+                if type(data.Image) == "string" and data.Image ~= "" then
+                    create("ImageLabel", {
+                        AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.48), Size = UDim2.fromScale(0.68, 0.68), BackgroundTransparency = 1,
+                        BorderSizePixel = 0, Image = data.Image, ScaleType = Enum.ScaleType.Fit, ZIndex = 9,
+                    }, holder)
+                end
                 if data.Value ~= nil and tostring(data.Value) ~= "" then
                     local income = overlay(holder, data.Value, { Anchor = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -6), ZIndex = 12 })
                     setRole(income, "TextColor3", "success", true)
                 end
+                local side = M.Compact and 5 or 6
                 if type(data.Badge) == "table" then
-                    local mark = overlay(holder, data.Badge.Text or "", { Anchor = Vector2.zero, Position = UDim2.new(0, 6, 0, 6), ZIndex = 12 })
+                    local mark = overlay(holder, data.Badge.Text or "", { Anchor = Vector2.zero, Position = UDim2.new(0, side, 0, 6), ZIndex = 12, Inset = side })
                     local markRole, markColor = toneOf(data.Badge)
                     paint(mark, "TextColor3", markRole, markColor, "textSoft")
                 end
@@ -4265,10 +4314,20 @@ do
                     Position = UDim2.new(0, textX, 0, 11), Size = UDim2.new(1, -(textX + 10), 0, 20), FontFace = Fonts.Bold, TextSize = 16,
                     TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 7,
                 })
-                self.Note = label(frame, "", {
-                    AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -11, 0, 35), Size = UDim2.new(0, 54, 0, 18), FontFace = Fonts.Medium,
-                    TextSize = 12, TextColor3 = Role.dim, TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 7,
-                })
+                local ownerRoom = 66
+                if toggle then
+                    self.Note = overlay(holder, "", { Anchor = Vector2.new(1, 0), Position = UDim2.new(1, -side, 0, 6), ZIndex = 12, Inset = side })
+                    setRole(self.Note, "TextColor3", "muted", true)
+                    self.Switch = cardSwitch(scope, frame, tostring(toggle.Text or toggle.Name or "Auto"), 11, 44, 9, function(enabled)
+                        safeCall(callbacks[toggle.Name or "Toggle"], enabled, self)
+                    end)
+                    ownerRoom = self.Switch.Width + 18
+                else
+                    self.Note = label(frame, "", {
+                        AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -11, 0, 35), Size = UDim2.new(0, 54, 0, 18), FontFace = Fonts.Medium,
+                        TextSize = 12, TextColor3 = Role.dim, TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 7,
+                    })
+                end
                 local avatarHolder = create("Frame", {
                     Position = UDim2.new(0, textX, 0, 35), Size = UDim2.fromOffset(18, 18), BackgroundColor3 = Role.raised, BorderSizePixel = 0, ZIndex = 7,
                 }, frame)
@@ -4283,7 +4342,7 @@ do
                     Color = Role.danger, ZIndex = 8,
                 })
                 self.OwnerLabel = label(frame, unclaimed, {
-                    Position = UDim2.new(0, textX + 25, 0, 35), Size = UDim2.new(1, -(textX + 25 + 66), 0, 18), FontFace = Fonts.Medium, TextSize = 13,
+                    Position = UDim2.new(0, textX + 25, 0, 35), Size = UDim2.new(1, -(textX + 25 + ownerRoom), 0, 18), FontFace = Fonts.Medium, TextSize = 13,
                     TextColor3 = Role.danger, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 7,
                 })
                 local row = create("Frame", {
@@ -4300,6 +4359,7 @@ do
                 self.Buttons = actionRow(scope, bar, actions, callbacks, self, cardWidth - textX - 11, 7)
                 self:PaintOwner()
                 self:SetNote(self.NoteText)
+                if self.Switch then self.Switch:Set(self.ToggleValue, true) end
                 self.PaintModel(self.ModelState or "idle")
                 for name, override in pairs(self.Overrides) do
                     if self.Buttons[name] then self.Buttons[name]:Set(override.Text, override.State) end
@@ -4333,7 +4393,16 @@ do
             end
             function card:SetNote(text)
                 self.NoteText = tostring(text or "")
-                if self.Built and not self.Destroyed then self.Note.Text = self.NoteText end
+                if self.Built and not self.Destroyed then
+                    self.Note.Text = self.NoteText
+                    if toggle then self.Note.Visible = self.NoteText ~= "" end
+                end
+            end
+            function card:SetToggle(value)
+                if value ~= nil then value = value == true end
+                if self.Destroyed or self.ToggleValue == value then return end
+                self.ToggleValue = value
+                if self.Switch then self.Switch:Set(value, false) end
             end
             function card:SetShown(shown)
                 shown = shown ~= false
@@ -4344,6 +4413,8 @@ do
             end
             function card:SetActionText(name, text, state)
                 if self.Destroyed then return end
+                local before = self.Overrides[name]
+                if before and text ~= nil and before.Text == tostring(text) and before.State == state then return end
                 self.Overrides[name] = text ~= nil and { Text = tostring(text), State = state } or nil
                 local button = self.Buttons[name]
                 if button then button:Set(text, state) end
