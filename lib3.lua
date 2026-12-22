@@ -1,3 +1,4 @@
+--XD13414
 local cloneref = cloneref or function(object) return object end
 local getService = setmetatable({}, {
     __index = function(self, serviceName)
@@ -19,48 +20,56 @@ local LucideCell, LucideStride, LucideColumns = 48, 52, 16
 local LucideIndex = {["search"]=0,["minus"]=1,["plus"]=2,["x"]=3,["check"]=4,["chevron-down"]=5,["chevron-up"]=6,["chevron-left"]=7,["chevron-right"]=8,["info"]=9,["circle-check"]=10,["circle-x"]=11,["triangle-alert"]=12,["circle-alert"]=13,["circle-help"]=14,["ban"]=15,["loader-circle"]=16,["rotate-ccw"]=17,["refresh-cw"]=18,["copy"]=19,["clipboard"]=20,["external-link"]=21,["link"]=22,["user"]=23,["users"]=24,["circle-user"]=25,["keyboard"]=26,["command"]=27,["settings"]=28,["sliders-horizontal"]=29,["log-out"]=30,["power"]=31,["eye"]=32,["eye-off"]=33,["lock"]=34,["lock-open"]=35,["key-round"]=36,["bell"]=37,["bell-off"]=38,["volume-2"]=39,["volume-x"]=40,["music"]=41,["image"]=42,["film"]=43,["palette"]=44,["paintbrush"]=45,["sparkles"]=46,["star"]=47,["heart"]=48,["crown"]=49,["trophy"]=50,["medal"]=51,["award"]=52,["gift"]=53,["coins"]=54,["wallet"]=55,["banknote"]=56,["gem"]=57,["shopping-cart"]=58,["shopping-bag"]=59,["store"]=60,["tag"]=61,["ticket"]=62,["package"]=63,["flag"]=64,["target"]=65,["crosshair"]=66,["sword"]=67,["swords"]=68,["shield"]=69,["shield-check"]=70,["zap"]=71,["flame"]=72,["rocket"]=73,["timer"]=74,["clock"]=75,["hourglass"]=76,["calendar"]=77,["activity"]=78,["chart-line"]=79,["chart-column"]=80,["gauge"]=81,["cpu"]=82,["server"]=83,["wifi"]=84,["globe"]=85,["house"]=86,["layout-grid"]=87,["layout-dashboard"]=88,["list"]=89,["scroll-text"]=90,["file-text"]=91,["terminal"]=92,["code"]=93,["bot"]=94,["brain"]=95,["message-circle"]=96,["message-square"]=97,["megaphone"]=98,["send"]=99,["mail"]=100,["map"]=101,["map-pin"]=102,["compass"]=103,["mouse-pointer-click"]=104,["hand"]=105,["fish"]=106,["egg"]=107,["leaf"]=108,["sprout"]=109,["tree-pine"]=110,["snowflake"]=111,["recycle"]=112,["repeat"]=113,["shuffle"]=114,["play"]=115,["pause"]=116,["square"]=117,["skip-forward"]=118,["download"]=119,["upload"]=120,["trash-2"]=121,["pencil"]=122,["save"]=123,["filter"]=124,["wand-sparkles"]=125,["moon"]=126,["sun"]=127,["ghost"]=128,["skull"]=129,["dices"]=130,["puzzle"]=131,["briefcase"]=132,["hammer"]=133,["wrench"]=134,["pickaxe"]=135,["axe"]=136,["anchor"]=137,["ship"]=138,["plane"]=139,["car"]=140,["footprints"]=141,["mountain"]=142,["gamepad-2"]=143,["menu"]=144,["ellipsis"]=145,["maximize-2"]=146,["minimize-2"]=147,["pin"]=148,["bookmark"]=149,["history"]=150,["magnet"]=151,["bug"]=152,["party-popper"]=153,["candy"]=154,["cake"]=155,["pizza"]=156,["flask-conical"]=157,["lightbulb"]=158,["folder"]=159,["monitor"]=160,["radio-tower"]=161,["battery-full"]=162,["move"]=163,["grip-vertical"]=164,["circle-dot"]=165,["radar"]=166,["scan"]=167}
 local LucideSheetVersion = "d3f2d0e183"
 
-local Neutral = {
-    bg = Color3.fromRGB(14, 14, 17), bgTop = Color3.fromRGB(22, 22, 27), surface = Color3.fromRGB(24, 24, 29),
-    surfaceHover = Color3.fromRGB(31, 31, 37), raised = Color3.fromRGB(36, 36, 43), field = Color3.fromRGB(16, 16, 19),
-    fieldHover = Color3.fromRGB(22, 22, 26), stroke = Color3.fromRGB(39, 39, 46), strokeStrong = Color3.fromRGB(56, 56, 66),
-    text = Color3.fromRGB(242, 242, 246), textSoft = Color3.fromRGB(204, 204, 212), muted = Color3.fromRGB(140, 140, 152),
-    dim = Color3.fromRGB(96, 96, 108), toggleOff = Color3.fromRGB(34, 34, 41), knobOff = Color3.fromRGB(128, 128, 140),
-    success = Color3.fromRGB(111, 211, 155), warning = Color3.fromRGB(242, 179, 92), danger = Color3.fromRGB(242, 116, 116),
-    info = Color3.fromRGB(138, 180, 255), shadow = Color3.fromRGB(0, 0, 0),
+local Tones = {
+    success = Color3.fromRGB(96, 222, 158), warning = Color3.fromRGB(255, 188, 92), danger = Color3.fromRGB(255, 108, 120),
+    info = Color3.fromRGB(122, 180, 255), shadow = Color3.fromRGB(0, 0, 0), light = Color3.fromRGB(255, 255, 255),
+}
+
+local NeutralSpecs = {
+    bg = { 0.24, 0.064 }, bgTop = { 0.28, 0.115 }, surface = { 0.2, 0.104 }, surfaceHover = { 0.2, 0.135 }, raised = { 0.19, 0.17 },
+    field = { 0.24, 0.05 }, fieldHover = { 0.22, 0.08 }, stroke = { 0.17, 0.16 }, strokeStrong = { 0.17, 0.25 },
+    text = { 0.014, 0.97 }, textSoft = { 0.045, 0.84 }, muted = { 0.09, 0.62 }, dim = { 0.12, 0.44 },
+    toggleOff = { 0.17, 0.17 }, knobOff = { 0.09, 0.58 },
 }
 
 local AccentSpecs = {
-    { "Lavender", Color3.fromRGB(184, 165, 248), Color3.fromRGB(142, 120, 232), Color3.fromRGB(24, 19, 42), Color3.fromRGB(255, 255, 255) },
-    { "Crimson", Color3.fromRGB(240, 88, 98), Color3.fromRGB(194, 58, 68), Color3.fromRGB(255, 255, 255), Color3.fromRGB(255, 255, 255) },
-    { "Emerald", Color3.fromRGB(80, 208, 144), Color3.fromRGB(47, 163, 107), Color3.fromRGB(9, 36, 23), Color3.fromRGB(255, 255, 255) },
-    { "Ocean", Color3.fromRGB(98, 172, 246), Color3.fromRGB(59, 130, 214), Color3.fromRGB(8, 25, 43), Color3.fromRGB(255, 255, 255) },
-    { "Amber", Color3.fromRGB(244, 174, 76), Color3.fromRGB(209, 138, 39), Color3.fromRGB(36, 22, 5), Color3.fromRGB(255, 255, 255) },
-    { "Rose", Color3.fromRGB(243, 128, 184), Color3.fromRGB(216, 92, 151), Color3.fromRGB(42, 11, 26), Color3.fromRGB(255, 255, 255) },
-    { "Mono", Color3.fromRGB(236, 236, 242), Color3.fromRGB(190, 190, 200), Color3.fromRGB(17, 17, 20), Color3.fromRGB(17, 17, 20) },
+    { "Lavender", Color3.fromRGB(178, 160, 255), Color3.fromRGB(152, 124, 255), Color3.fromRGB(112, 80, 238), Color3.fromRGB(255, 255, 255), Color3.fromRGB(255, 255, 255) },
+    { "Crimson", Color3.fromRGB(255, 118, 130), Color3.fromRGB(248, 84, 100), Color3.fromRGB(204, 42, 64), Color3.fromRGB(255, 255, 255), Color3.fromRGB(255, 255, 255) },
+    { "Emerald", Color3.fromRGB(92, 226, 162), Color3.fromRGB(70, 214, 146), Color3.fromRGB(22, 162, 102), Color3.fromRGB(4, 32, 20), Color3.fromRGB(255, 255, 255) },
+    { "Ocean", Color3.fromRGB(116, 186, 255), Color3.fromRGB(78, 154, 255), Color3.fromRGB(36, 106, 234), Color3.fromRGB(255, 255, 255), Color3.fromRGB(255, 255, 255) },
+    { "Amber", Color3.fromRGB(255, 194, 98), Color3.fromRGB(255, 188, 88), Color3.fromRGB(238, 146, 38), Color3.fromRGB(44, 25, 4), Color3.fromRGB(255, 255, 255) },
+    { "Rose", Color3.fromRGB(255, 146, 198), Color3.fromRGB(248, 104, 174), Color3.fromRGB(208, 54, 128), Color3.fromRGB(255, 255, 255), Color3.fromRGB(255, 255, 255) },
+    { "Mono", Color3.fromRGB(240, 240, 246), Color3.fromRGB(250, 250, 252), Color3.fromRGB(204, 204, 214), Color3.fromRGB(17, 17, 20), Color3.fromRGB(17, 17, 20) },
 }
 
 local Themes, ThemeNames = {}, {}
 for _, spec in ipairs(AccentSpecs) do
-    local values = table.clone(Neutral)
-    values.accent, values.accentDeep, values.onAccent, values.knobOn = spec[2], spec[3], spec[4], spec[5]
-    values.accentText = spec[2]:Lerp(Color3.new(1, 1, 1), 0.14)
+    local hue, saturation = spec[2]:ToHSV()
+    local tint = math.min(1, saturation / 0.36) * (hue < 0.18 and 0.6 or hue > 0.96 and 0.85 or 1)
+    local values = table.clone(Tones)
+    for role, neutral in pairs(NeutralSpecs) do values[role] = Color3.fromHSV(hue, neutral[1] * tint, neutral[2]) end
+    values.accent, values.fillTop, values.fillBottom, values.onAccent, values.knobOn = spec[2], spec[3], spec[4], spec[5], spec[6]
+    values.accentDeep = spec[4]
+    values.accentText = spec[2]:Lerp(Color3.new(1, 1, 1), 0.22)
     Themes[spec[1]] = values
     table.insert(ThemeNames, spec[1])
 end
 
 local Theme = {
     fontFamily = "rbxasset://fonts/families/GothamSSm.json",
-    cardTransparency = 0.04,
-    glassTransparency = 0.22,
-    tweenFast = TweenInfo.new(0.14, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-    tweenMed = TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+    cardTransparency = 0,
+    glassTransparency = 0.24,
+    tweenFast = TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+    tweenMed = TweenInfo.new(0.26, Enum.EasingStyle.Quint, Enum.EasingDirection.Out),
     tweenSnap = TweenInfo.new(0.08, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-    tweenSpring = TweenInfo.new(0.3, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
-    tweenSlide = TweenInfo.new(0.26, Enum.EasingStyle.Quint, Enum.EasingDirection.Out),
-    tweenNoticeIn = TweenInfo.new(0.45, Enum.EasingStyle.Quint, Enum.EasingDirection.Out),
-    tweenNoticeOut = TweenInfo.new(0.35, Enum.EasingStyle.Quint, Enum.EasingDirection.Out),
+    tweenSpring = TweenInfo.new(0.34, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+    tweenSlide = TweenInfo.new(0.34, Enum.EasingStyle.Quint, Enum.EasingDirection.Out),
+    tweenNoticeIn = TweenInfo.new(0.5, Enum.EasingStyle.Quint, Enum.EasingDirection.Out),
+    tweenNoticeOut = TweenInfo.new(0.32, Enum.EasingStyle.Quint, Enum.EasingDirection.Out),
     backgroundStrengths = { Low = 0.78, Medium = 0.58, High = 0.38 },
 }
+
+local WindowRadius = 20
 
 local ThemeAliases = {
     textPri = "text", textMuted = "muted", textDim = "dim", gold = "warning", bg0 = "field", bg1 = "bg", bg2 = "surface",
@@ -76,7 +85,7 @@ loadThemeValues(Themes.Lavender)
 
 local Library = {
     Name = "Zelqyn Hub",
-    Version = "47",
+    Version = "49",
     IsTouch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled,
     Active = nil,
     Theme = Theme,
@@ -86,14 +95,14 @@ local Library = {
     IconCredits = "Icons by Lucide (ISC License) · lucide.dev",
     Profiles = {
         Desktop = {
-            Width = 392, MinHeight = 300, MaxHeight = 680, Header = 64, Nav = 52, Row = 48, Section = 30, Status = 44,
-            Display = 88, Button = 40, Input = 32, Field = 36, ToggleW = 42, ToggleH = 24, Knob = 18, Text = 14, Small = 13,
-            Title = 18, HeaderButton = 30, Avatar = 30, Gap = 8, Pad = 14, Corner = 12, Compact = false,
+            Width = 404, MinHeight = 300, MaxHeight = 704, Header = 66, Nav = 58, Row = 48, Section = 28, Status = 42,
+            Display = 98, Button = 40, Input = 34, Field = 38, ToggleW = 44, ToggleH = 26, Knob = 20, Text = 15, Small = 13,
+            Title = 19, HeaderButton = 28, Avatar = 40, Gap = 8, Pad = 14, Corner = 14, Compact = false,
         },
         Touch = {
-            Width = 352, MinHeight = 280, MaxHeight = 520, Header = 60, Nav = 50, Row = 46, Section = 28, Status = 42,
-            Display = 84, Button = 40, Input = 32, Field = 36, ToggleW = 42, ToggleH = 24, Knob = 18, Text = 14, Small = 13,
-            Title = 17, HeaderButton = 30, Avatar = 28, Gap = 7, Pad = 12, Corner = 12, Compact = true,
+            Width = 356, MinHeight = 280, MaxHeight = 520, Header = 62, Nav = 56, Row = 46, Section = 28, Status = 42,
+            Display = 94, Button = 40, Input = 34, Field = 38, ToggleW = 44, ToggleH = 26, Knob = 20, Text = 15, Small = 13,
+            Title = 18, HeaderButton = 28, Avatar = 38, Gap = 8, Pad = 12, Corner = 14, Compact = true,
         },
     },
 }
@@ -105,12 +114,35 @@ Tab.__index = Tab
 local Section = {}
 Section.__index = Section
 
-local Fonts = {
-    Regular = Font.new(Theme.fontFamily, Enum.FontWeight.Regular),
-    Medium = Font.new(Theme.fontFamily, Enum.FontWeight.Medium),
-    SemiBold = Font.new(Theme.fontFamily, Enum.FontWeight.SemiBold),
-    Bold = Font.new(Theme.fontFamily, Enum.FontWeight.Bold),
-}
+local FontFamilies = { "rbxassetid://12187365364", "rbxasset://fonts/families/GothamSSm.json" }
+local Fonts = {}
+local FontState = { Tried = false }
+
+local function useFontFamily(family)
+    Theme.fontFamily = family
+    Fonts.Regular = Font.new(family, Enum.FontWeight.Regular)
+    Fonts.Medium = Font.new(family, Enum.FontWeight.Medium)
+    Fonts.SemiBold = Font.new(family, Enum.FontWeight.SemiBold)
+    Fonts.Bold = Font.new(family, Enum.FontWeight.Bold)
+end
+useFontFamily(FontFamilies[2])
+
+local function prepareFont()
+    if FontState.Tried then return end
+    FontState.Tried = true
+    local ready
+    task.spawn(function()
+        ready = pcall(function()
+            local params = Instance.new("GetTextBoundsParams")
+            params.Text, params.Size, params.Width = "Zelqyn Hub", 14, 500
+            params.Font = Font.new(FontFamilies[1], Enum.FontWeight.Medium)
+            TextService:GetTextBoundsAsync(params)
+        end)
+    end)
+    local deadline = os.clock() + 2
+    while ready == nil and os.clock() < deadline do task.wait(0.03) end
+    if ready == true then useFontFamily(FontFamilies[1]) end
+end
 Library.Fonts = Fonts
 
 local Bindings = {}
@@ -230,6 +262,67 @@ local function themedGradient(parent, roles, properties)
     local gradient = create("UIGradient", values, parent)
     GradientBindings[gradient] = roles
     return gradient
+end
+
+local EffectSupport = {}
+
+local function shadow(parent, props)
+    if EffectSupport.Shadow == false then return nil end
+    local ok, object = pcall(create, "UIShadow", {
+        Color = props.Color or Role[props.Role or "shadow"], Transparency = props.Transparency or 0.5,
+        BlurRadius = UDim.new(0, props.Blur or 12), Offset = UDim2.fromOffset(props.X or 0, props.Y or 0),
+        Spread = UDim2.fromOffset(props.Spread or 0, props.Spread or 0), Inset = props.Inset == true,
+        ShowBehindParent = props.Solid == true, ZIndex = props.ZIndex or -1,
+    })
+    EffectSupport.Shadow = ok
+    if not ok then return nil end
+    object.Parent = parent
+    return object
+end
+
+local function edge(parent, topRole, bottomRole, thickness)
+    local outline = create("UIStroke", {
+        Color = Color3.new(1, 1, 1), Thickness = thickness or 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+        LineJoinMode = Enum.LineJoinMode.Round,
+    }, parent)
+    themedGradient(outline, { topRole or "strokeStrong", bottomRole or "stroke" }, { Rotation = 90 })
+    return outline
+end
+
+local function light(parent, props)
+    local strength = props.Strength or 0.2
+    local frame = create("Frame", {
+        Name = props.Name or "Light", Size = props.Size or UDim2.fromScale(1, 1), Position = props.Position or UDim2.new(),
+        BackgroundColor3 = Role[props.Role or "accent"], BackgroundTransparency = props.Transparency or 0, BorderSizePixel = 0,
+        ZIndex = props.ZIndex or 1,
+    }, parent)
+    if props.Corner then corner(frame, UDim.new(0, props.Corner)) end
+    local gradient = create("UIGradient", {
+        Offset = props.Offset or Vector2.zero,
+        Transparency = NumberSequence.new({
+            NumberSequenceKeypoint.new(0, 1 - strength), NumberSequenceKeypoint.new(0.3, 1 - strength * 0.62),
+            NumberSequenceKeypoint.new(0.62, 1 - strength * 0.2), NumberSequenceKeypoint.new(1, 1),
+        }),
+    }, frame)
+    local radial = pcall(function()
+        gradient.Type = Enum.GradientType.Radial
+        gradient.Scale = props.Scale or 1
+    end)
+    if not radial then
+        gradient.Offset = Vector2.zero
+        gradient.Rotation = 90
+    end
+    return frame, gradient, radial
+end
+
+local function measureText(window, text, font, size)
+    local ruler = window.View.Ruler
+    local width = 0
+    if ruler and ruler.Parent then
+        ruler.FontFace, ruler.TextSize, ruler.Text = font, size, text
+        width = ruler.TextBounds.X
+    end
+    return width > 0 and width or math.ceil(#text * size * 0.56)
 end
 
 local LegacyTones = {
@@ -378,9 +471,9 @@ local EmojiIcons = {
 }
 
 local GlyphFallback = {
-    x = "×", minus = "—", plus = "+", check = "✓", info = "i", search = "⌕", ["chevron-down"] = "▾", ["chevron-up"] = "▴",
-    ["chevron-left"] = "‹", ["chevron-right"] = "›", ["circle-check"] = "✓", ["circle-x"] = "×", ["triangle-alert"] = "!",
-    ["circle-alert"] = "!", ["rotate-ccw"] = "↺", ["refresh-cw"] = "↻", ["layout-grid"] = "▦",
+    x = "╳", minus = "—", plus = "＋", check = "✓", info = "i", search = "ⓘ", ["chevron-down"] = "▼", ["chevron-up"] = "▲",
+    ["chevron-left"] = "‹", ["chevron-right"] = "›", ["circle-check"] = "✓", ["circle-x"] = "╳", ["triangle-alert"] = "!",
+    ["circle-alert"] = "!", ["rotate-ccw"] = "↺", ["refresh-cw"] = "↻", ["layout-grid"] = "▦", ["minimize-2"] = "↙",
 }
 
 local IconState = { Asset = nil, Tried = false }
@@ -519,10 +612,9 @@ local function makePill(parent, value, toneRoleName, properties)
     local pill = create("Frame", {
         AnchorPoint = properties.AnchorPoint or Vector2.new(1, 0.5), Position = properties.Position or UDim2.new(1, -12, 0.5, 0),
         Size = UDim2.new(0, 0, 0, properties.Height or 22), AutomaticSize = Enum.AutomaticSize.X,
-        BackgroundColor3 = Role.field, BorderSizePixel = 0, ZIndex = properties.ZIndex or 6,
+        BackgroundColor3 = Role.raised, BorderSizePixel = 0, ZIndex = properties.ZIndex or 6,
     }, parent)
     corner(pill, UDim.new(1, 0))
-    stroke(pill, "stroke")
     padding(pill, properties.Dot and 9 or 10, 10, 0, 0)
     create("UIListLayout", {
         FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder,
@@ -595,7 +687,14 @@ local function dotField(parent, props)
             local group = create("CanvasGroup", {
                 Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 1, BorderSizePixel = 0, GroupTransparency = 1, ZIndex = zIndex,
             }, holder)
-            create("UIGradient", { Rotation = props.Rotation or 90, Transparency = props.Mask }, group)
+            local mask = create("UIGradient", { Rotation = props.Rotation or 90, Transparency = props.Mask }, group)
+            if props.Radial then
+                pcall(function()
+                    mask.Type = Enum.GradientType.Radial
+                    mask.Offset = props.Radial.Offset
+                    mask.Scale = props.Radial.Scale
+                end)
+            end
             groups[index] = {
                 Frame = group, Speed = random:NextNumber(0.6, 1.6), Phase = random:NextNumber(0, math.pi * 2),
                 Floor = random:NextNumber(0.1, 0.2), Peak = random:NextNumber(0.78, 1),
@@ -719,19 +818,27 @@ function Window:_maxHeight()
     return math.max(M.MinHeight, math.min(M.MaxHeight, fit))
 end
 
+function Window:GetContentHeight()
+    local M = self.M
+    return self:_maxHeight() - M.Header - M.Nav - M.Pad - 8
+end
+
 function Window:_desiredHeight()
     local M = self.M
     if self.Minimized then return M.Header end
     local tab = self.ActiveTab
     if not tab then return M.MinHeight end
     local scale = math.max(self.View.Scale.Scale, 0.01)
-    local content = tab.Layout.AbsoluteContentSize.Y / scale + M.Pad + 4
+    local content = tab.Layout.AbsoluteContentSize.Y / scale + M.Pad + 8
     local height = M.Header + M.Nav + content
-    return math.clamp(math.floor(height + 0.5), M.MinHeight, self:_maxHeight())
+    return math.clamp(math.ceil(height - 0.02), M.MinHeight, self:_maxHeight())
 end
 
 function Window:Resize(instant)
     if self.Destroyed then return end
+    if not self.Minimized then
+        for _, fit in ipairs(self.Fitters) do safeCall(fit) end
+    end
     local height = self:_desiredHeight()
     self.CurrentHeight = height
     local size = UDim2.new(0, self.M.Width, 0, height)
@@ -758,25 +865,32 @@ end
 
 function Window:SetMinimized(value, instant)
     self.Minimized = value == true
-    self.View.Nav.Visible = not self.Minimized
-    self.View.Content.Visible = not self.Minimized
-    if self.View.ResizeGrip then self.View.ResizeGrip.Visible = not self.Minimized end
-    if self.View.DotMatrix then
-        local dots = UDim2.new(1, 0, 0, self.Minimized and self.M.Header or self.View.DotHeight)
-        if instant then self.View.DotMatrix.Size = dots else tween(self.View.DotMatrix, Theme.tweenMed, { Size = dots }) end
+    local view = self.View
+    view.Nav.Visible = not self.Minimized
+    view.Content.Visible = not self.Minimized
+    if view.ResizeGrip then view.ResizeGrip.Visible = not self.Minimized end
+    if view.FadeBottom then view.FadeBottom.Visible = not self.Minimized end
+    if view.DotMatrix then
+        local dots = UDim2.new(1, 0, 0, self.Minimized and self.M.Header or view.DotHeight)
+        if instant then view.DotMatrix.Size = dots else tween(view.DotMatrix, Theme.tweenMed, { Size = dots }) end
     end
-    setIcon(self.View.MinimizeIcon, self.Minimized and "plus" or "minus")
+    setIcon(view.MinimizeIcon, self.Minimized and "plus" or "minus")
     self:_hideTooltip()
     self:Resize(instant)
     if not instant then safeCall(self.Options.OnMinimizedChanged, self.Minimized) end
 end
 
 function Window:SetVisible(visible)
+    local shown = self.Visible
     self.Visible = visible ~= false
     self.View.Window.Visible = self.Visible
-    self.View.Shadow.Visible = self.Visible
+    if self.View.Shadow then self.View.Shadow.Visible = self.Visible end
     self.View.Reopen.Visible = not self.Visible
     self:_hideTooltip()
+    if self.Visible and shown == false and self.ScaleValue then
+        self.View.Scale.Scale = self.ScaleValue * 0.95
+        tween(self.View.Scale, Theme.tweenSpring, { Scale = self.ScaleValue })
+    end
 end
 
 function Window:Toggle()
@@ -786,27 +900,54 @@ end
 function Window:_paintTab(tab, instant)
     local active = self.ActiveTab == tab
     local hovered = tab.Hovered and not active
-    setRole(tab.Button, "BackgroundColor3", active and "accent" or (hovered and "fieldHover" or "field"), instant)
-    local transparency = active and 0.84 or 0
-    if instant then tab.Button.BackgroundTransparency = transparency else tween(tab.Button, Theme.tweenFast, { BackgroundTransparency = transparency }) end
-    setRole(tab.Stroke, "Color", active and "accent" or (hovered and "strokeStrong" or "stroke"), instant)
-    local strokeTransparency = active and 0.35 or 0
-    if instant then tab.Stroke.Transparency = strokeTransparency else tween(tab.Stroke, Theme.tweenFast, { Transparency = strokeTransparency }) end
-    local iconRole = active and "accent" or ((hovered and "text") or (tab.Dimmed and "dim" or "muted"))
-    setRole(tab.Icon, iconColorProperty(tab.Icon), iconRole, instant)
+    setRole(tab.Icon, iconColorProperty(tab.Icon), active and "accentText" or (hovered and "text" or "muted"), instant)
+    local captionTransparency, hoverTransparency = active and 0 or 1, hovered and 0.93 or 1
+    if instant then
+        if tab.Caption then tab.Caption.TextTransparency = captionTransparency end
+        tab.Hover.BackgroundTransparency = hoverTransparency
+    else
+        if tab.Caption then tween(tab.Caption, active and Theme.tweenMed or Theme.tweenFast, { TextTransparency = captionTransparency }) end
+        tween(tab.Hover, Theme.tweenFast, { BackgroundTransparency = hoverTransparency })
+    end
+end
+
+function Window:_refreshFades(instant)
+    local view, tab = self.View, self.ActiveTab
+    if not view.FadeBottom or not tab then return end
+    local page = tab.Page
+    local rest = page.AbsoluteCanvasSize.Y - page.AbsoluteWindowSize.Y - page.CanvasPosition.Y
+    local states = { FadeBottom = rest > 5, FadeTop = page.CanvasPosition.Y > 3 }
+    for name, on in pairs(states) do
+        local fade = view[name]
+        if fade and (instant or fade:GetAttribute("On") ~= on) then
+            fade:SetAttribute("On", on)
+            local transparency = on and 0 or 1
+            if instant then fade.BackgroundTransparency = transparency else tween(fade, Theme.tweenFast, { BackgroundTransparency = transparency }) end
+        end
+    end
 end
 
 function Window:SelectTab(target, instant)
     local tab = type(target) == "table" and target or self.Tabs[math.clamp(math.floor(tonumber(target) or 1), 1, math.max(1, #self.Tabs))]
     if not tab then return end
+    local previous = self.ActiveTab
     self.ActiveTab = tab
     for _, other in ipairs(self.Tabs) do
         other.Page.Visible = other == tab
         self:_paintTab(other, instant)
     end
+    self:_layoutTabs(instant)
     self:_refreshCaption()
     for _, dropdown in ipairs(self.Dropdowns) do dropdown:SetOpen(false) end
     self:Resize(instant)
+    self:_refreshFades(true)
+    if instant or previous == tab then return end
+    tab.Page.Position = UDim2.fromOffset(previous and previous.Index > tab.Index and -16 or 16, 0)
+    tween(tab.Page, Theme.tweenSlide, { Position = UDim2.new() })
+    if self.View.PageCover and not self.Glass then
+        self.View.PageCover.BackgroundTransparency = 0.3
+        tween(self.View.PageCover, Theme.tweenMed, { BackgroundTransparency = 1 })
+    end
 end
 
 function Window:_refreshTitle()
@@ -817,30 +958,44 @@ function Window:_refreshTitle()
         self.View.Title.Text = escapeRichText(title)
         return
     end
-    self.View.Title.Text = escapeRichText(head) .. string.format('<font color="#%s" weight="regular">%s</font>', colorHex(Theme.muted), escapeRichText(tail))
+    self.View.Title.Text = escapeRichText(head) .. string.format('<font color="#%s">%s</font>', colorHex(Theme.accent), escapeRichText(tail))
 end
 
 function Window:_refreshCaption()
     local view = self.View
     if not view.Mode then return end
-    local subtitle = self.ActiveTab and self.ActiveTab.Subtitle or tostring(self.Options.Subtitle or "")
-    if self.OnlineCount then subtitle = self.OnlineCount == 1 and "1 user" or (self.OnlineCount .. " users") end
-    local text = escapeRichText(self.StatusText or "Online")
-    if subtitle ~= "" then
-        text = text .. string.format('<font color="#%s">  ·  %s</font>', colorHex(Theme.dim), escapeRichText(subtitle))
+    local named = view.UserName.Visible
+    local note = ""
+    if self.OnlineCount then
+        note = self.OnlineCount == 1 and "1 user" or (self.OnlineCount .. " users")
+    elseif not named then
+        note = self.ActiveTab and self.ActiveTab.Subtitle or tostring(self.Options.Subtitle or "")
     end
+    local dot = string.format('<font color="#%s">  ·  </font>', colorHex(Theme.dim))
+    local color = self.StatusRole and Theme[self.StatusRole] or self.StatusColor or Theme.success
+    if self.NoteText then note = self.NoteText end
+    local text = (named and dot or "") .. string.format('<font color="#%s">%s</font>', colorHex(color), escapeRichText(self.StatusText or "Online"))
+    if note ~= "" then text = text .. dot .. escapeRichText(note) end
     view.Mode.Text = text
 end
 
 function Window:SetStatus(text, tone, badge)
     self.StatusText = tostring(badge or text or "Online")
+    self.StatusRole, self.StatusColor = toneRole(tone)
+    if not self.StatusRole and not self.StatusColor then self.StatusRole = "success" end
     applyTone(self.View.StatusDot, "BackgroundColor3", tone, "success")
+    if self.View.StatusPing then applyTone(self.View.StatusPing, "BackgroundColor3", tone, "success", true) end
     self:_refreshCaption()
 end
 
 function Window:SetOnlineCount(count)
     count = tonumber(count)
     self.OnlineCount = count and count >= 1 and math.floor(count) or nil
+    self:_refreshCaption()
+end
+
+function Window:SetNote(text)
+    self.NoteText = text ~= nil and tostring(text) or nil
     self:_refreshCaption()
 end
 
@@ -855,11 +1010,20 @@ function Window:SetUser(info)
     local view = self.View
     if info.Name ~= nil then
         view.UserName.Text = tostring(info.Name)
-        view.UserName.Visible = view.UserName.Text ~= "" and not self.M.Compact
+        view.UserName.Visible = view.UserName.Text ~= ""
+        view.AvatarLetter.Text = string.upper(string.match(view.UserName.Text, "%w") or "Z")
     end
     if info.Avatar ~= nil then view.Avatar.Image = tostring(info.Avatar) end
-    if info.Visible ~= nil then view.UserChip.Visible = info.Visible ~= false end
+    if info.Visible ~= nil then
+        local visible = info.Visible ~= false
+        view.UserChip.Visible = visible
+        view.UserName.Visible = visible and view.UserName.Text ~= ""
+        local left = visible and view.TitleLeft or (view.TitleLeft - self.M.Avatar - 12)
+        view.TitleBlock.Position = UDim2.new(0, left, 0, 0)
+        view.TitleBlock.Size = UDim2.new(1, -(left + view.ControlsWidth + 10), 1, 0)
+    end
     self.User = info
+    self:_refreshCaption()
 end
 
 function Window:SetTheme(name)
@@ -871,12 +1035,13 @@ function Window:_setGlass(enabled)
     if self.Glass == enabled then return end
     self.Glass = enabled
     self.CardTransparency = enabled and Theme.glassTransparency or Theme.cardTransparency
+    if self.View.Scrim then tween(self.View.Scrim, Theme.tweenMed, { BackgroundTransparency = enabled and 0 or 1 }) end
     for index = #self.Cards, 1, -1 do
         local card = self.Cards[index]
-        if card.Parent then
-            tween(card, Theme.tweenMed, { BackgroundTransparency = self.CardTransparency })
-        else
+        if not card.Parent then
             table.remove(self.Cards, index)
+        elseif not card:GetAttribute("Bare") then
+            tween(card, Theme.tweenMed, { BackgroundTransparency = self.CardTransparency })
         end
     end
 end
@@ -905,7 +1070,7 @@ function Window:SetBackgroundFrames(frames, delays, strength)
             Name = "Frame" .. index, Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 1, BorderSizePixel = 0, Image = asset,
             ImageTransparency = transparency, ScaleType = Enum.ScaleType.Crop, ZIndex = background.ZIndex, Visible = index == 1,
         }, holder)
-        corner(layers[index], UDim.new(0, 18))
+        corner(layers[index], UDim.new(0, WindowRadius))
     end
     local playback = { Holder = holder, Layers = layers, Delays = type(delays) == "table" and delays or {}, Index = 1, Elapsed = 0, Speed = 1 }
     self.BackgroundFrames = playback
@@ -972,11 +1137,8 @@ function Window:_showTooltip(anchor, text)
     local scale = math.max(self.View.Scale.Scale, 0.01)
     if self.View.TooltipScale then self.View.TooltipScale.Scale = scale end
     self.View.TooltipText.Text = text
-    local ok, bounds = pcall(function()
-        return TextService:GetTextSize(text, 12, Enum.Font.GothamMedium, Vector2.new(1000, 40))
-    end)
-    local width = ((ok and bounds.X or #text * 7) + 22) * scale
-    local height = 24 * scale
+    local width = (measureText(self, text, Fonts.SemiBold, 12) + 22) * scale
+    local height = 26 * scale
     local screen = viewportSize()
     local inset = topInset()
     local position, size = anchor.AbsolutePosition, anchor.AbsoluteSize
@@ -1039,6 +1201,33 @@ function Window:_notificationList()
     return list
 end
 
+local function noticeClose(parent, position)
+    local close = create("TextButton", {
+        AnchorPoint = Vector2.new(1, 0.5), Position = position, Size = UDim2.fromOffset(24, 24),
+        BackgroundColor3 = Role.raised, BackgroundTransparency = 1, BorderSizePixel = 0, AutoButtonColor = false,
+        Text = "", ZIndex = 6,
+    }, parent)
+    corner(close, UDim.new(1, 0))
+    iconObject(close, "x", {
+        AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(14, 14),
+        Color = Role.muted, ZIndex = 7,
+    })
+    return close
+end
+
+local function noticeBadge(parent, icon, role, size)
+    local badge = create("Frame", {
+        Size = UDim2.fromOffset(size, size), BackgroundColor3 = Role[role], BackgroundTransparency = 0.86, BorderSizePixel = 0, ZIndex = 3,
+    }, parent)
+    corner(badge, UDim.new(0, math.floor(size * 0.32)))
+    stroke(badge, role, 1, 0.72)
+    iconObject(badge, icon, {
+        AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(math.floor(size * 0.52), math.floor(size * 0.52)),
+        Color = Role[role], ZIndex = 4,
+    })
+    return badge
+end
+
 function Window:Notify(options)
     if self.Destroyed or not self.View.Gui or not self.View.Gui.Parent then return nil end
     options = type(options) == "table" and options or { Content = tostring(options or "") }
@@ -1060,17 +1249,20 @@ function Window:Notify(options)
     }, list)
     local card = create("Frame", {
         AnchorPoint = Vector2.new(0, self.M.Compact and 0 or 1), Position = noticeOffscreen(self), Size = UDim2.new(1, 0, 0, 80),
-        BackgroundColor3 = Role.surface, BackgroundTransparency = 0.02, BorderSizePixel = 0, Active = true,
+        BackgroundColor3 = Role.surface, BackgroundTransparency = 0, BorderSizePixel = 0, Active = true,
     }, holder)
-    corner(card, UDim.new(0, 14))
-    stroke(card, "stroke")
+    corner(card, UDim.new(0, 16))
+    edge(card, "strokeStrong", "stroke")
+    shadow(card, { Blur = 36, Y = 14, Spread = -6, Transparency = 0.4, ZIndex = -2 })
+    shadow(card, { Blur = 8, Y = 2, Transparency = 0.6 })
+    light(card, { Role = toneRoleName, Corner = 16, Strength = 0.17, Offset = Vector2.new(-0.5, -0.5), Scale = 1.7, ZIndex = 1 })
     local dotWidth = 132
     local dotsOk, _, noticeDots = pcall(dotField, card, {
         Name = "Dots", Position = UDim2.new(1, -dotWidth, 0, 34), Size = UDim2.new(0, dotWidth, 1, -54),
         Width = dotWidth, Height = 160, Spacing = 12, Inset = 7, DotSize = 3, Groups = self.M.Compact and 2 or 3,
         Seed = 11 + self.NotificationOrder * 7, Role = toneRoleName, Rotation = 0, ZIndex = 1,
         Mask = NumberSequence.new({
-            NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.42, 0.94), NumberSequenceKeypoint.new(1, 0.2),
+            NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.42, 0.95), NumberSequenceKeypoint.new(1, 0.35),
         }),
     })
     if not dotsOk or type(noticeDots) ~= "table" then noticeDots = {} end
@@ -1081,65 +1273,49 @@ function Window:Notify(options)
         local scale = self.View.NotificationScale and self.View.NotificationScale.Scale or 1
         card.Size = UDim2.new(1, 0, 0, math.ceil(body.AbsoluteSize.Y / math.max(scale, 0.01)))
     end
-    padding(body, 14, 12, 13, 12)
-    create("UIListLayout", { Padding = UDim.new(0, 11), SortOrder = Enum.SortOrder.LayoutOrder }, body)
+    padding(body, 14, 12, 14, 13)
+    create("UIListLayout", { Padding = UDim.new(0, 12), SortOrder = Enum.SortOrder.LayoutOrder }, body)
     local row = create("Frame", {
         Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, LayoutOrder = 1, ZIndex = 2,
     }, body)
-    local badge = create("Frame", {
-        Size = UDim2.fromOffset(30, 30), BackgroundColor3 = Role[toneRoleName], BackgroundTransparency = 0.86, BorderSizePixel = 0, ZIndex = 3,
-    }, row)
-    corner(badge, UDim.new(1, 0))
-    iconObject(badge, NoticeIcons[kind], {
-        AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(16, 16),
-        Color = Role[toneRoleName], ZIndex = 4,
-    })
+    noticeBadge(row, NoticeIcons[kind], toneRoleName, 36)
     local column = create("Frame", {
-        Position = UDim2.new(0, 42, 0, 0), Size = UDim2.new(1, -42, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
+        Position = UDim2.new(0, 48, 0, 0), Size = UDim2.new(1, -48, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
         BackgroundTransparency = 1, ZIndex = 3,
     }, row)
     create("UIListLayout", { Padding = UDim.new(0, 5), SortOrder = Enum.SortOrder.LayoutOrder }, column)
-    local titleRow = create("Frame", { Size = UDim2.new(1, 0, 0, 18), BackgroundTransparency = 1, LayoutOrder = 1, ZIndex = 3 }, column)
+    local titleRow = create("Frame", { Size = UDim2.new(1, 0, 0, 20), BackgroundTransparency = 1, LayoutOrder = 1, ZIndex = 3 }, column)
     label(titleRow, tostring(options.Title or Library.Name):sub(1, 100), {
-        Size = UDim2.new(1, -74, 1, 0), Position = UDim2.new(), FontFace = Fonts.Bold, TextSize = 13,
+        Size = UDim2.new(1, -74, 1, 0), Position = UDim2.new(), FontFace = Fonts.Bold, TextSize = 15,
         TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 4,
     })
     label(titleRow, os.date("%H:%M"), {
-        AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -26, 0, 0), Size = UDim2.new(0, 44, 1, 0),
-        TextSize = 11, TextColor3 = Role.dim, TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 4,
+        AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -28, 0, 0), Size = UDim2.new(0, 44, 1, 0),
+        TextSize = 12, TextColor3 = Role.dim, TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 4,
     })
-    local close = create("TextButton", {
-        AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, 2, 0.5, 0), Size = UDim2.fromOffset(22, 22),
-        BackgroundColor3 = Role.surfaceHover, BackgroundTransparency = 1, BorderSizePixel = 0, AutoButtonColor = false,
-        Text = "", ZIndex = 5,
-    }, titleRow)
-    corner(close, UDim.new(1, 0))
-    iconObject(close, "x", {
-        AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(13, 13),
-        Color = Role.muted, ZIndex = 6,
-    })
+    local close = noticeClose(titleRow, UDim2.new(1, 2, 0.5, 0))
     if options.Code and tostring(options.Code) ~= "" then
         local chip = create("Frame", {
-            Size = UDim2.new(0, 0, 0, 24), AutomaticSize = Enum.AutomaticSize.X, BackgroundColor3 = Role.field,
-            BorderSizePixel = 0, LayoutOrder = 2, ZIndex = 4,
+            Size = UDim2.new(0, 0, 0, 26), AutomaticSize = Enum.AutomaticSize.X, BackgroundColor3 = Role[toneRoleName],
+            BackgroundTransparency = 0.88, BorderSizePixel = 0, LayoutOrder = 2, ZIndex = 4,
         }, column)
-        corner(chip, UDim.new(0, 7))
-        stroke(chip, toneRoleName, 1, 0.55)
+        corner(chip, UDim.new(0, 8))
+        stroke(chip, toneRoleName, 1, 0.7)
         padding(chip, 9, 9, 0, 0)
-        create("UISizeConstraint", { MaxSize = Vector2.new(250, 24) }, chip)
+        create("UISizeConstraint", { MaxSize = Vector2.new(250, 26) }, chip)
         label(chip, tostring(options.Code):sub(1, 60), {
             Size = UDim2.new(0, 0, 1, 0), AutomaticSize = Enum.AutomaticSize.X, Position = UDim2.new(),
-            FontFace = Fonts.Bold, TextSize = 12, TextColor3 = Role[toneRoleName], TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 5,
+            FontFace = Fonts.Bold, TextSize = 13, TextColor3 = Role[toneRoleName], TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 5,
         })
     end
     if content ~= "" then
         label(column, content, {
             Size = UDim2.new(1, -72, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, Position = UDim2.new(), LayoutOrder = 3,
-            FontFace = Fonts.Regular, TextSize = 12, TextColor3 = Role.muted, TextWrapped = true, RichText = false, ZIndex = 4,
+            FontFace = Fonts.Regular, TextSize = 13, TextColor3 = Role.textSoft, TextWrapped = true, RichText = false, ZIndex = 4,
         })
     end
     local track = create("Frame", {
-        Size = UDim2.new(1, 0, 0, 3), BackgroundColor3 = Role.stroke, BorderSizePixel = 0, LayoutOrder = 2, ZIndex = 3,
+        Size = UDim2.new(1, 0, 0, 3), BackgroundColor3 = Role.raised, BorderSizePixel = 0, LayoutOrder = 2, ZIndex = 3,
     }, body)
     corner(track, UDim.new(1, 0))
     local fill = create("Frame", {
@@ -1199,9 +1375,9 @@ function Window:_announcementList()
         Name = "Announcements", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, topInset() + 12),
         Size = UDim2.new(1, -40, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 110,
     }, self.View.Gui)
-    create("UISizeConstraint", { MaxSize = Vector2.new(470, math.huge) }, list)
+    create("UISizeConstraint", { MaxSize = Vector2.new(480, math.huge) }, list)
     create("UIListLayout", {
-        Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder, HorizontalAlignment = Enum.HorizontalAlignment.Center,
+        Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder, HorizontalAlignment = Enum.HorizontalAlignment.Center,
     }, list)
     create("UIScale", { Scale = self.M.Compact and (self.ScaleValue or 0.85) or 1 }, list)
     self.View.Announcements = list
@@ -1215,79 +1391,77 @@ function Window:Announce(options)
     if content == "" then return nil end
     local list = self:_announcementList()
     for _, old in ipairs(list:GetChildren()) do
-        if old:IsA("CanvasGroup") and #list:GetChildren() > 4 then old:Destroy() end
+        if old.Name == "Announcement" and #list:GetChildren() > 4 then old:Destroy() end
     end
     local duration = math.clamp(tonumber(options.Duration) or 12, 3, 30)
     self.NotificationOrder = self.NotificationOrder + 1
-    local group = create("CanvasGroup", {
-        Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, BorderSizePixel = 0,
-        GroupTransparency = 1, LayoutOrder = self.NotificationOrder, ZIndex = 111,
+    local holder = create("Frame", {
+        Name = "Announcement", Size = UDim2.new(1, 0, 0, 80), BackgroundTransparency = 1, BorderSizePixel = 0, LayoutOrder = self.NotificationOrder, ZIndex = 111,
     }, list)
     local card = create("Frame", {
-        Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundColor3 = Role.surface,
-        BorderSizePixel = 0, ZIndex = 111,
-    }, group)
-    corner(card, UDim.new(0, 14))
-    stroke(card, "accent", 1.2, 0.35)
-    padding(card, 14, 12, 12, 12)
-    create("UIListLayout", { Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder }, card)
-    local row = create("Frame", {
-        Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, LayoutOrder = 1, ZIndex = 112,
+        Position = UDim2.fromOffset(0, -180), Size = UDim2.new(1, 0, 0, 80), BackgroundColor3 = Role.surface, BorderSizePixel = 0, ZIndex = 111,
+    }, holder)
+    corner(card, UDim.new(0, 18))
+    edge(card, "accent", "stroke", 1.2)
+    shadow(card, { Blur = 44, Y = 18, Spread = -8, Transparency = 0.38, ZIndex = -2 })
+    shadow(card, { Role = "fillBottom", Blur = 40, Y = 6, Spread = -10, Transparency = 0.68, ZIndex = -3 })
+    light(card, { Role = "accent", Corner = 18, Strength = 0.2, Offset = Vector2.new(-0.5, -0.5), Scale = 1.8, ZIndex = 1 })
+    local body = create("Frame", {
+        Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, ZIndex = 2,
     }, card)
-    local badge = create("Frame", {
-        Size = UDim2.fromOffset(32, 32), BackgroundColor3 = Role.accent, BackgroundTransparency = 0.84, BorderSizePixel = 0, ZIndex = 112,
-    }, row)
-    corner(badge, UDim.new(1, 0))
-    iconObject(badge, options.Icon or "megaphone", {
-        AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(16, 16), Color = Role.accent, ZIndex = 113,
-    })
+    padding(body, 16, 14, 14, 14)
+    create("UIListLayout", { Padding = UDim.new(0, 12), SortOrder = Enum.SortOrder.LayoutOrder }, body)
+    local row = create("Frame", {
+        Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, LayoutOrder = 1, ZIndex = 2,
+    }, body)
+    noticeBadge(row, options.Icon or "megaphone", "accent", 40)
     local column = create("Frame", {
-        Position = UDim2.new(0, 44, 0, 0), Size = UDim2.new(1, -72, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
-        BackgroundTransparency = 1, ZIndex = 112,
+        Position = UDim2.new(0, 54, 0, 1), Size = UDim2.new(1, -84, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
+        BackgroundTransparency = 1, ZIndex = 3,
     }, row)
     create("UIListLayout", { Padding = UDim.new(0, 3), SortOrder = Enum.SortOrder.LayoutOrder }, column)
     sectionLabel(column, options.Title or "Announcement", {
-        Size = UDim2.new(1, 0, 0, 16), Position = UDim2.new(), TextColor3 = Role.accentText, LayoutOrder = 1, ZIndex = 113,
+        Size = UDim2.new(1, 0, 0, 16), Position = UDim2.new(), TextColor3 = Role.accentText, LayoutOrder = 1, ZIndex = 4,
     })
     label(column, content, {
         Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, Position = UDim2.new(), FontFace = Fonts.Medium,
-        TextSize = 14, TextWrapped = true, RichText = false, LayoutOrder = 2, ZIndex = 113,
+        TextSize = 15, TextWrapped = true, RichText = false, LayoutOrder = 2, ZIndex = 4,
     })
-    local close = create("TextButton", {
-        AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 2, 0, 0), Size = UDim2.fromOffset(24, 24),
-        BackgroundColor3 = Role.surfaceHover, BackgroundTransparency = 1, BorderSizePixel = 0, AutoButtonColor = false, Text = "", ZIndex = 114,
-    }, row)
-    corner(close, UDim.new(1, 0))
-    iconObject(close, "x", {
-        AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(13, 13), Color = Role.muted, ZIndex = 115,
-    })
+    local close = noticeClose(row, UDim2.new(1, 2, 0, 12))
     local track = create("Frame", {
-        Size = UDim2.new(1, 0, 0, 3), BackgroundColor3 = Role.stroke, BorderSizePixel = 0, LayoutOrder = 2, ZIndex = 112,
-    }, card)
+        Size = UDim2.new(1, 0, 0, 3), BackgroundColor3 = Role.raised, BorderSizePixel = 0, LayoutOrder = 2, ZIndex = 3,
+    }, body)
     corner(track, UDim.new(1, 0))
-    local fill = create("Frame", { Size = UDim2.new(1, 0, 1, 0), BackgroundColor3 = Role.accent, BorderSizePixel = 0, ZIndex = 113 }, track)
+    local fill = create("Frame", { Size = UDim2.new(1, 0, 1, 0), BackgroundColor3 = Role.accent, BorderSizePixel = 0, ZIndex = 4 }, track)
     corner(fill, UDim.new(1, 0))
     local closed = false
     local connections = {}
+    local function fitCard()
+        local scale = list:FindFirstChildOfClass("UIScale")
+        local height = math.ceil(body.AbsoluteSize.Y / math.max(scale and scale.Scale or 1, 0.01))
+        card.Size, holder.Size = UDim2.new(1, 0, 0, height), UDim2.new(1, 0, 0, height)
+    end
+    table.insert(connections, body:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitCard))
+    fitCard()
     local function dismiss()
         if closed then return end
         closed = true
         for _, connection in ipairs(connections) do connection:Disconnect() end
-        if not group.Parent then return end
-        tween(group, Theme.tweenNoticeOut, { GroupTransparency = 1 })
+        if not holder.Parent then return end
+        tween(card, Theme.tweenNoticeOut, { Position = UDim2.fromOffset(0, -(card.AbsoluteSize.Y + topInset() + 60)) })
         task.delay(Theme.tweenNoticeOut.Time, function()
-            if group.Parent then group:Destroy() end
+            if holder.Parent then holder:Destroy() end
         end)
     end
     table.insert(connections, close.Activated:Connect(dismiss))
     table.insert(connections, close.MouseEnter:Connect(function() tween(close, Theme.tweenFast, { BackgroundTransparency = 0 }) end))
     table.insert(connections, close.MouseLeave:Connect(function() tween(close, Theme.tweenFast, { BackgroundTransparency = 1 }) end))
-    tween(group, Theme.tweenNoticeIn, { GroupTransparency = 0 })
+    tween(card, Theme.tweenNoticeIn, { Position = UDim2.new() })
     local progress = tween(fill, TweenInfo.new(duration, Enum.EasingStyle.Linear), { Size = UDim2.new(0, 0, 1, 0) })
     progress.Completed:Connect(function(state)
         if state == Enum.PlaybackState.Completed then dismiss() end
     end)
-    return { Dismiss = dismiss, Frame = group }
+    return { Dismiss = dismiss, Frame = holder }
 end
 
 function Window:Destroy()
@@ -1304,60 +1478,118 @@ function Window:Destroy()
     if Library.Active == self then Library.Active = nil end
 end
 
+function Tab:SetBadge(tone)
+    local on = tone ~= nil and tone ~= false
+    if not self.Badge then
+        if not on then return end
+        self.Badge = create("Frame", {
+            Name = "Badge", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, 0, 0, 1), Size = UDim2.fromOffset(8, 8),
+            BackgroundColor3 = Role.success, BorderSizePixel = 0, ZIndex = 9,
+        }, self.Icon)
+        corner(self.Badge, UDim.new(1, 0))
+        stroke(self.Badge, "field", 1.5)
+    end
+    self.Badge.Visible = on
+    if on then applyTone(self.Badge, "BackgroundColor3", tone, "success") end
+end
+
 function Tab:Section(options)
     options = type(options) == "table" and options or { Title = tostring(options or "") }
     local window = self.Window
     local M = window.M
     local section = setmetatable({
-        Window = window, Tab = self, Entries = {}, Order = 0, Collapsed = false,
+        Window = window, Tab = self, Entries = {}, Groups = {}, Order = 0, Collapsed = false,
         SearchTitle = string.lower(tostring(options.Title or "")),
     }, Section)
     local frame = create("Frame", {
         Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1,
         BorderSizePixel = 0, LayoutOrder = #self.Sections + 1, ZIndex = 3,
     }, self.Page)
-    create("UIListLayout", { Padding = UDim.new(0, M.Gap - 2), SortOrder = Enum.SortOrder.LayoutOrder }, frame)
+    create("UIListLayout", { Padding = UDim.new(0, 7), SortOrder = Enum.SortOrder.LayoutOrder }, frame)
     local titled = tostring(options.Title or "") ~= ""
+    local collapsible = options.Collapsible ~= false and titled
     local header = create("TextButton", {
         Size = UDim2.new(1, 0, 0, M.Section), BackgroundTransparency = 1, AutoButtonColor = false, Text = "",
         LayoutOrder = 0, ZIndex = 4, Visible = titled,
     }, frame)
-    local titleX = 2
+    local titleX = 4
     if options.Icon then
         iconObject(header, options.Icon, {
-            AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 2, 0.5, 0), Size = UDim2.fromOffset(15, 15),
+            AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 3, 0.5, 0), Size = UDim2.fromOffset(16, 16),
             Color = Role.accent, ZIndex = 5,
         })
-        titleX = 25
+        titleX = 27
     end
     local titleLabel = sectionLabel(header, options.Title, {
-        Position = UDim2.new(0, titleX, 0, 0), Size = UDim2.new(1, -(titleX + 30), 1, 0), TextSize = 12, TextColor3 = Role.textSoft,
+        Position = UDim2.new(0, titleX, 0, 0), Size = UDim2.new(1, -(titleX + 34), 1, 0), TextSize = 12, TextColor3 = Role.textSoft,
     })
-    local chevron = iconObject(header, "chevron-down", {
-        AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -4, 0.5, 0), Size = UDim2.fromOffset(15, 15),
-        Color = Role.dim, ZIndex = 5,
+    local fold = create("Frame", {
+        AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, 0, 0.5, 0), Size = UDim2.fromOffset(24, 24),
+        BackgroundColor3 = Role.raised, BackgroundTransparency = 1, BorderSizePixel = 0, Visible = collapsible, ZIndex = 5,
+    }, header)
+    corner(fold, UDim.new(1, 0))
+    local chevron = iconObject(fold, "chevron-down", {
+        AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(15, 15),
+        Color = Role.dim, ZIndex = 6,
     })
-    chevron.Visible = options.Collapsible ~= false
-    local content = create("Frame", {
+    local clip = create("Frame", {
         Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, LayoutOrder = 1, ZIndex = 4,
     }, frame)
+    local content = create("Frame", {
+        Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, ZIndex = 4,
+    }, clip)
     create("UIListLayout", { Padding = UDim.new(0, M.Gap), SortOrder = Enum.SortOrder.LayoutOrder }, content)
     section.Frame, section.Content, section.Chevron, section.Header, section.TitleLabel = frame, content, chevron, header, titleLabel
+    local foldRevision = 0
+    local function releaseClip(visible)
+        content.Visible = visible
+        clip.Visible = visible
+        clip.ClipsDescendants = false
+        clip.Size = UDim2.new(1, 0, 0, 0)
+        clip.AutomaticSize = Enum.AutomaticSize.Y
+    end
+    local function animateFold(open, revision)
+        local scale = math.max(window.View.Scale.Scale, 0.01)
+        local from = clip.Visible and clip.AbsoluteSize.Y / scale or 0
+        clip.AutomaticSize = Enum.AutomaticSize.None
+        clip.Size = UDim2.new(1, 0, 0, from)
+        clip.ClipsDescendants = true
+        clip.Visible, content.Visible = true, true
+        if open then task.wait() end
+        if revision ~= foldRevision or window.Destroyed then return end
+        tween(clip, Theme.tweenMed, { Size = UDim2.new(1, 0, 0, open and content.AbsoluteSize.Y / scale or 0) })
+        task.wait(Theme.tweenMed.Time + 0.02)
+        if revision == foldRevision and not window.Destroyed then releaseClip(open) end
+    end
     function section:SetCollapsed(collapsed, instant)
         self.Collapsed = collapsed == true
-        self.Content.Visible = not self.Collapsed
+        foldRevision = foldRevision + 1
         local rotation = self.Collapsed and 0 or 180
-        if instant then self.Chevron.Rotation = rotation else tween(self.Chevron, Theme.tweenMed, { Rotation = rotation }) end
+        if instant then
+            self.Chevron.Rotation = rotation
+            releaseClip(not self.Collapsed)
+        else
+            tween(self.Chevron, Theme.tweenMed, { Rotation = rotation })
+            task.spawn(animateFold, not self.Collapsed, foldRevision)
+        end
     end
-    if options.Collapsible ~= false and titled then
+    if collapsible then
         connect(window, header.Activated, function()
             section.ExpandedBySearch = false
             section:SetCollapsed(not section.Collapsed)
         end)
-        connect(window, header.MouseEnter, function() setRole(titleLabel, "TextColor3", "text") setRole(chevron, iconColorProperty(chevron), "muted") end)
-        connect(window, header.MouseLeave, function() setRole(titleLabel, "TextColor3", "textSoft") setRole(chevron, iconColorProperty(chevron), "dim") end)
+        connect(window, header.MouseEnter, function()
+            setRole(titleLabel, "TextColor3", "text")
+            setRole(chevron, iconColorProperty(chevron), "text")
+            tween(fold, Theme.tweenFast, { BackgroundTransparency = 0 })
+        end)
+        connect(window, header.MouseLeave, function()
+            setRole(titleLabel, "TextColor3", "textSoft")
+            setRole(chevron, iconColorProperty(chevron), "dim")
+            tween(fold, Theme.tweenFast, { BackgroundTransparency = 1 })
+        end)
     end
-    section:SetCollapsed(options.Opened == false and options.Collapsible ~= false and titled, true)
+    section:SetCollapsed(options.Opened == false and collapsible, true)
     table.insert(self.Sections, section)
     return section
 end
@@ -1367,21 +1599,95 @@ function Section:_nextOrder()
     return self.Order
 end
 
-function Section:_card(height, className)
+function Section:_surface(height)
     local window = self.Window
     local M = window.M
-    local card = create(className or "Frame", {
-        Size = UDim2.new(1, 0, 0, height or M.Row), BackgroundColor3 = Role.surface,
-        BackgroundTransparency = window.CardTransparency, BorderSizePixel = 0, LayoutOrder = self:_nextOrder(), ZIndex = 4,
+    local card = create("Frame", {
+        Size = UDim2.new(1, 0, 0, height or 0), AutomaticSize = height and Enum.AutomaticSize.None or Enum.AutomaticSize.Y,
+        BackgroundColor3 = Role.surface, BackgroundTransparency = window.CardTransparency, BorderSizePixel = 0,
+        LayoutOrder = self:_nextOrder(), ZIndex = 4,
     }, self.Content)
-    if className == "TextButton" then
-        card.AutoButtonColor = false
-        card.Text = ""
-    end
     corner(card, UDim.new(0, M.Corner))
-    stroke(card, "stroke")
+    local outline = edge(card, "strokeStrong", "stroke")
+    local depth = shadow(card, { Blur = 16, Y = 6, Spread = -4, Transparency = 0.7 })
     table.insert(window.Cards, card)
-    return card
+    return card, outline, depth
+end
+
+function Section:_card(height)
+    self.Group = nil
+    return (self:_surface(height or self.Window.M.Row))
+end
+
+function Section:_group()
+    if self.Group then return self.Group end
+    local card, outline, depth = self:_surface()
+    create("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder }, card)
+    local group = { Card = card, Outline = outline, Depth = depth, Inset = padding(card, 0, 0, 4, 4), Items = {} }
+    self.Group = group
+    table.insert(self.Groups, group)
+    return group
+end
+
+function Section:_refreshGroup(group)
+    local window = self.Window
+    local previous
+    local chrome, shown = false, false
+    for _, item in ipairs(group.Items) do
+        if item.Frame.Visible then
+            shown = true
+            if item.Kind == "row" or item.Kind == "status" then chrome = true end
+        end
+    end
+    for _, item in ipairs(group.Items) do
+        if item.Frame.Visible then
+            if item.Divider then item.Divider.Visible = chrome and previous ~= nil end
+            if item.Note then
+                local side = chrome and 14 or 5
+                item.Note.PaddingLeft, item.Note.PaddingRight = UDim.new(0, side), UDim.new(0, side)
+                item.Note.PaddingTop = UDim.new(0, chrome and 11 or (previous and 8 or 2))
+                item.Note.PaddingBottom = UDim.new(0, chrome and 12 or 2)
+            end
+            if item.Inset then
+                local side = chrome and 14 or 0
+                item.Inset.PaddingLeft, item.Inset.PaddingRight = UDim.new(0, side), UDim.new(0, side)
+                item.Inset.PaddingTop = UDim.new(0, chrome and (previous == nil and 10 or previous.Kind == "row" and 2 or 10) or (previous and 8 or 0))
+                item.Inset.PaddingBottom = UDim.new(0, chrome and 12 or 0)
+            end
+            previous = item
+        end
+    end
+    group.Card.Visible = shown
+    group.Card:SetAttribute("Bare", not chrome)
+    group.Card.BackgroundTransparency = chrome and window.CardTransparency or 1
+    group.Outline.Enabled = chrome
+    if group.Depth then group.Depth.Enabled = chrome end
+    local pad = UDim.new(0, chrome and 4 or 0)
+    group.Inset.PaddingTop, group.Inset.PaddingBottom = pad, pad
+end
+
+function Section:_item(kind, className)
+    local group = self:_group()
+    local frame = create(className or "Frame", {
+        Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, BorderSizePixel = 0,
+        LayoutOrder = #group.Items + 1, ZIndex = 5,
+    }, group.Card)
+    if className == "TextButton" then
+        frame.AutoButtonColor = false
+        frame.Text = ""
+    end
+    local item = { Frame = frame, Kind = kind, Group = group, Section = self }
+    if kind == "buttons" then
+        item.Inset = padding(frame, 14, 14, 0, 12)
+    else
+        item.Divider = create("Frame", {
+            Name = "Divider", Position = UDim2.new(0, 14, 0, 0), Size = UDim2.new(1, -28, 0, 1), BackgroundColor3 = Role.stroke,
+            BorderSizePixel = 0, Visible = false, ZIndex = 5,
+        }, frame)
+    end
+    table.insert(group.Items, item)
+    self:_refreshGroup(group)
+    return item
 end
 
 local function hasDescription(options)
@@ -1390,96 +1696,129 @@ end
 
 function Section:_row(options, rightWidth, asButton)
     local M = self.Window.M
-    local card = self:_card(M.Row, asButton and "TextButton" or nil)
-    card.AutomaticSize = Enum.AutomaticSize.Y
-    padding(card, 14, 14, 12, 12)
-    create("UIListLayout", { Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder }, card)
+    local item = self:_item("row", asButton and "TextButton" or nil)
+    if asButton then
+        item.Hover = create("Frame", {
+            Name = "Hover", Position = UDim2.new(0, 5, 0, 2), Size = UDim2.new(1, -10, 1, -4), BackgroundColor3 = Role.light,
+            BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 4,
+        }, item.Frame)
+        corner(item.Hover, UDim.new(0, M.Corner - 4))
+    end
+    local inner = create("Frame", {
+        Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, ZIndex = 6,
+    }, item.Frame)
+    padding(inner, 14, 14, 12, 12)
+    create("UIListLayout", { Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder }, inner)
     local body = create("Frame", {
         Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, LayoutOrder = 1, ZIndex = 5,
-    }, card)
+    }, inner)
     local described = hasDescription(options)
     local column = create("Frame", {
-        Size = UDim2.new(1, -(rightWidth > 0 and rightWidth + 12 or 0), 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
+        Size = UDim2.new(1, -(rightWidth > 0 and rightWidth + 14 or 0), 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
         BackgroundTransparency = 1, ZIndex = 5,
     }, body)
     create("UIListLayout", { Padding = UDim.new(0, 3), SortOrder = Enum.SortOrder.LayoutOrder }, column)
     local title = label(column, tostring(options.Title or ""), {
-        Size = UDim2.new(1, 0, 0, described and 18 or (M.Row - 24)), Position = UDim2.new(), FontFace = Fonts.Medium,
+        Size = UDim2.new(1, 0, 0, described and 19 or asButton and 26 or rightWidth > 0 and 32 or 22), Position = UDim2.new(), FontFace = Fonts.Medium,
         TextSize = M.Text, TextColor3 = Role.text, TextTruncate = Enum.TextTruncate.AtEnd, LayoutOrder = 1, ZIndex = 5,
     })
     local descriptionLabel
     if described then
         descriptionLabel = label(column, tostring(options.Description), {
             Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, Position = UDim2.new(), FontFace = Fonts.Regular,
-            TextSize = M.Small, TextColor3 = Role.muted, TextWrapped = true, LayoutOrder = 2, ZIndex = 5,
+            TextSize = M.Small, TextColor3 = Role.muted, TextWrapped = true, LineHeight = 1.06, LayoutOrder = 2, ZIndex = 5,
         })
     end
     local right = create("Frame", {
         AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, 0), Size = UDim2.new(0, rightWidth, 1, 0),
         BackgroundTransparency = 1, ZIndex = 5,
     }, body)
-    return card, right, title, descriptionLabel, body
+    return item, right, title, descriptionLabel, inner
 end
 
-local function elementBase(entry, card)
+local function elementBase(entry, target)
+    local item = type(target) == "table" and target or nil
+    local card = item and item.Frame or target
     return {
         Frame = card,
         SetVisible = function(_, visible)
             entry.Hidden = visible == false
             card.Visible = not entry.Hidden
+            if item then item.Section:_refreshGroup(item.Group) end
         end,
     }
 end
 
-local function hoverCard(window, card, trigger)
-    connect(window, trigger.MouseEnter, function() setRole(card, "BackgroundColor3", "surfaceHover") end)
-    connect(window, trigger.MouseLeave, function() setRole(card, "BackgroundColor3", "surface") end)
+local function hoverRow(window, item)
+    connect(window, item.Frame.MouseEnter, function() tween(item.Hover, Theme.tweenFast, { BackgroundTransparency = 0.965 }) end)
+    connect(window, item.Frame.MouseLeave, function() tween(item.Hover, Theme.tweenFast, { BackgroundTransparency = 1 }) end)
+end
+
+local function placeKnob(control, instant, stretch)
+    local width = control.KnobSize + (stretch and 5 or 0)
+    local goal = {
+        Size = UDim2.fromOffset(width, control.KnobSize),
+        Position = control.Value and UDim2.new(1, -(width + 3), 0.5, 0) or UDim2.new(0, 3, 0.5, 0),
+    }
+    if instant then
+        control.Knob.Size, control.Knob.Position = goal.Size, goal.Position
+    else
+        tween(control.Knob, stretch and Theme.tweenFast or Theme.tweenSpring, goal)
+    end
 end
 
 local function setToggleVisual(control, enabled, instant)
     control.Value = enabled == true
     local on = control.Value
-    setRole(control.Track, "BackgroundColor3", on and "accent" or "toggleOff", instant)
-    setRole(control.TrackStroke, "Color", on and "accent" or "stroke", instant)
     setRole(control.Knob, "BackgroundColor3", on and "knobOn" or "knobOff", instant)
-    local position = on and UDim2.new(1, -(control.KnobSize + 3), 0.5, 0) or UDim2.new(0, 3, 0.5, 0)
     if instant then
-        control.Knob.Position = position
+        control.Lit.BackgroundTransparency = on and 0 or 1
+        control.TrackStroke.Transparency = on and 1 or 0
+        if control.Glow then control.Glow.Transparency = on and 0.6 or 1 end
     else
-        tween(control.Knob, Theme.tweenSpring, { Position = position })
-        control.KnobScale.Scale = 0.86
-        tween(control.KnobScale, Theme.tweenSpring, { Scale = 1 })
+        tween(control.Lit, Theme.tweenMed, { BackgroundTransparency = on and 0 or 1 })
+        tween(control.TrackStroke, Theme.tweenFast, { Transparency = on and 1 or 0 })
+        if control.Glow then tween(control.Glow, Theme.tweenMed, { Transparency = on and 0.6 or 1 }) end
     end
+    placeKnob(control, instant, false)
 end
 
 function Section:Toggle(options)
     options = type(options) == "table" and options or { Title = tostring(options or "") }
     local window = self.Window
     local M = window.M
-    local card, right = self:_row(options, M.ToggleW, true)
+    local item, right = self:_row(options, M.ToggleW, true)
     local track = create("Frame", {
         AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, 0, 0.5, 0), Size = UDim2.fromOffset(M.ToggleW, M.ToggleH),
         BackgroundColor3 = Role.toggleOff, BorderSizePixel = 0, ZIndex = 6,
     }, right)
     corner(track, UDim.new(1, 0))
-    local trackStroke = stroke(track, "stroke")
+    local trackStroke = stroke(track, "strokeStrong")
+    local glow = shadow(track, { Role = "fillBottom", Blur = 14, Y = 3, Spread = -1, Transparency = 1 })
+    local lit = create("Frame", {
+        Size = UDim2.fromScale(1, 1), BackgroundColor3 = Role.light, BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 6,
+    }, track)
+    corner(lit, UDim.new(1, 0))
+    themedGradient(lit, { "fillTop", "fillBottom" }, { Rotation = 90 })
     local knob = create("Frame", {
         AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 3, 0.5, 0), Size = UDim2.fromOffset(M.Knob, M.Knob),
         BackgroundColor3 = Role.knobOff, BorderSizePixel = 0, ZIndex = 7,
     }, track)
     corner(knob, UDim.new(1, 0))
-    local entry = window:_register(self, card, tostring(options.Title or "") .. " " .. tostring(options.Description or ""))
-    local control = elementBase(entry, card)
-    control.Track, control.TrackStroke, control.Knob, control.KnobSize = track, trackStroke, knob, M.Knob
-    control.KnobScale = create("UIScale", {}, knob)
+    shadow(knob, { Blur = 5, Y = 2, Transparency = 0.62 })
+    local entry = window:_register(self, item.Frame, tostring(options.Title or "") .. " " .. tostring(options.Description or ""))
+    local control = elementBase(entry, item)
+    control.Track, control.TrackStroke, control.Lit, control.Glow, control.Knob, control.KnobSize = track, trackStroke, lit, glow, knob, M.Knob
     setToggleVisual(control, options.Value, true)
     function control:Set(value, fire)
         setToggleVisual(self, value, false)
         if fire then safeCall(options.Callback, self.Value) end
     end
     function control:Get() return self.Value end
-    connect(window, card.Activated, function() control:Set(not control.Value, true) end)
-    hoverCard(window, card, card)
+    connect(window, item.Frame.Activated, function() control:Set(not control.Value, true) end)
+    connect(window, item.Frame.MouseButton1Down, function() placeKnob(control, false, true) end)
+    connect(window, item.Frame.MouseLeave, function() placeKnob(control, false, false) end)
+    hoverRow(window, item)
     return control
 end
 
@@ -1492,27 +1831,31 @@ local function buttonCard(window, parent, options, order)
     local variant = options.Variant or (options.Primary and "primary") or "default"
     local primary = variant == "primary"
     local toneRoleName = ButtonTones[variant] or "textSoft"
-    local fill, fillHover = options.Fill or "surface", options.FillHover or "surfaceHover"
-    local solid = primary or options.Fill ~= nil
+    local tinted = not primary and variant ~= "default" and ButtonTones[variant] ~= nil
+    local radius = options.Radius or UDim.new(0, 11)
     local card = create("Frame", {
         Size = options.Size or UDim2.new(1, 0, 0, options.Height or M.Button), Position = options.Position or UDim2.new(),
-        BackgroundColor3 = primary and Role.accent or Role[fill], BackgroundTransparency = solid and 0 or window.CardTransparency,
-        BorderSizePixel = 0, LayoutOrder = order or 0, ZIndex = options.ZIndex or 4,
+        BackgroundColor3 = primary and Role.light or Role[tinted and toneRoleName or options.Fill or "raised"],
+        BackgroundTransparency = tinted and 0.89 or 0, BorderSizePixel = 0, LayoutOrder = order or 0, ZIndex = options.ZIndex or 4,
     }, parent)
-    corner(card, options.Radius or UDim.new(0, M.Corner - 1))
+    corner(card, radius)
     local outline
     if primary then
-        outline = stroke(card, "accentText", 1, 0.55)
-    elseif variant == "default" then
-        outline = stroke(card, "stroke")
-        if not solid then table.insert(window.Cards, card) end
+        themedGradient(card, { "fillTop", "fillBottom" }, { Rotation = 90 })
+        shadow(card, { Role = "fillBottom", Blur = 18, Y = 6, Spread = -4, Transparency = 0.62 })
+        shadow(card, { Role = "light", Blur = 1, Y = 1, Transparency = 0.72, Inset = true, ZIndex = -2 })
+    elseif tinted then
+        outline = stroke(card, toneRoleName, 1, 0.7)
     else
-        outline = stroke(card, toneRoleName, 1, 0.68)
-        if not solid then table.insert(window.Cards, card) end
+        outline = stroke(card, "strokeStrong")
     end
+    local shine = create("Frame", {
+        Size = UDim2.fromScale(1, 1), BackgroundColor3 = Role.light, BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 5,
+    }, card)
+    corner(shine, radius)
     local control = { Frame = card, Outline = outline, Variant = variant, Enabled = true }
     local button = create("TextButton", {
-        Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 1, AutoButtonColor = false, FontFace = Fonts.Bold,
+        Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 1, AutoButtonColor = false, FontFace = primary and Fonts.Bold or Fonts.SemiBold,
         TextSize = options.TextSize or (M.Text - 1), TextColor3 = primary and Role.onAccent or Role[toneRoleName],
         Text = tostring(options.Title or ""), TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 6,
     }, card)
@@ -1520,55 +1863,60 @@ local function buttonCard(window, parent, options, order)
     if options.TextColor ~= nil then applyTone(button, "TextColor3", options.TextColor, primary and "onAccent" or toneRoleName, true) end
     control.Button = button
     local scale = create("UIScale", {}, button)
+    local hoverLight, pressLight = primary and 0.86 or 0.94, primary and 0.94 or 0.975
     connect(window, button.MouseEnter, function()
         if not control.Enabled then return end
-        if primary then
-            tween(card, Theme.tweenFast, { BackgroundTransparency = 0.14 })
-        else
-            setRole(card, "BackgroundColor3", fillHover)
-            if variant == "default" then setRole(outline, "Color", "strokeStrong") end
-        end
+        tween(shine, Theme.tweenFast, { BackgroundTransparency = hoverLight })
+        if variant == "default" then setRole(button, "TextColor3", "text") end
     end)
     connect(window, button.MouseLeave, function()
-        if primary then
-            tween(card, Theme.tweenFast, { BackgroundTransparency = 0 })
-        else
-            setRole(card, "BackgroundColor3", fill)
-            if variant == "default" then setRole(outline, "Color", "stroke") end
-        end
+        tween(shine, Theme.tweenFast, { BackgroundTransparency = 1 })
+        if variant == "default" and options.TextColor == nil and control.Enabled then setRole(button, "TextColor3", "textSoft") end
         tween(scale, Theme.tweenFast, { Scale = 1 })
     end)
     connect(window, button.MouseButton1Down, function()
-        if control.Enabled then tween(scale, Theme.tweenSnap, { Scale = 0.96 }) end
+        if not control.Enabled then return end
+        tween(shine, Theme.tweenSnap, { BackgroundTransparency = pressLight })
+        tween(scale, Theme.tweenSnap, { Scale = 0.96 })
     end)
-    connect(window, button.MouseButton1Up, function() tween(scale, Theme.tweenSpring, { Scale = 1 }) end)
+    connect(window, button.MouseButton1Up, function()
+        if control.Enabled then tween(shine, Theme.tweenFast, { BackgroundTransparency = hoverLight }) end
+        tween(scale, Theme.tweenSpring, { Scale = 1 })
+    end)
     connect(window, button.Activated, function()
         if control.Enabled then safeCall(options.Callback) end
     end)
     function control:SetText(value) self.Button.Text = tostring(value or "") end
-    function control:SetTextColor(tone) applyTone(self.Button, "TextColor3", tone, primary and "onAccent" or toneRoleName) end
+    function control:SetTextColor(tone)
+        applyTone(self.Button, "TextColor3", tone, primary and "onAccent" or toneRoleName)
+        if tinted then
+            applyTone(card, "BackgroundColor3", tone, toneRoleName)
+            applyTone(outline, "Color", tone, toneRoleName)
+        end
+    end
     function control:SetEnabled(enabled)
         self.Enabled = enabled ~= false
         self.Button.Active = self.Enabled
-        self.Button.TextTransparency = self.Enabled and 0 or 0.45
+        self.Button.TextTransparency = self.Enabled and 0 or 0.4
+        if not self.Enabled then shine.BackgroundTransparency = 1 end
     end
     return control
 end
 
 function Section:Button(options)
     local window = self.Window
-    local control = buttonCard(window, self.Content, options, self:_nextOrder())
-    local entry = window:_register(self, control.Frame, options.Title)
-    control.SetVisible = elementBase(entry, control.Frame).SetVisible
+    local item = self:_item("buttons")
+    local control = buttonCard(window, item.Frame, options, 1)
+    local entry = window:_register(self, item.Frame, options.Title)
+    control.SetVisible = elementBase(entry, item).SetVisible
     return control
 end
 
 function Section:Buttons(list)
     local window = self.Window
     local M = window.M
-    local row = create("Frame", {
-        Size = UDim2.new(1, 0, 0, M.Button), BackgroundTransparency = 1, LayoutOrder = self:_nextOrder(), ZIndex = 4,
-    }, self.Content)
+    local item = self:_item("buttons")
+    local row = create("Frame", { Size = UDim2.new(1, 0, 0, M.Button), BackgroundTransparency = 1, ZIndex = 4 }, item.Frame)
     local controls, titles, count, gap = {}, {}, #list, 8
     for index, options in ipairs(list) do
         options.Size = UDim2.new(1 / count, -gap * (count - 1) / count, 1, 0)
@@ -1576,9 +1924,9 @@ function Section:Buttons(list)
         controls[index] = buttonCard(window, row, options, index)
         titles[#titles + 1] = tostring(options.Title or "")
     end
-    local entry = window:_register(self, row, table.concat(titles, " "))
-    controls.Frame = row
-    controls.SetVisible = elementBase(entry, row).SetVisible
+    local entry = window:_register(self, item.Frame, table.concat(titles, " "))
+    controls.Frame = item.Frame
+    controls.SetVisible = elementBase(entry, item).SetVisible
     return controls
 end
 
@@ -1586,12 +1934,13 @@ local function inputField(window, parent, options, position, size)
     local M = window.M
     local field = create("Frame", {
         AnchorPoint = options.Anchor or Vector2.zero, Position = position, Size = size,
-        BackgroundColor3 = Role.field, BorderSizePixel = 0, ClipsDescendants = true, ZIndex = 6,
+        BackgroundColor3 = Role.field, BorderSizePixel = 0, ZIndex = 6,
     }, parent)
-    corner(field, UDim.new(0, 9))
+    corner(field, UDim.new(0, 10))
     local outline = stroke(field, "stroke")
+    local ring = shadow(field, { Role = "accent", Blur = 0, Spread = 3, Transparency = 1 })
     local box = create("TextBox", {
-        Position = UDim2.new(0, 11, 0, 0), Size = UDim2.new(1, -22, 1, 0), BackgroundTransparency = 1, BorderSizePixel = 0,
+        Position = UDim2.new(0, 12, 0, 0), Size = UDim2.new(1, -24, 1, 0), BackgroundTransparency = 1, BorderSizePixel = 0,
         ClearTextOnFocus = false, MultiLine = options.MultiLine == true, TextWrapped = options.MultiLine == true,
         FontFace = Fonts.Medium, TextSize = options.TextSize or (M.Text - 1), TextColor3 = Role.text,
         PlaceholderText = tostring(options.Placeholder or ""), PlaceholderColor3 = Role.dim,
@@ -1600,19 +1949,30 @@ local function inputField(window, parent, options, position, size)
         Text = tostring(options.Value or ""), ClipsDescendants = true, ZIndex = 7,
     }, field)
     if options.MultiLine then
-        padding(box, 0, 0, 9, 9)
+        padding(box, 0, 0, 10, 10)
     else
         box.TextTruncate = Enum.TextTruncate.AtEnd
         connect(window, box.Focused, function() box.TextTruncate = Enum.TextTruncate.None end)
         connect(window, box.FocusLost, function() box.TextTruncate = Enum.TextTruncate.AtEnd end)
     end
+    local focused = false
     connect(window, box.Focused, function()
+        focused = true
         setRole(outline, "Color", "accent")
         setRole(field, "BackgroundColor3", "fieldHover")
+        if ring then tween(ring, Theme.tweenFast, { Transparency = 0.78 }) end
     end)
     connect(window, box.FocusLost, function()
+        focused = false
         setRole(outline, "Color", "stroke")
         setRole(field, "BackgroundColor3", "field")
+        if ring then tween(ring, Theme.tweenFast, { Transparency = 1 }) end
+    end)
+    connect(window, field.MouseEnter, function()
+        if not focused then setRole(outline, "Color", "strokeStrong") end
+    end)
+    connect(window, field.MouseLeave, function()
+        if not focused then setRole(outline, "Color", "stroke") end
     end)
     return field, box
 end
@@ -1622,20 +1982,20 @@ function Section:Input(options)
     local M = window.M
     local stacked = options.Stacked == true
     local width = options.Width or 96
-    local card, right, box
+    local item, right, box, inner, _
     if stacked then
-        card = self:_row(options, 0, false)
+        item, _, _, _, inner = self:_row(options, 0, false)
         local field
-        field, box = inputField(window, card, options, UDim2.new(), UDim2.new(1, 0, 0, M.Field))
+        field, box = inputField(window, inner, options, UDim2.new(), UDim2.new(1, 0, 0, M.Field))
         field.LayoutOrder = 2
     else
-        card, right = self:_row(options, width, false)
+        item, right = self:_row(options, width, false)
         options.Anchor = Vector2.new(1, 0.5)
         box = select(2, inputField(window, right, options, UDim2.new(1, 0, 0.5, 0), UDim2.new(0, width, 0, M.Input)))
         box.TextXAlignment = options.Align or Enum.TextXAlignment.Center
     end
-    local entry = window:_register(self, card, tostring(options.Title or "") .. " " .. tostring(options.Description or ""))
-    local control = elementBase(entry, card)
+    local entry = window:_register(self, item.Frame, tostring(options.Title or "") .. " " .. tostring(options.Description or ""))
+    local control = elementBase(entry, item)
     control.TextBox = box
     function control:Set(value) box.Text = tostring(value or "") end
     function control:Get() return box.Text end
@@ -1652,23 +2012,18 @@ end
 
 function Section:TextArea(options)
     local window = self.Window
-    local M = window.M
     local height = options.Height or 82
-    local titled = options.Title and tostring(options.Title) ~= ""
-    local card = self:_card(M.Row)
-    card.AutomaticSize = Enum.AutomaticSize.Y
-    padding(card, 14, 14, titled and 10 or 12, 12)
-    create("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }, card)
-    if titled then
-        label(card, tostring(options.Title), {
-            Size = UDim2.new(1, 0, 0, 20), Position = UDim2.new(), FontFace = Fonts.Medium, TextSize = M.Text, LayoutOrder = 1, ZIndex = 5,
-        })
+    local item, _, _, _, inner = self:_row(options, 0, false)
+    if not (options.Title and tostring(options.Title) ~= "") then
+        for _, child in ipairs(inner:GetChildren()) do
+            if child:IsA("Frame") then child.Visible = false end
+        end
     end
     options.MultiLine = true
-    local field, box = inputField(window, card, options, UDim2.new(), UDim2.new(1, 0, 0, height))
+    local field, box = inputField(window, inner, options, UDim2.new(), UDim2.new(1, 0, 0, height))
     field.LayoutOrder = 2
-    local entry = window:_register(self, card, options.Title)
-    local control = elementBase(entry, card)
+    local entry = window:_register(self, item.Frame, options.Title)
+    local control = elementBase(entry, item)
     control.TextBox = box
     function control:Set(value) box.Text = tostring(value or "") end
     function control:Get() return box.Text end
@@ -1679,109 +2034,147 @@ function Section:Segmented(options)
     local window = self.Window
     local M = window.M
     local items = options.Options or { "Low", "Medium", "High" }
-    local width = options.Width or 192
-    local card, right = self:_row(options, width, false)
+    local width = options.Width or 196
+    local item, right = self:_row(options, width, false)
     local frame = create("Frame", {
         AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, 0, 0.5, 0), Size = UDim2.new(0, width, 0, M.Input),
         BackgroundColor3 = Role.field, BorderSizePixel = 0, ZIndex = 6,
     }, right)
-    corner(frame, UDim.new(0, 9))
+    corner(frame, UDim.new(0, 10))
     stroke(frame, "stroke")
     padding(frame, 3, 3, 3, 3)
     local highlight = create("Frame", {
-        Size = UDim2.new(1 / #items, -2, 1, 0), BackgroundColor3 = Role.accent, BackgroundTransparency = 0.84,
-        BorderSizePixel = 0, ZIndex = 7,
+        Size = UDim2.new(1 / #items, 0, 1, 0), BackgroundColor3 = Role.raised, BorderSizePixel = 0, ZIndex = 7,
     }, frame)
-    corner(highlight, UDim.new(0, 7))
-    stroke(highlight, "accent", 1, 0.45)
-    local entry = window:_register(self, card, tostring(options.Title or "") .. " " .. table.concat(items, " "))
-    local control = elementBase(entry, card)
+    corner(highlight, UDim.new(0, 8))
+    edge(highlight, "strokeStrong", "stroke")
+    shadow(highlight, { Blur = 6, Y = 2, Transparency = 0.6 })
+    local entry = window:_register(self, item.Frame, tostring(options.Title or "") .. " " .. table.concat(items, " "))
+    local control = elementBase(entry, item)
     local buttons = {}
     function control:Set(value, fire, instant)
         local index = table.find(items, value) or 1
         self.Value = items[index]
         for current, button in ipairs(buttons) do
-            local active = current == index
-            button.FontFace = active and Fonts.Bold or Fonts.Medium
-            setRole(button, "TextColor3", active and "accentText" or "muted", instant)
+            setRole(button, "TextColor3", current == index and "accentText" or "muted", instant)
         end
-        local position = UDim2.new((index - 1) / #items, 1, 0, 0)
+        local position = UDim2.new((index - 1) / #items, 0, 0, 0)
         if instant then highlight.Position = position else tween(highlight, Theme.tweenSlide, { Position = position }) end
         if fire then safeCall(options.Callback, self.Value) end
     end
     function control:Get() return self.Value end
-    for index, item in ipairs(items) do
+    for index, name in ipairs(items) do
         local button = create("TextButton", {
-            Size = UDim2.new(1 / #items, -2, 1, 0), Position = UDim2.new((index - 1) / #items, 1, 0, 0),
-            BackgroundTransparency = 1, AutoButtonColor = false, FontFace = Fonts.Medium, TextSize = 12,
-            TextColor3 = Role.muted, Text = tostring(item), ZIndex = 8,
+            Size = UDim2.new(1 / #items, 0, 1, 0), Position = UDim2.new((index - 1) / #items, 0, 0, 0),
+            BackgroundTransparency = 1, AutoButtonColor = false, FontFace = Fonts.SemiBold, TextSize = 13,
+            TextColor3 = Role.muted, Text = tostring(name), ZIndex = 8,
         }, frame)
         buttons[index] = button
+        connect(window, button.MouseEnter, function()
+            if control.Value ~= name then setRole(button, "TextColor3", "text") end
+        end)
+        connect(window, button.MouseLeave, function()
+            if control.Value ~= name then setRole(button, "TextColor3", "muted") end
+        end)
         connect(window, button.Activated, function()
-            if control.Value ~= item then control:Set(item, true) end
+            if control.Value ~= name then control:Set(name, true) end
         end)
     end
     control:Set(options.Value or items[1], false, true)
     return control
 end
 
+local function themeSwatch(parent, name, position, zIndex)
+    local swatch = create("Frame", {
+        AnchorPoint = Vector2.new(0, 0.5), Position = position, Size = UDim2.fromOffset(12, 12), BackgroundColor3 = Color3.new(1, 1, 1),
+        BorderSizePixel = 0, ZIndex = zIndex,
+    }, parent)
+    corner(swatch, UDim.new(1, 0))
+    local gradient = create("UIGradient", { Rotation = 90 }, swatch)
+    local function paint(value)
+        local source = Themes[value]
+        if source then gradient.Color = ColorSequence.new(source.fillTop, source.fillBottom) end
+    end
+    paint(name)
+    return paint
+end
+
 function Section:Dropdown(options)
     local window = self.Window
     local M = window.M
     local items = {}
-    for _, item in ipairs(options.Options or {}) do
-        items[#items + 1] = type(item) == "table" and { Text = tostring(item.Text or item.Value), Value = item.Value }
-            or { Text = tostring(item), Value = item }
+    local swatches = #(options.Options or {}) > 0
+    for _, choice in ipairs(options.Options or {}) do
+        items[#items + 1] = type(choice) == "table" and { Text = tostring(choice.Text or choice.Value), Value = choice.Value }
+            or { Text = tostring(choice), Value = choice }
+        if not Themes[items[#items].Value] then swatches = false end
     end
-    local width, rowHeight = options.Width or 156, 34
-    local card, right = self:_row(options, width, false)
+    local width, rowHeight = options.Width or 156, 36
+    local item, right, _, _, inner = self:_row(options, width, false)
     local head = create("TextButton", {
         AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, 0, 0.5, 0), Size = UDim2.new(0, width, 0, M.Input),
         BackgroundColor3 = Role.field, BorderSizePixel = 0, AutoButtonColor = false, Text = "", ZIndex = 6,
     }, right)
-    corner(head, UDim.new(0, 9))
+    corner(head, UDim.new(0, 10))
     local headStroke = stroke(head, "stroke")
+    local ring = shadow(head, { Role = "accent", Blur = 0, Spread = 3, Transparency = 1 })
+    local textX = swatches and 32 or 12
+    local paintHead = swatches and themeSwatch(head, items[1].Value, UDim2.new(0, 12, 0.5, 0), 7)
     local headText = label(head, "", {
-        Position = UDim2.new(0, 11, 0, 0), Size = UDim2.new(1, -36, 1, 0), FontFace = Fonts.SemiBold, TextSize = 13,
-        TextColor3 = Role.textSoft, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 7,
+        Position = UDim2.new(0, textX, 0, 0), Size = UDim2.new(1, -(textX + 26), 1, 0), FontFace = Fonts.SemiBold, TextSize = 14,
+        TextColor3 = Role.text, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 7,
     })
     local chevron = iconObject(head, "chevron-down", {
-        AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0), Size = UDim2.fromOffset(14, 14),
+        AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0), Size = UDim2.fromOffset(15, 15),
         Color = Role.muted, ZIndex = 7,
     })
+    local menuHeight = #items * rowHeight + 8
     local menu = create("Frame", {
-        Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, Visible = false,
+        Size = UDim2.new(1, 0, 0, 0), BackgroundColor3 = Role.field, BorderSizePixel = 0, ClipsDescendants = true, Visible = false,
         LayoutOrder = 2, ZIndex = 6,
-    }, card)
-    create("UIListLayout", { Padding = UDim.new(0, 5), SortOrder = Enum.SortOrder.LayoutOrder }, menu)
+    }, inner)
+    corner(menu, UDim.new(0, 11))
+    stroke(menu, "stroke")
     local texts = {}
-    for _, item in ipairs(items) do texts[#texts + 1] = item.Text end
-    local entry = window:_register(self, card, tostring(options.Title or "") .. " " .. table.concat(texts, " "))
-    local control = elementBase(entry, card)
+    for _, choice in ipairs(items) do texts[#texts + 1] = choice.Text end
+    local entry = window:_register(self, item.Frame, tostring(options.Title or "") .. " " .. table.concat(texts, " "))
+    local control = elementBase(entry, item)
     control.Open = false
-    local optionButtons = {}
+    local optionButtons, revision = {}, 0
     local function display(value)
-        for _, item in ipairs(items) do
-            if item.Value == value then return item.Text end
+        for _, choice in ipairs(items) do
+            if choice.Value == value then return choice.Text end
         end
         return tostring(value or "")
     end
     function control:SetOpen(open)
+        local was = self.Open
         self.Open = open == true
+        revision = revision + 1
+        local current = revision
         if self.Open then
             for _, other in ipairs(window.Dropdowns) do
                 if other ~= self and other.Open then other:SetOpen(false) end
             end
+            menu.Visible = true
+            tween(menu, Theme.tweenMed, { Size = UDim2.new(1, 0, 0, menuHeight) })
+        elseif was then
+            tween(menu, Theme.tweenMed, { Size = UDim2.new(1, 0, 0, 0) })
+            task.delay(Theme.tweenMed.Time, function()
+                if current == revision and menu.Parent then menu.Visible = false end
+            end)
         end
-        menu.Visible = self.Open
         headText.Text = display(self.Value)
+        if paintHead then paintHead(self.Value) end
         tween(chevron, Theme.tweenMed, { Rotation = self.Open and 180 or 0 })
         setRole(headStroke, "Color", self.Open and "accent" or "stroke")
-        for index, item in ipairs(items) do
+        if ring then tween(ring, Theme.tweenFast, { Transparency = self.Open and 0.78 or 1 }) end
+        for index, choice in ipairs(items) do
             local button = optionButtons[index]
-            local selected = item.Value == self.Value
-            setRole(button.Frame, "BackgroundColor3", selected and "raised" or "field", true)
-            setRole(button.Label, "TextColor3", selected and "accentText" or "textSoft", true)
+            local selected = choice.Value == self.Value
+            button.Frame.BackgroundTransparency = selected and 0 or 1
+            setRole(button.Frame, "BackgroundColor3", "raised", true)
+            setRole(button.Label, "TextColor3", selected and "text" or "textSoft", true)
             button.Check.Visible = selected
         end
     end
@@ -1791,31 +2184,33 @@ function Section:Dropdown(options)
         if fire then safeCall(options.Callback, value) end
     end
     function control:Get() return self.Value end
-    for index, item in ipairs(items) do
+    for index, choice in ipairs(items) do
         local button = create("TextButton", {
-            Size = UDim2.new(1, 0, 0, rowHeight), BackgroundColor3 = Role.field, BorderSizePixel = 0,
-            AutoButtonColor = false, Text = "", LayoutOrder = index, ZIndex = 7,
+            Position = UDim2.new(0, 4, 0, 4 + (index - 1) * rowHeight), Size = UDim2.new(1, -8, 0, rowHeight), BackgroundColor3 = Role.raised,
+            BackgroundTransparency = 1, BorderSizePixel = 0, AutoButtonColor = false, Text = "", LayoutOrder = index, ZIndex = 7,
         }, menu)
-        corner(button, UDim.new(0, 9))
-        stroke(button, "stroke")
-        local text = label(button, item.Text, {
-            Position = UDim2.new(0, 12, 0, 0), Size = UDim2.new(1, -44, 1, 0), FontFace = Fonts.Medium, TextSize = 13,
+        corner(button, UDim.new(0, 8))
+        if swatches then themeSwatch(button, choice.Value, UDim2.new(0, 12, 0.5, 0), 8) end
+        local text = label(button, choice.Text, {
+            Position = UDim2.new(0, textX, 0, 0), Size = UDim2.new(1, -(textX + 32), 1, 0), FontFace = Fonts.Medium, TextSize = 14,
             TextColor3 = Role.textSoft, ZIndex = 8,
         })
         local check = iconObject(button, "check", {
-            AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -12, 0.5, 0), Size = UDim2.fromOffset(14, 14),
+            AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -12, 0.5, 0), Size = UDim2.fromOffset(15, 15),
             Color = Role.accent, ZIndex = 8,
         })
         optionButtons[index] = { Frame = button, Label = text, Check = check }
-        connect(window, button.Activated, function() control:Set(item.Value, true) end)
+        connect(window, button.Activated, function() control:Set(choice.Value, true) end)
         connect(window, button.MouseEnter, function()
-            if item.Value ~= control.Value then setRole(button, "BackgroundColor3", "fieldHover") end
+            if choice.Value ~= control.Value then tween(button, Theme.tweenFast, { BackgroundTransparency = 0.5 }) end
         end)
         connect(window, button.MouseLeave, function()
-            setRole(button, "BackgroundColor3", item.Value == control.Value and "raised" or "field")
+            if choice.Value ~= control.Value then tween(button, Theme.tweenFast, { BackgroundTransparency = 1 }) end
         end)
     end
     connect(window, head.Activated, function() control:SetOpen(not control.Open) end)
+    connect(window, head.MouseEnter, function() setRole(head, "BackgroundColor3", "fieldHover") end)
+    connect(window, head.MouseLeave, function() setRole(head, "BackgroundColor3", "field") end)
     table.insert(window.Dropdowns, control)
     control.Value = options.Value ~= nil and options.Value or (items[1] and items[1].Value)
     control:SetOpen(false)
@@ -1827,32 +2222,35 @@ function Section:Slider(options)
     local M = window.M
     local minimum, maximum = tonumber(options.Min) or 0, tonumber(options.Max) or 100
     local step = tonumber(options.Step) or 1
-    local card = self:_card(M.Row + 18)
+    local item = self:_item("row")
+    local card = create("Frame", { Size = UDim2.new(1, 0, 0, M.Row + 18), BackgroundTransparency = 1, ZIndex = 5 }, item.Frame)
     label(card, tostring(options.Title or ""), {
-        Position = UDim2.new(0, 14, 0, 9), Size = UDim2.new(1, -100, 0, 20), FontFace = Fonts.Medium, TextSize = M.Text, ZIndex = 5,
+        Position = UDim2.new(0, 14, 0, 10), Size = UDim2.new(1, -100, 0, 20), FontFace = Fonts.Medium, TextSize = M.Text, ZIndex = 5,
     })
     local valueLabel = label(card, "", {
-        AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -14, 0, 9), Size = UDim2.new(0, 80, 0, 20),
-        FontFace = Fonts.Bold, TextSize = 13, TextColor3 = Role.accentText, TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 5,
+        AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -14, 0, 10), Size = UDim2.new(0, 80, 0, 20),
+        FontFace = Fonts.Bold, TextSize = 14, TextColor3 = Role.accentText, TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 5,
     })
     local bar = create("Frame", {
         Position = UDim2.new(0, 14, 0, M.Row - 2), Size = UDim2.new(1, -28, 0, 6), BackgroundColor3 = Role.toggleOff,
         BorderSizePixel = 0, ZIndex = 5,
     }, card)
     corner(bar, UDim.new(1, 0))
-    local fill = create("Frame", { Size = UDim2.new(0, 0, 1, 0), BackgroundColor3 = Role.accent, BorderSizePixel = 0, ZIndex = 6 }, bar)
+    local fill = create("Frame", { Size = UDim2.new(0, 0, 1, 0), BackgroundColor3 = Role.light, BorderSizePixel = 0, ZIndex = 6 }, bar)
     corner(fill, UDim.new(1, 0))
+    themedGradient(fill, { "fillBottom", "fillTop" }, {})
     local knob = create("Frame", {
-        AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0, 0, 0.5, 0), Size = UDim2.fromOffset(16, 16),
-        BackgroundColor3 = Role.knobOn, BorderSizePixel = 0, ZIndex = 7,
+        AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0, 0, 0.5, 0), Size = UDim2.fromOffset(18, 18),
+        BackgroundColor3 = Role.light, BorderSizePixel = 0, ZIndex = 7,
     }, bar)
     corner(knob, UDim.new(1, 0))
-    stroke(knob, "accent", 2, 0)
+    stroke(knob, "accentDeep", 2, 0)
+    shadow(knob, { Blur = 8, Y = 2, Transparency = 0.5 })
     local hit = create("TextButton", {
         Position = UDim2.new(0, 0, 0, M.Row - 14), Size = UDim2.new(1, 0, 0, 30), BackgroundTransparency = 1, Text = "", ZIndex = 8,
     }, card)
-    local entry = window:_register(self, card, options.Title)
-    local control = elementBase(entry, card)
+    local entry = window:_register(self, item.Frame, options.Title)
+    local control = elementBase(entry, item)
     local suffix = tostring(options.Suffix or "")
     function control:Set(value, fire)
         value = math.clamp(tonumber(value) or minimum, minimum, maximum)
@@ -1873,6 +2271,7 @@ function Section:Slider(options)
     connect(window, hit.InputBegan, function(input)
         if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
             dragging = true
+            tween(knob, Theme.tweenSpring, { Size = UDim2.fromOffset(22, 22) })
             update(input.Position.X)
         end
     end)
@@ -1884,6 +2283,7 @@ function Section:Slider(options)
     connect(window, UserInputService.InputEnded, function(input)
         if dragging and (input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch) then
             dragging = false
+            tween(knob, Theme.tweenSpring, { Size = UDim2.fromOffset(18, 18) })
             if not options.Live then safeCall(options.Callback, control.Value) end
         end
     end)
@@ -1893,30 +2293,28 @@ end
 
 function Section:Keybind(options)
     local window = self.Window
-    local card, right = self:_row(options, 112, false)
+    local item, right = self:_row(options, 132, false)
     local keyButton = create("TextButton", {
-        AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -38, 0.5, 0), Size = UDim2.new(0, 72, 0, 30),
-        BackgroundColor3 = Role.field, BorderSizePixel = 0, AutoButtonColor = false, FontFace = Fonts.Bold, TextSize = 12,
+        AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -36, 0.5, 0), Size = UDim2.new(0, 96, 0, 30),
+        BackgroundColor3 = Role.raised, BorderSizePixel = 0, AutoButtonColor = false, FontFace = Fonts.Bold, TextSize = 13,
         TextColor3 = Role.accentText, ZIndex = 6,
     }, right)
-    corner(keyButton, UDim.new(0, 8))
-    local keyStroke = stroke(keyButton, "stroke")
+    corner(keyButton, UDim.new(0, 9))
+    local keyStroke = stroke(keyButton, "strokeStrong")
+    shadow(keyButton, { Blur = 0, Y = 2, Transparency = 0.5 })
     local reset = create("TextButton", {
         AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, 0, 0.5, 0), Size = UDim2.new(0, 30, 0, 30),
-        BackgroundColor3 = Role.field, BorderSizePixel = 0, AutoButtonColor = false, Text = "", ZIndex = 6,
+        BackgroundColor3 = Role.raised, BackgroundTransparency = 1, BorderSizePixel = 0, AutoButtonColor = false, Text = "", ZIndex = 6,
     }, right)
-    corner(reset, UDim.new(0, 8))
-    stroke(reset, "stroke")
+    corner(reset, UDim.new(0, 9))
     iconObject(reset, "rotate-ccw", {
-        AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(14, 14),
+        AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(15, 15),
         Color = Role.muted, ZIndex = 7,
     })
-    for _, target in ipairs({ keyButton, reset }) do
-        connect(window, target.MouseEnter, function() setRole(target, "BackgroundColor3", "fieldHover") end)
-        connect(window, target.MouseLeave, function() setRole(target, "BackgroundColor3", "field") end)
-    end
-    local entry = window:_register(self, card, options.Title)
-    local control = elementBase(entry, card)
+    connect(window, reset.MouseEnter, function() tween(reset, Theme.tweenFast, { BackgroundTransparency = 0 }) end)
+    connect(window, reset.MouseLeave, function() tween(reset, Theme.tweenFast, { BackgroundTransparency = 1 }) end)
+    local entry = window:_register(self, item.Frame, options.Title)
+    local control = elementBase(entry, item)
     control.Value = typeof(options.Value) == "EnumItem" and options.Value or Enum.KeyCode.F6
     control.Waiting = false
     local default = typeof(options.Default) == "EnumItem" and options.Default or control.Value
@@ -1925,15 +2323,15 @@ function Section:Keybind(options)
         self.Waiting = false
         keyButton.Text = key.Name
         setRole(keyButton, "TextColor3", "accentText")
-        setRole(keyStroke, "Color", "stroke")
+        setRole(keyStroke, "Color", "strokeStrong")
         if fire then safeCall(options.Callback, key) end
     end
     function control:Get() return self.Value end
     connect(window, keyButton.Activated, function()
         control.Waiting = not control.Waiting
-        keyButton.Text = control.Waiting and "PRESS..." or control.Value.Name
+        keyButton.Text = control.Waiting and "Press..." or control.Value.Name
         setRole(keyButton, "TextColor3", control.Waiting and "warning" or "accentText")
-        setRole(keyStroke, "Color", control.Waiting and "warning" or "stroke")
+        setRole(keyStroke, "Color", control.Waiting and "warning" or "strokeStrong")
     end)
     connect(window, reset.Activated, function() control:Set(default, true) end)
     connect(window, UserInputService.InputBegan, function(input, processed)
@@ -1956,26 +2354,31 @@ end
 function Section:Paragraph(options)
     local window = self.Window
     local M = window.M
-    local card = create("Frame", {
-        Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundColor3 = Role.field,
-        BackgroundTransparency = 0.2, BorderSizePixel = 0, LayoutOrder = self:_nextOrder(), ZIndex = 4,
-    }, self.Content)
-    corner(card, UDim.new(0, M.Corner))
-    stroke(card, "stroke")
-    padding(card, 14, 14, 11, 12)
-    create("UIListLayout", { Padding = UDim.new(0, 4), SortOrder = Enum.SortOrder.LayoutOrder }, card)
-    local title = label(card, tostring(options.Title or ""), {
-        Position = UDim2.new(), Size = UDim2.new(1, 0, 0, 18), FontFace = Fonts.Bold, TextSize = M.Text - 1,
+    local item = self:_item("note")
+    local inner = create("Frame", {
+        Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, ZIndex = 5,
+    }, item.Frame)
+    item.Note = padding(inner, 14, 14, 11, 12)
+    self:_refreshGroup(item.Group)
+    iconObject(inner, options.Icon or "info", {
+        Position = UDim2.fromOffset(0, 1), Size = UDim2.fromOffset(15, 15), Color = Role.dim, ZIndex = 6,
+    })
+    local column = create("Frame", {
+        Position = UDim2.new(0, 25, 0, 0), Size = UDim2.new(1, -25, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, ZIndex = 5,
+    }, inner)
+    create("UIListLayout", { Padding = UDim.new(0, 3), SortOrder = Enum.SortOrder.LayoutOrder }, column)
+    local title = label(column, tostring(options.Title or ""), {
+        Position = UDim2.new(), Size = UDim2.new(1, 0, 0, 18), FontFace = Fonts.SemiBold, TextSize = M.Text - 1, TextColor3 = Role.textSoft,
         LayoutOrder = 1, ZIndex = 5,
     })
     title.Visible = title.Text ~= ""
-    local body = label(card, tostring(options.Content or ""), {
+    local body = label(column, tostring(options.Content or ""), {
         Position = UDim2.new(), Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
-        FontFace = Fonts.Regular, TextSize = M.Small + 1, TextColor3 = Role.muted, TextWrapped = true,
+        FontFace = Fonts.Regular, TextSize = M.Small, TextColor3 = Role.muted, TextWrapped = true,
         TextYAlignment = Enum.TextYAlignment.Top, LineHeight = 1.12, LayoutOrder = 2, ZIndex = 5,
     })
-    local entry = window:_register(self, card, tostring(options.Title or "") .. " " .. tostring(options.Content or ""))
-    local control = elementBase(entry, card)
+    local entry = window:_register(self, item.Frame, tostring(options.Title or "") .. " " .. tostring(options.Content or ""))
+    local control = elementBase(entry, item)
     function control:Set(newTitle, newContent)
         if newTitle ~= nil then
             title.Text = tostring(newTitle)
@@ -1990,23 +2393,30 @@ function Section:Status(options)
     options = type(options) == "table" and options or { Text = tostring(options or "") }
     local window = self.Window
     local M = window.M
-    local card = self:_card(M.Status)
-    local dot = create("Frame", {
-        AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 15, 0.5, 0), Size = UDim2.fromOffset(7, 7),
-        BackgroundColor3 = Role.muted, BorderSizePixel = 0, ZIndex = 5,
+    local item = self:_item("status")
+    local card = create("Frame", { Size = UDim2.new(1, 0, 0, M.Status), BackgroundTransparency = 1, ZIndex = 5 }, item.Frame)
+    local halo = create("Frame", {
+        AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0, 21, 0.5, 0), Size = UDim2.fromOffset(16, 16),
+        BackgroundColor3 = Role.muted, BackgroundTransparency = 0.82, BorderSizePixel = 0, ZIndex = 5,
     }, card)
+    corner(halo, UDim.new(1, 0))
+    local dot = create("Frame", {
+        AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(7, 7),
+        BackgroundColor3 = Role.muted, BorderSizePixel = 0, ZIndex = 6,
+    }, halo)
     corner(dot, UDim.new(1, 0))
     local text = label(card, tostring(options.Text or ""), {
-        Position = UDim2.new(0, 31, 0, 0), Size = UDim2.new(1, -45, 1, 0), FontFace = Fonts.SemiBold, TextSize = M.Text - 1,
+        Position = UDim2.new(0, 39, 0, 0), Size = UDim2.new(1, -53, 1, 0), FontFace = Fonts.Medium, TextSize = M.Text - 1,
         TextColor3 = Role.textSoft, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 5,
     })
-    local entry = window:_register(self, card, options.Title or options.Text)
-    local control = elementBase(entry, card)
+    local entry = window:_register(self, item.Frame, options.Title or options.Text)
+    local control = elementBase(entry, item)
     control.Label = text
     function control:Set(value, tone)
         text.Text = tostring(value or "")
         applyTone(text, "TextColor3", tone, "textSoft", true)
         applyTone(dot, "BackgroundColor3", tone, "muted", true)
+        applyTone(halo, "BackgroundColor3", tone, "muted", true)
     end
     function control:Get() return text.Text end
     control:Set(options.Text, options.Tone)
@@ -2017,19 +2427,13 @@ function Section:Display(options)
     local window = self.Window
     local M = window.M
     local card = self:_card(M.Display)
-    sectionLabel(card, options.Title, { Position = UDim2.new(0, 14, 0, 10), Size = UDim2.new(1, -130, 0, 22) })
+    sectionLabel(card, options.Title, { Position = UDim2.new(0, 16, 0, 12), Size = UDim2.new(1, -130, 0, 22) })
     local badge = makePill(card, tostring(options.Badge or ""), "muted", {
-        Dot = true, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -10, 0, 10), Height = 22, ZIndex = 6,
+        Dot = true, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 12), Height = 22, ZIndex = 6,
     })
     badge.Frame.Visible = options.Badge ~= nil
-    local box = create("Frame", {
-        Position = UDim2.new(0, 10, 0, 40), Size = UDim2.new(1, -20, 0, M.Display - 50), BackgroundColor3 = Role.field,
-        BorderSizePixel = 0, ClipsDescendants = true, ZIndex = 5,
-    }, card)
-    corner(box, UDim.new(0, 9))
-    stroke(box, "stroke")
-    local message = label(box, "", {
-        Size = UDim2.new(1, -24, 1, 0), Position = UDim2.new(0, 12, 0, 0), TextSize = M.Text - 1,
+    local message = label(card, "", {
+        Size = UDim2.new(1, -32, 0, M.Display - 56), Position = UDim2.new(0, 16, 0, 42), TextSize = M.Text + 1, FontFace = Fonts.SemiBold,
         TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 6,
     })
     local entry = window:_register(self, card, options.Title)
@@ -2053,33 +2457,41 @@ local function valueCard(section, options)
     local window = section.Window
     local M = window.M
     local card = section:_card(M.Display)
-    local buttonWidth = options.Button and 78 or 0
+    local glow = light(card, {
+        Role = "success", Corner = M.Corner, Strength = 0.24, Offset = Vector2.new(-0.42, 0.55), Scale = 1.9, Transparency = 1, ZIndex = 1,
+    })
+    local rim = stroke(card, "success", 1, 1)
+    pcall(function() rim.ZIndex = 3 end)
+    local buttonWidth = options.Button and 76 or 0
     local head = create("Frame", {
-        Position = UDim2.new(0, 14, 0, 10), Size = UDim2.new(1, -(buttonWidth > 0 and buttonWidth + 36 or 28), 0, 24),
+        Position = UDim2.new(0, 16, 0, 12), Size = UDim2.new(1, -(buttonWidth > 0 and buttonWidth + 40 or 32), 0, 24),
         BackgroundTransparency = 1, BorderSizePixel = 0, ClipsDescendants = true, ZIndex = 5,
     }, card)
     create("UIListLayout", {
-        FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder,
+        FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 9), SortOrder = Enum.SortOrder.LayoutOrder,
         VerticalAlignment = Enum.VerticalAlignment.Center,
     }, head)
     sectionLabel(head, options.Title, {
         Position = UDim2.new(), Size = UDim2.new(0, 0, 1, 0), AutomaticSize = Enum.AutomaticSize.X,
-        TextTruncate = Enum.TextTruncate.None, LayoutOrder = 1,
+        TextTruncate = Enum.TextTruncate.None, TextSize = 12, LayoutOrder = 1,
     })
+    local bar = create("Frame", {
+        Size = UDim2.fromOffset(1, 11), BackgroundColor3 = Role.strokeStrong, BorderSizePixel = 0, Visible = false, LayoutOrder = 2, ZIndex = 5,
+    }, head)
     local meta = label(head, "", {
         Position = UDim2.new(), Size = UDim2.new(0, 0, 1, 0), AutomaticSize = Enum.AutomaticSize.X, FontFace = Fonts.Medium,
-        TextSize = 12, TextColor3 = Role.muted, LayoutOrder = 2, ZIndex = 5,
+        TextSize = 13, TextColor3 = Role.muted, LayoutOrder = 3, ZIndex = 5,
     })
     local view = { Card = card, Meta = meta, Text = "", ButtonTitle = string.upper(tostring(options.Button or "")) }
     if options.Button then
         view.Button = buttonCard(window, card, {
-            Title = view.ButtonTitle, Size = UDim2.fromOffset(buttonWidth, 26), Position = UDim2.new(1, -(buttonWidth + 10), 0, 9),
-            TextSize = 11, TextColor = "text", Fill = "field", FillHover = "fieldHover", Radius = UDim.new(1, 0), ZIndex = 5,
+            Title = view.ButtonTitle, Size = UDim2.fromOffset(buttonWidth, 26), Position = UDim2.new(1, -(buttonWidth + 12), 0, 11),
+            TextSize = 11, TextColor = "text", Radius = UDim.new(1, 0), ZIndex = 5,
             Callback = options.Callback,
         })
     end
     local value = label(card, "", {
-        Position = UDim2.new(0, 14, 0, 38), Size = UDim2.new(1, -28, 0, M.Display - 48), FontFace = Fonts.Medium,
+        Position = UDim2.new(0, 16, 0, 42), Size = UDim2.new(1, -32, 0, M.Display - 54), FontFace = Fonts.Medium,
         TextScaled = true, RichText = true, TextColor3 = Role.dim, ZIndex = 5,
     })
     local limit = create("UITextSizeConstraint", { MinTextSize = 11, MaxTextSize = M.Text }, value)
@@ -2090,15 +2502,26 @@ local function valueCard(section, options)
         local has = tostring(markup or "") ~= ""
         self.Text = plain
         value.FontFace = has and Fonts.Bold or Fonts.Medium
-        limit.MaxTextSize = has and (M.Title + 3) or M.Text
+        limit.MaxTextSize = has and (M.Title + 6) or M.Text
         value.Text = has and markup or placeholder
         if has then
             applyTone(value, "TextColor3", tone, "text", instant)
+            applyTone(glow, "BackgroundColor3", tone, "accent", true)
+            applyTone(rim, "Color", tone, "accent", true)
         else
             setRole(value, "TextColor3", "dim", true)
         end
+        if instant then
+            glow.BackgroundTransparency, rim.Transparency = has and 0 or 1, has and 0.72 or 1
+        else
+            tween(glow, Theme.tweenMed, { BackgroundTransparency = has and 0 or 1 })
+            tween(rim, Theme.tweenMed, { Transparency = has and 0.72 or 1 })
+        end
     end
-    function view:SetMeta(text) meta.Text = tostring(text or "") end
+    function view:SetMeta(text)
+        meta.Text = tostring(text or "")
+        bar.Visible = meta.Text ~= ""
+    end
     view:Paint("", "", nil, true)
     return view
 end
@@ -2129,7 +2552,7 @@ function Section:Code(options)
             end
         end
         local count = #control.Parts
-        local words = count > 0 and ("|  " .. count .. " " .. unit .. (count == 1 and "" or "s")) or ""
+        local words = count > 0 and (count .. " " .. unit .. (count == 1 and "" or "s")) or ""
         local note = status and tostring(status) or ""
         view:SetMeta(words ~= "" and note ~= "" and (words .. "  ·  " .. note) or (words ~= "" and words or note))
         view:Paint(table.concat(pieces), table.concat(plain), tone, instant)
@@ -2181,12 +2604,12 @@ function Section:Riddle(options)
     options = type(options) == "table" and options or {}
     local window = self.Window
     local M = window.M
-    local questionCard = self:_card(M.Row)
-    questionCard.AutomaticSize = Enum.AutomaticSize.Y
-    padding(questionCard, 14, 14, 10, 14)
-    create("UIListLayout", { Padding = UDim.new(0, 4), SortOrder = Enum.SortOrder.LayoutOrder }, questionCard)
+    local questionCard = self:_card()
+    questionCard.Size, questionCard.AutomaticSize = UDim2.new(1, 0, 0, 0), Enum.AutomaticSize.Y
+    padding(questionCard, 16, 16, 11, 15)
+    create("UIListLayout", { Padding = UDim.new(0, 3), SortOrder = Enum.SortOrder.LayoutOrder }, questionCard)
     sectionLabel(questionCard, options.QuestionTitle or "Question", {
-        Position = UDim2.new(), Size = UDim2.new(1, 0, 0, 24), LayoutOrder = 1,
+        Position = UDim2.new(), Size = UDim2.new(1, 0, 0, 24), TextSize = 12, LayoutOrder = 1,
     })
     local question = label(questionCard, "", {
         Position = UDim2.new(), Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, FontFace = Fonts.Medium,
@@ -2257,27 +2680,33 @@ function Section:Riddle(options)
     return control
 end
 
+local function scrollPanel(window, card, top, height)
+    create("Frame", {
+        Position = UDim2.new(0, 14, 0, top - 1), Size = UDim2.new(1, -28, 0, 1), BackgroundColor3 = Role.stroke, BorderSizePixel = 0, ZIndex = 5,
+    }, card)
+    local scroll = create("ScrollingFrame", {
+        Position = UDim2.new(0, 4, 0, top), Size = UDim2.new(1, -8, 0, height), BackgroundTransparency = 1, BorderSizePixel = 0,
+        ScrollBarThickness = 3, ScrollBarImageColor3 = Role.strokeStrong, ScrollBarImageTransparency = 0.1,
+        AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(), ScrollingDirection = Enum.ScrollingDirection.Y,
+        ClipsDescendants = true, ZIndex = 5,
+    }, card)
+    return scroll
+end
+
 function Section:Log(options)
     options = options or {}
     local window = self.Window
     local M = window.M
     local height = options.Height or 260
     local card = self:_card(height + 44)
-    sectionLabel(card, options.Title or "Activity Log", { Position = UDim2.new(0, 14, 0, 4), Size = UDim2.new(1, -120, 0, 30) })
+    sectionLabel(card, options.Title or "Latest events", { Position = UDim2.new(0, 16, 0, 2), Size = UDim2.new(1, -120, 0, 36), TextSize = 12 })
     local count = label(card, "0 lines", {
-        AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -14, 0, 4), Size = UDim2.new(0, 90, 0, 30),
-        TextSize = 11, FontFace = Fonts.Medium, TextColor3 = Role.dim, TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 5,
+        AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -16, 0, 2), Size = UDim2.new(0, 90, 0, 36),
+        TextSize = 12, FontFace = Fonts.Medium, TextColor3 = Role.dim, TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 5,
     })
-    local scroll = create("ScrollingFrame", {
-        Position = UDim2.new(0, 10, 0, 34), Size = UDim2.new(1, -20, 0, height),
-        BackgroundColor3 = Role.field, BorderSizePixel = 0,
-        ScrollBarThickness = 3, ScrollBarImageColor3 = Role.strokeStrong, ScrollBarImageTransparency = 0.2,
-        AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(), ClipsDescendants = true, ZIndex = 5,
-    }, card)
-    corner(scroll, UDim.new(0, 9))
-    stroke(scroll, "stroke")
-    create("UIListLayout", { Padding = UDim.new(0, 4), SortOrder = Enum.SortOrder.LayoutOrder }, scroll)
-    padding(scroll, 11, 11, 9, 9)
+    local scroll = scrollPanel(window, card, 39, height)
+    create("UIListLayout", { Padding = UDim.new(0, 7), SortOrder = Enum.SortOrder.LayoutOrder }, scroll)
+    padding(scroll, 12, 12, 11, 11)
     local entry = window:_register(self, card, tostring(options.Title or "Activity Log"))
     local control = elementBase(entry, card)
     control.Labels, control.Max = {}, options.MaxLines or (M.Compact and 80 or 140)
@@ -2288,17 +2717,25 @@ function Section:Log(options)
         timestamp, message = timestamp or "--:--:--", message or raw
         message = message:gsub("(" .. string.rep("%x", 8) .. ")" .. string.rep("%x", 24) .. "%x*", "%1…")
         order = order + 1
-        local line = label(scroll, string.format('<font color="#%s">%s</font>   <font color="#%s">%s</font>',
-            colorHex(Theme.dim), escapeRichText(timestamp), colorHex(Theme[logRole(message)]), escapeRichText(message)), {
-            Size = UDim2.new(1, -4, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, Position = UDim2.new(),
-            FontFace = Fonts.Medium, TextSize = 12, TextWrapped = true, RichText = true, LayoutOrder = order, ZIndex = 6,
+        local tone = logRole(message)
+        local line = create("Frame", {
+            Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, LayoutOrder = order, ZIndex = 6,
+        }, scroll)
+        label(line, string.format('<font color="#%s">●</font>  %s', colorHex(Theme[tone == "textSoft" and "dim" or tone]), escapeRichText(timestamp)), {
+            Size = UDim2.new(0, 76, 0, 16), Position = UDim2.new(), FontFace = Fonts.Medium, TextSize = 12, TextColor3 = Role.dim,
+            RichText = true, ZIndex = 6,
+        })
+        label(line, message, {
+            Position = UDim2.new(0, 80, 0, 0), Size = UDim2.new(1, -80, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
+            FontFace = Fonts.Medium, TextSize = 13, TextColor3 = (tone == "danger" or tone == "warning") and Role[tone] or Role.textSoft,
+            TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top, ZIndex = 6,
         })
         table.insert(self.Labels, line)
         while #self.Labels > self.Max do
             local oldest = table.remove(self.Labels, 1)
             if oldest and oldest.Parent then oldest:Destroy() end
         end
-        count.Text = #self.Labels .. " lines"
+        count.Text = #self.Labels .. (#self.Labels == 1 and " line" or " lines")
         if scrollPending then return end
         scrollPending = true
         task.defer(function()
@@ -2332,7 +2769,7 @@ local function buildChat(window, host, props)
         return connection
     end
     local top, height = props.Top or 34, props.Height or 220
-    local peopleHeight = props.People and 68 or 0
+    local peopleHeight = props.People and 76 or 0
     local listTop = top + peopleHeight
     local avatarsOn = props.Avatars ~= false
     local avatarAssets, avatarLabels = {}, {}
@@ -2362,80 +2799,84 @@ local function buildChat(window, host, props)
     local peopleFrame, peopleTitle, peopleList, peopleEmpty
     if props.People then
         peopleFrame = create("Frame", {
-            Position = UDim2.new(0, 10, 0, top), Size = UDim2.new(1, -20, 0, peopleHeight - 6), BackgroundColor3 = Role.field,
-            BorderSizePixel = 0, ZIndex = 5,
+            Position = UDim2.new(0, 0, 0, top), Size = UDim2.new(1, 0, 0, peopleHeight), BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 5,
         }, host)
-        corner(peopleFrame, UDim.new(0, 9))
-        stroke(peopleFrame, "stroke")
+        create("Frame", {
+            Position = UDim2.new(0, 14, 1, -1), Size = UDim2.new(1, -28, 0, 1), BackgroundColor3 = Role.stroke, BorderSizePixel = 0, ZIndex = 5,
+        }, peopleFrame)
         peopleTitle = label(peopleFrame, "ONLINE NOW", {
-            Position = UDim2.new(0, 11, 0, 5), Size = UDim2.new(1, -22, 0, 13), FontFace = Fonts.Bold, TextSize = 10,
+            Position = UDim2.new(0, 16, 0, 7), Size = UDim2.new(1, -32, 0, 13), FontFace = Fonts.Bold, TextSize = 11,
             TextColor3 = Role.dim, ZIndex = 6,
         })
         peopleList = create("ScrollingFrame", {
-            Position = UDim2.new(0, 5, 0, 19), Size = UDim2.new(1, -10, 1, -21), BackgroundTransparency = 1, BorderSizePixel = 0,
-            ScrollBarThickness = 2, ScrollBarImageColor3 = Role.strokeStrong, ScrollingDirection = Enum.ScrollingDirection.X,
+            Position = UDim2.new(0, 8, 0, 25), Size = UDim2.new(1, -16, 1, -28), BackgroundTransparency = 1, BorderSizePixel = 0,
+            ScrollBarThickness = 0, ScrollingDirection = Enum.ScrollingDirection.X,
             AutomaticCanvasSize = Enum.AutomaticSize.X, CanvasSize = UDim2.new(), ZIndex = 6,
         }, peopleFrame)
         create("UIListLayout", {
             FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 2), SortOrder = Enum.SortOrder.LayoutOrder,
-            VerticalAlignment = Enum.VerticalAlignment.Center,
+            VerticalAlignment = Enum.VerticalAlignment.Top,
         }, peopleList)
         peopleEmpty = label(peopleList, "Nobody is online right now", {
-            Size = UDim2.new(0, 0, 1, 0), AutomaticSize = Enum.AutomaticSize.X, Position = UDim2.new(), TextSize = 12,
+            Size = UDim2.new(0, 0, 0, 32), AutomaticSize = Enum.AutomaticSize.X, Position = UDim2.new(), TextSize = 13,
             TextColor3 = Role.dim, LayoutOrder = 100000, ZIndex = 7,
         })
-        padding(peopleEmpty, 6, 6, 0, 0)
+        padding(peopleEmpty, 8, 8, 0, 0)
     end
     local scroll = create("ScrollingFrame", {
-        Position = UDim2.new(0, 10, 0, listTop), Size = UDim2.new(1, -20, 0, height), BackgroundColor3 = Role.field, BorderSizePixel = 0,
-        ScrollBarThickness = 3, ScrollBarImageColor3 = Role.strokeStrong, ScrollBarImageTransparency = 0.2,
+        Position = UDim2.new(0, 4, 0, listTop), Size = UDim2.new(1, -8, 0, height), BackgroundTransparency = 1, BorderSizePixel = 0,
+        ScrollBarThickness = 3, ScrollBarImageColor3 = Role.strokeStrong, ScrollBarImageTransparency = 0.1,
         AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(), ScrollingDirection = Enum.ScrollingDirection.Y,
         ClipsDescendants = true, ZIndex = 5,
     }, host)
-    corner(scroll, UDim.new(0, 9))
-    stroke(scroll, "stroke")
-    create("UIListLayout", { Padding = UDim.new(0, 9), SortOrder = Enum.SortOrder.LayoutOrder }, scroll)
-    padding(scroll, 11, 11, 9, 9)
+    create("UIListLayout", { Padding = UDim.new(0, 12), SortOrder = Enum.SortOrder.LayoutOrder }, scroll)
+    padding(scroll, 12, 12, 12, 12)
     local empty = label(scroll, tostring(props.Empty or "No messages yet. Say hi!"), {
-        Size = UDim2.new(1, 0, 0, 30), Position = UDim2.new(), TextSize = 13, TextColor3 = Role.dim,
+        Size = UDim2.new(1, 0, 0, 36), Position = UDim2.new(), TextSize = 14, TextColor3 = Role.dim,
         TextXAlignment = Enum.TextXAlignment.Center, LayoutOrder = 0, ZIndex = 6,
     })
-    local inputTop = listTop + height + 8
-    local field, box = inputField(window, host, {
+    local inputTop = listTop + height + 2
+    local composer = create("Frame", {
+        Position = UDim2.new(0, 10, 0, inputTop), Size = UDim2.new(1, -20, 0, M.Field), BackgroundTransparency = 1, ZIndex = 6,
+    }, host)
+    local field, box = inputField(window, composer, {
         Placeholder = props.Placeholder or "Write a message...", TextSize = M.Text - 1,
-    }, UDim2.new(0, 10 + M.Field + 6, 0, inputTop), UDim2.new(1, -(20 + (M.Field + 6) * 2), 0, M.Field))
-    field.ClipsDescendants = true
+    }, UDim2.new(), UDim2.new(1, -(M.Field + 8), 0, M.Field))
+    box.Position, box.Size = UDim2.new(0, 40, 0, 0), UDim2.new(1, -52, 1, 0)
     box.ClearTextOnFocus = false
     local emojiButton = create("TextButton", {
-        Position = UDim2.new(0, 10, 0, inputTop), Size = UDim2.fromOffset(M.Field, M.Field), BackgroundColor3 = Role.field,
-        BorderSizePixel = 0, AutoButtonColor = false, Text = "😀", TextSize = 17, FontFace = Fonts.Regular, ZIndex = 6,
-    }, host)
-    corner(emojiButton, UDim.new(0, 9))
-    stroke(emojiButton, "stroke")
+        AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 5, 0.5, 0), Size = UDim2.fromOffset(M.Field - 10, M.Field - 10),
+        BackgroundColor3 = Role.raised, BackgroundTransparency = 1, BorderSizePixel = 0, AutoButtonColor = false, Text = "😀", TextSize = 16,
+        FontFace = Fonts.Regular, ZIndex = 8,
+    }, field)
+    corner(emojiButton, UDim.new(0, 8))
     local sendButton = create("TextButton", {
-        AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -10, 0, inputTop), Size = UDim2.fromOffset(M.Field, M.Field),
-        BackgroundColor3 = Role.accent, BorderSizePixel = 0, AutoButtonColor = false, Text = "", ZIndex = 6,
-    }, host)
-    corner(sendButton, UDim.new(0, 9))
+        AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, 0), Size = UDim2.fromOffset(M.Field, M.Field),
+        BackgroundColor3 = Role.light, BorderSizePixel = 0, AutoButtonColor = false, Text = "", ZIndex = 6,
+    }, composer)
+    corner(sendButton, UDim.new(0, 10))
+    themedGradient(sendButton, { "fillTop", "fillBottom" }, { Rotation = 90 })
+    shadow(sendButton, { Role = "fillBottom", Blur = 14, Y = 4, Spread = -3, Transparency = 0.62 })
     iconObject(sendButton, "send", {
-        AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(16, 16), Color = Role.onAccent, ZIndex = 7,
+        AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(17, 17), Color = Role.onAccent, ZIndex = 7,
     })
     local pickerColumns = 6
     local picker = create("Frame", {
-        AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 10, 0, inputTop - 6),
+        AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 10, 0, inputTop - 8),
         Size = UDim2.fromOffset(pickerColumns * 34 + 12, math.ceil(#ChatEmojis / pickerColumns) * 34 + 12),
-        BackgroundColor3 = Role.raised, BorderSizePixel = 0, Active = true, Visible = false, ZIndex = 30,
+        BackgroundColor3 = Role.surfaceHover, BorderSizePixel = 0, Active = true, Visible = false, ZIndex = 30,
     }, host)
-    corner(picker, UDim.new(0, 10))
-    stroke(picker, "strokeStrong")
+    corner(picker, UDim.new(0, 14))
+    edge(picker, "strokeStrong", "stroke")
+    shadow(picker, { Blur = 26, Y = 10, Spread = -4, Transparency = 0.45 })
     padding(picker, 7, 7, 7, 7)
     create("UIGridLayout", { CellSize = UDim2.fromOffset(32, 32), CellPadding = UDim2.fromOffset(2, 2), SortOrder = Enum.SortOrder.LayoutOrder }, picker)
     for index, emoji in ipairs(ChatEmojis) do
         local pick = create("TextButton", {
-            BackgroundColor3 = Role.surfaceHover, BackgroundTransparency = 1, BorderSizePixel = 0, AutoButtonColor = false,
+            BackgroundColor3 = Role.raised, BackgroundTransparency = 1, BorderSizePixel = 0, AutoButtonColor = false,
             Text = emoji, TextSize = 18, FontFace = Fonts.Regular, LayoutOrder = index, ZIndex = 31,
         }, picker)
-        corner(pick, UDim.new(0, 7))
+        corner(pick, UDim.new(0, 9))
         link(pick.MouseEnter, function() tween(pick, Theme.tweenFast, { BackgroundTransparency = 0 }) end)
         link(pick.MouseLeave, function() tween(pick, Theme.tweenFast, { BackgroundTransparency = 1 }) end)
         link(pick.Activated, function()
@@ -2443,22 +2884,24 @@ local function buildChat(window, host, props)
         end)
     end
     local lock = create("Frame", {
-        Position = UDim2.new(0, 10, 0, top), Size = UDim2.new(1, -20, 0, peopleHeight + height + 8 + M.Field), BackgroundColor3 = Role.field,
+        Position = UDim2.new(0, 10, 0, top + 6), Size = UDim2.new(1, -20, 0, peopleHeight + height - 4 + M.Field), BackgroundColor3 = Role.field,
         BorderSizePixel = 0, Active = true, Visible = false, ZIndex = 40,
     }, host)
-    corner(lock, UDim.new(0, 10))
-    stroke(lock, "strokeStrong")
+    corner(lock, UDim.new(0, 12))
+    stroke(lock, "stroke")
+    light(lock, { Role = "accent", Corner = 12, Strength = 0.14, Offset = Vector2.new(0, -0.2), Scale = 1.1, ZIndex = 40 })
     local lockMark = create("Frame", {
-        AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, -38), Size = UDim2.fromOffset(44, 44),
-        BackgroundColor3 = Role.accent, BackgroundTransparency = 0.82, BorderSizePixel = 0, ZIndex = 41,
+        AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, -42), Size = UDim2.fromOffset(48, 48),
+        BackgroundColor3 = Role.accent, BackgroundTransparency = 0.86, BorderSizePixel = 0, ZIndex = 41,
     }, lock)
-    corner(lockMark, UDim.new(1, 0))
+    corner(lockMark, UDim.new(0, 15))
+    stroke(lockMark, "accent", 1, 0.7)
     iconObject(lockMark, "lock", {
-        AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(20, 20), Color = Role.accent, ZIndex = 42,
+        AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(22, 22), Color = Role.accent, ZIndex = 42,
     })
     local lockText = label(lock, "", {
-        AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0.5, -6), Size = UDim2.new(1, -36, 0, 0),
-        AutomaticSize = Enum.AutomaticSize.Y, TextSize = 13, FontFace = Fonts.Medium, TextColor3 = Role.textSoft, TextWrapped = true,
+        AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0.5, -6), Size = UDim2.new(1, -40, 0, 0),
+        AutomaticSize = Enum.AutomaticSize.Y, TextSize = 14, FontFace = Fonts.Medium, TextColor3 = Role.textSoft, TextWrapped = true,
         TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 41,
     })
     local control = {
@@ -2472,7 +2915,7 @@ local function buildChat(window, host, props)
         if scroll.Parent then scroll.CanvasPosition = Vector2.new(0, maxScroll()) end
     end
     local function effectiveScale()
-        local width = emojiButton.AbsoluteSize.X
+        local width = sendButton.AbsoluteSize.X
         return width > 0 and width / M.Field or 1
     end
     link(scroll:GetPropertyChangedSignal("CanvasPosition"), function()
@@ -2726,16 +3169,16 @@ local function buildChat(window, host, props)
                 }, peopleList)
                 chip:SetAttribute("ZhPerson", true)
                 local holder = avatarCircle(chip, person.Key, person.Name, 28, {
-                    AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 0), ZIndex = 8,
+                    AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 1), ZIndex = 8,
                 })
                 local dot = create("Frame", {
                     AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, 1, 1, 1), Size = UDim2.fromOffset(9, 9),
                     BackgroundColor3 = Role.success, BorderSizePixel = 0, ZIndex = 12,
                 }, holder)
                 corner(dot, UDim.new(1, 0))
-                stroke(dot, "field", 2)
+                stroke(dot, "surface", 2)
                 label(chip, person.Mine and "You" or tostring(person.Name or "User"), {
-                    Position = UDim2.new(0, 1, 0, 29), Size = UDim2.new(1, -2, 0, 13), TextSize = 10, FontFace = Fonts.Medium,
+                    Position = UDim2.new(0, 1, 0, 32), Size = UDim2.new(1, -2, 0, 14), TextSize = 11, FontFace = Fonts.Medium,
                     TextColor3 = person.Mine and Role.accentText or Role.textSoft, TextXAlignment = Enum.TextXAlignment.Center,
                     TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 8,
                 })
@@ -2789,10 +3232,10 @@ local function buildChat(window, host, props)
     link(emojiButton.Activated, function()
         if not control.Locked then picker.Visible = not picker.Visible end
     end)
-    link(sendButton.MouseEnter, function() tween(sendButton, Theme.tweenFast, { BackgroundTransparency = 0.14 }) end)
+    link(sendButton.MouseEnter, function() tween(sendButton, Theme.tweenFast, { BackgroundTransparency = 0.12 }) end)
     link(sendButton.MouseLeave, function() tween(sendButton, Theme.tweenFast, { BackgroundTransparency = 0 }) end)
-    link(emojiButton.MouseEnter, function() setRole(emojiButton, "BackgroundColor3", "fieldHover") end)
-    link(emojiButton.MouseLeave, function() setRole(emojiButton, "BackgroundColor3", "field") end)
+    link(emojiButton.MouseEnter, function() tween(emojiButton, Theme.tweenFast, { BackgroundTransparency = 0 }) end)
+    link(emojiButton.MouseLeave, function() tween(emojiButton, Theme.tweenFast, { BackgroundTransparency = 1 }) end)
     return control
 end
 
@@ -2801,15 +3244,18 @@ function Section:Chat(options)
     local window = self.Window
     local M = window.M
     local height = options.Height or 220
-    local card = self:_card(height + 44 + M.Field + 10 + (options.People and 68 or 0))
-    sectionLabel(card, options.Title or "Chat", { Position = UDim2.new(0, 14, 0, 4), Size = UDim2.new(1, -170, 0, 30) })
+    local card = self:_card(height + 39 + M.Field + 12 + (options.People and 76 or 0))
+    sectionLabel(card, options.Title or "Chat", { Position = UDim2.new(0, 16, 0, 2), Size = UDim2.new(1, -180, 0, 36), TextSize = 12 })
     local status = label(card, "", {
-        AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -14, 0, 4), Size = UDim2.new(0, 160, 0, 30),
-        TextSize = 11, FontFace = Fonts.Medium, TextColor3 = Role.dim, TextXAlignment = Enum.TextXAlignment.Right,
+        AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -16, 0, 2), Size = UDim2.new(0, 170, 0, 36),
+        TextSize = 12, FontFace = Fonts.Medium, TextColor3 = Role.dim, TextXAlignment = Enum.TextXAlignment.Right,
         TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 5,
     })
+    create("Frame", {
+        Position = UDim2.new(0, 14, 0, 38), Size = UDim2.new(1, -28, 0, 1), BackgroundColor3 = Role.stroke, BorderSizePixel = 0, ZIndex = 5,
+    }, card)
     local chat = buildChat(window, card, {
-        Top = 34, Height = height, Empty = options.Empty, Placeholder = options.Placeholder, Max = options.Max,
+        Top = 39, Height = height, Empty = options.Empty, Placeholder = options.Placeholder, Max = options.Max,
         MaxLength = options.MaxLength, OnSend = options.OnSend, OnName = options.OnName, People = options.People,
         Avatars = options.Avatars,
     })
@@ -2876,36 +3322,42 @@ function Window:OpenChat(options)
         BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0, Active = true, ClipsDescendants = true, ZIndex = 70,
     }, self.View.Gui)
     local panelScale = create("UIScale", { Scale = scale }, frame)
-    corner(frame, UDim.new(0, 16))
+    corner(frame, UDim.new(0, 18))
     themedGradient(frame, { "bgTop", "bg", "bg" }, { Rotation = 90 })
-    stroke(frame, "strokeStrong")
+    edge(frame, "strokeStrong", "stroke")
+    shadow(frame, { Blur = 50, Y = 18, Spread = -8, Transparency = 0.38, ZIndex = -2 })
+    shadow(frame, { Blur = 12, Y = 3, Transparency = 0.58 })
+    light(frame, { Role = "accent", Size = UDim2.new(1, 0, 0, 180), Corner = 18, Strength = 0.16, Offset = Vector2.new(-0.45, -0.5), Scale = 1.5, ZIndex = 1 })
     local header = create("Frame", { Size = UDim2.new(1, 0, 0, 52), BackgroundTransparency = 1, Active = true, ZIndex = 71 }, frame)
-    local mark = create("Frame", {
-        AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 12, 0.5, 0), Size = UDim2.fromOffset(30, 30),
-        BackgroundColor3 = Role.accent, BackgroundTransparency = 0.82, BorderSizePixel = 0, ZIndex = 72,
+    create("Frame", {
+        Position = UDim2.new(0, 14, 1, -1), Size = UDim2.new(1, -28, 0, 1), BackgroundColor3 = Role.stroke, BorderSizePixel = 0, ZIndex = 71,
     }, header)
-    corner(mark, UDim.new(1, 0))
+    local mark = create("Frame", {
+        AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 11, 0.5, 0), Size = UDim2.fromOffset(31, 31),
+        BackgroundColor3 = Role.accent, BackgroundTransparency = 0.86, BorderSizePixel = 0, ZIndex = 72,
+    }, header)
+    corner(mark, UDim.new(0, 10))
+    stroke(mark, "accent", 1, 0.72)
     iconObject(mark, options.Icon or "lock", {
-        AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(14, 14), Color = Role.accent, ZIndex = 73,
+        AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(15, 15), Color = Role.accent, ZIndex = 73,
     })
     local title = label(header, tostring(options.Title or "Chat"), {
-        Position = UDim2.new(0, 50, 0, 9), Size = UDim2.new(1, -96, 0, 18), FontFace = Fonts.Bold, TextSize = 14,
+        Position = UDim2.new(0, 50, 0, 9), Size = UDim2.new(1, -96, 0, 18), FontFace = Fonts.Bold, TextSize = 15,
         TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 72,
     })
     local subtitle = label(header, tostring(options.Subtitle or ""), {
-        Position = UDim2.new(0, 50, 0, 27), Size = UDim2.new(1, -96, 0, 15), FontFace = Fonts.Medium, TextSize = 11,
+        Position = UDim2.new(0, 50, 0, 27), Size = UDim2.new(1, -96, 0, 15), FontFace = Fonts.Medium, TextSize = 12,
         TextColor3 = Role.muted, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 72,
     })
     local closeButton = create("TextButton", {
-        AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -12, 0.5, 0), Size = UDim2.fromOffset(28, 28),
-        BackgroundColor3 = Role.field, BorderSizePixel = 0, AutoButtonColor = false, Text = "", ZIndex = 72,
+        AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -11, 0.5, 0), Size = UDim2.fromOffset(28, 28),
+        BackgroundColor3 = Role.raised, BackgroundTransparency = 0.4, BorderSizePixel = 0, AutoButtonColor = false, Text = "", ZIndex = 72,
     }, header)
     corner(closeButton, UDim.new(1, 0))
-    stroke(closeButton, "stroke")
     iconObject(closeButton, "x", {
         AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(13, 13), Color = Role.muted, ZIndex = 73,
     })
-    local listHeight = height - 52 - (8 + M.Field + 12)
+    local listHeight = height - 52 - (2 + M.Field + 11)
     local chat = buildChat(self, frame, {
         Top = 52, Height = listHeight, Empty = options.Empty or "No messages yet.", Placeholder = options.Placeholder,
         Max = options.Max or 100, MaxLength = options.MaxLength, OnSend = options.OnSend, MediaWidth = 200,
@@ -2942,8 +3394,8 @@ function Window:OpenChat(options)
         table.insert(chat.Connections, connect(self, signal, callback))
     end
     link(closeButton.Activated, function() chat:Close() end)
-    link(closeButton.MouseEnter, function() setRole(closeButton, "BackgroundColor3", "surfaceHover") end)
-    link(closeButton.MouseLeave, function() setRole(closeButton, "BackgroundColor3", "field") end)
+    link(closeButton.MouseEnter, function() tween(closeButton, Theme.tweenFast, { BackgroundTransparency = 0 }) end)
+    link(closeButton.MouseLeave, function() tween(closeButton, Theme.tweenFast, { BackgroundTransparency = 0.4 }) end)
     link(self.View.Scale:GetPropertyChangedSignal("Scale"), function()
         panelScale.Scale = math.max(self.View.Scale.Scale, 0.01)
     end)
@@ -3065,20 +3517,13 @@ function Section:Gallery(options)
     local height = options.Height or 220
     local rowHeight = options.RowHeight or 48
     local card = self:_card(height + 44)
-    sectionLabel(card, options.Title or "Gallery", { Position = UDim2.new(0, 14, 0, 4), Size = UDim2.new(1, -120, 0, 30) })
-    local count = makePill(card, "0", "accentText", { Position = UDim2.new(1, -12, 0, 19), Height = 20, ZIndex = 6 })
-    local scroll = create("ScrollingFrame", {
-        Position = UDim2.new(0, 10, 0, 34), Size = UDim2.new(1, -20, 0, height),
-        BackgroundColor3 = Role.field, BorderSizePixel = 0,
-        ScrollBarThickness = 3, ScrollBarImageColor3 = Role.strokeStrong, ScrollBarImageTransparency = 0.2,
-        AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(), ClipsDescendants = true, ZIndex = 5,
-    }, card)
-    corner(scroll, UDim.new(0, 9))
-    stroke(scroll, "stroke")
-    create("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }, scroll)
-    padding(scroll, 8, 8, 8, 8)
+    sectionLabel(card, options.Title or "Gallery", { Position = UDim2.new(0, 16, 0, 2), Size = UDim2.new(1, -120, 0, 36), TextSize = 12 })
+    local count = makePill(card, "0", "accentText", { Position = UDim2.new(1, -13, 0, 20), Height = 20, ZIndex = 6 })
+    local scroll = scrollPanel(window, card, 39, height)
+    create("UIListLayout", { Padding = UDim.new(0, 2), SortOrder = Enum.SortOrder.LayoutOrder }, scroll)
+    padding(scroll, 6, 6, 6, 6)
     local empty = label(scroll, tostring(options.Empty or "Nothing here yet"), {
-        Size = UDim2.new(1, 0, 0, 34), Position = UDim2.new(), TextSize = 13, TextColor3 = Role.dim,
+        Size = UDim2.new(1, 0, 0, 44), Position = UDim2.new(), TextSize = 14, TextColor3 = Role.dim,
         TextXAlignment = Enum.TextXAlignment.Center, LayoutOrder = 1, ZIndex = 6,
     })
     local entry = window:_register(self, card, tostring(options.Title or "Gallery"))
@@ -3095,19 +3540,21 @@ function Section:Gallery(options)
         local titleText = tostring(item.Title or "")
         local subtitleText = item.Subtitle ~= nil and tostring(item.Subtitle) or nil
         local row = create("Frame", {
-            Size = UDim2.new(1, -4, 0, rowHeight), BackgroundColor3 = Role.surface, BorderSizePixel = 0, LayoutOrder = order, ZIndex = 6,
+            Size = UDim2.new(1, 0, 0, rowHeight), BackgroundColor3 = Role.light, BackgroundTransparency = 1, BorderSizePixel = 0,
+            LayoutOrder = order, Active = true, ZIndex = 6,
         }, scroll)
         corner(row, UDim.new(0, 10))
-        stroke(row, "stroke")
-        local size = rowHeight - 12
+        row.MouseEnter:Connect(function() tween(row, Theme.tweenFast, { BackgroundTransparency = 0.965 }) end)
+        row.MouseLeave:Connect(function() tween(row, Theme.tweenFast, { BackgroundTransparency = 1 }) end)
+        local size = rowHeight - 10
         local circle = create("Frame", {
-            Position = UDim2.new(0, 6, 0.5, -size / 2), Size = UDim2.fromOffset(size, size),
-            BackgroundColor3 = Role.field, BorderSizePixel = 0, ZIndex = 7,
+            Position = UDim2.new(0, 7, 0.5, -size / 2), Size = UDim2.fromOffset(size, size),
+            BackgroundColor3 = Role.raised, BorderSizePixel = 0, ZIndex = 7,
         }, row)
         corner(circle, UDim.new(1, 0))
-        stroke(circle, "accent", 1.5, 0.45)
+        stroke(circle, "accent", 1.5, 0.5)
         local initial = label(circle, string.upper(string.sub(titleText, 1, 1)), {
-            Size = UDim2.new(1, 0, 1, 0), Position = UDim2.new(), FontFace = Fonts.Bold, TextSize = 15,
+            Size = UDim2.new(1, 0, 1, 0), Position = UDim2.new(), FontFace = Fonts.Bold, TextSize = 16,
             TextColor3 = Role.accentText, TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 8,
         })
         local image = create("ImageLabel", {
@@ -3115,14 +3562,14 @@ function Section:Gallery(options)
             Image = "", Visible = false, ZIndex = 9,
         }, circle)
         corner(image, UDim.new(1, 0))
-        local textX = size + 16
+        local textX = size + 19
         local title = label(row, titleText, {
-            Position = UDim2.new(0, textX, 0, subtitleText and 7 or 0), Size = UDim2.new(1, -(textX + 10), 0, subtitleText and 18 or rowHeight),
+            Position = UDim2.new(0, textX, 0, subtitleText and 6 or 0), Size = UDim2.new(1, -(textX + 10), 0, subtitleText and 19 or rowHeight),
             FontFace = Fonts.SemiBold, TextSize = M.Text, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 7,
         })
         local subtitle = label(row, subtitleText or "", {
-            Position = UDim2.new(0, textX, 0, 26), Size = UDim2.new(1, -(textX + 10), 0, 14),
-            TextSize = 11, TextColor3 = Role.muted, TextTruncate = Enum.TextTruncate.AtEnd, Visible = subtitleText ~= nil, ZIndex = 7,
+            Position = UDim2.new(0, textX, 0, 26), Size = UDim2.new(1, -(textX + 10), 0, 15),
+            TextSize = 12, TextColor3 = Role.muted, TextTruncate = Enum.TextTruncate.AtEnd, Visible = subtitleText ~= nil, ZIndex = 7,
         })
         local handle = { Frame = row }
         local imageAsset, viewport = "", nil
@@ -3159,8 +3606,8 @@ function Section:Gallery(options)
             local has = value ~= nil and tostring(value) ~= ""
             subtitle.Text = has and tostring(value) or ""
             subtitle.Visible = has
-            title.Position = UDim2.new(0, textX, 0, has and 7 or 0)
-            title.Size = UDim2.new(1, -(textX + 10), 0, has and 18 or rowHeight)
+            title.Position = UDim2.new(0, textX, 0, has and 6 or 0)
+            title.Size = UDim2.new(1, -(textX + 10), 0, has and 19 or rowHeight)
         end
         function handle:MoveToTop()
             order = order - 1
@@ -3207,497 +3654,1020 @@ function Section:Gallery(options)
     return control
 end
 
-local function ownerScope(window)
-    return setmetatable({ Connections = {} }, { __index = window })
-end
+do
+    local ActionIcons = { Send = "send", Duel = "swords", Blacklist = "ban" }
+    local ActionStates = { { "^Sending", "loading" }, { "^Sent", "success" }, { "^Failed", "danger" }, { "^Confirm", "danger" } }
+    local ChipIcons = { Global = "globe", Server = "map-pin" }
+    local StateIcons = { loading = "loader-circle", success = "check", danger = "x" }
+    local spinInfo = TweenInfo.new(0.9, Enum.EasingStyle.Linear, Enum.EasingDirection.In, -1)
 
-local function closeScope(scope)
-    for index = #scope.Connections, 1, -1 do
-        local connection = scope.Connections[index]
-        if connection then connection:Disconnect() end
-        scope.Connections[index] = nil
+    local function ownerScope(window)
+        return setmetatable({ Connections = {} }, { __index = window })
     end
-end
 
-local function scrollCard(section, options)
-    local height = options.Height
-    local card = section:_card(height + 44)
-    sectionLabel(card, options.Title or "", { Position = UDim2.new(0, 14, 0, 4), Size = UDim2.new(1, -170, 0, 30) })
-    local count = makePill(card, "0", "muted", { Position = UDim2.new(1, -12, 0, 19), Height = 20, ZIndex = 6 })
-    local scroll = create("ScrollingFrame", {
-        Position = UDim2.new(0, 10, 0, 34), Size = UDim2.new(1, -20, 0, height), BackgroundColor3 = Role.field, BorderSizePixel = 0,
-        ScrollBarThickness = 3, ScrollBarImageColor3 = Role.strokeStrong, ScrollBarImageTransparency = 0.2,
-        AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(), ScrollingDirection = Enum.ScrollingDirection.Y,
-        ClipsDescendants = true, ZIndex = 5,
-    }, card)
-    corner(scroll, UDim.new(0, 9))
-    stroke(scroll, "stroke")
-    local empty = create("Frame", {
-        AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 34 + height / 2), Size = UDim2.new(1, -56, 0, 96),
-        BackgroundTransparency = 1, Visible = false, ZIndex = 8,
-    }, card)
-    iconObject(empty, options.Icon or "radar", {
-        AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 0), Size = UDim2.fromOffset(26, 26), Color = Role.dim, ZIndex = 8,
-    })
-    local emptyTitle = label(empty, "", {
-        Position = UDim2.new(0, 0, 0, 36), Size = UDim2.new(1, 0, 0, 20), FontFace = Fonts.SemiBold, TextSize = 14,
-        TextColor3 = Role.muted, TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 8,
-    })
-    local emptyHint = label(empty, "", {
-        Position = UDim2.new(0, 0, 0, 58), Size = UDim2.new(1, 0, 0, 36), FontFace = Fonts.Regular, TextSize = 12,
-        TextColor3 = Role.dim, TextXAlignment = Enum.TextXAlignment.Center, TextYAlignment = Enum.TextYAlignment.Top,
-        TextWrapped = true, ZIndex = 8,
-    })
-    local base = { Card = card, Scroll = scroll, Count = count }
-    function base:SetEmpty(visible, title, hint)
-        empty.Visible = visible == true
-        if title ~= nil then emptyTitle.Text = tostring(title) end
-        if hint ~= nil then emptyHint.Text = tostring(hint) end
+    local function closeScope(scope)
+        for index = #scope.Connections, 1, -1 do
+            local connection = scope.Connections[index]
+            if connection then connection:Disconnect() end
+            scope.Connections[index] = nil
+        end
     end
-    return base
-end
 
-local function watchVisible(window, section, scroll, pending, burst)
-    local elapsed = 0
-    connect(window, RunService.Heartbeat, function(delta)
-        if #pending == 0 then return end
-        elapsed = elapsed + delta
-        if elapsed < 0.12 then return end
-        elapsed = 0
-        if window.Destroyed or not window.Visible or window.Minimized or window.ActiveTab ~= section.Tab or section.Collapsed then return end
-        if not window.View.Gui.Enabled then return end
-        local top = scroll.AbsolutePosition.Y
-        local bottom = top + scroll.AbsoluteSize.Y
-        if bottom <= top then return end
-        local fired, index = 0, 1
-        repeat
-            local item = pending[index]
-            if item.Destroyed then
-                table.remove(pending, index)
+    local function readable(color)
+        local hue, saturation, value = color:ToHSV()
+        return Color3.fromHSV(hue, math.min(saturation, 0.72), math.max(value, 0.96))
+    end
+
+    local function toneOf(data)
+        if type(data) ~= "table" then return nil, nil end
+        if typeof(data.Color) == "Color3" then return nil, readable(data.Color) end
+        return toneRole(data.Tone)
+    end
+
+    local function paint(object, property, role, color, fallback, instant)
+        if color then
+            setColor(object, property, color, instant ~= false)
+        else
+            setRole(object, property, role or fallback, instant ~= false)
+        end
+    end
+
+    local function onScreen(window, section)
+        return not window.Destroyed and window.Visible and not window.Minimized and window.ActiveTab == section.Tab
+            and not section.Collapsed and window.View.Gui.Enabled
+    end
+
+    local function emptyState(window, section, card, top, icon, scanning)
+        local holder = create("Frame", {
+            AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, math.floor(top / 2) - 2), Size = UDim2.new(1, -56, 0, 184),
+            BackgroundTransparency = 1, Visible = false, ZIndex = 8,
+        }, card)
+        local disc = create("Frame", {
+            AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 0), Size = UDim2.fromOffset(104, 104),
+            BackgroundTransparency = 1, ZIndex = 8,
+        }, holder)
+        local function ring(size, transparency)
+            local frame = create("Frame", {
+                AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(size, size),
+                BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 8,
+            }, disc)
+            corner(frame, UDim.new(1, 0))
+            return frame, stroke(frame, "accent", 1, transparency)
+        end
+        if scanning then
+            local sweep = create("Frame", {
+                Size = UDim2.fromScale(1, 1), BackgroundColor3 = Role.accent, BorderSizePixel = 0, ZIndex = 8,
+            }, disc)
+            corner(sweep, UDim.new(1, 0))
+            local beam = create("UIGradient", {
+                Transparency = NumberSequence.new({
+                    NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.5, 1), NumberSequenceKeypoint.new(0.75, 0.9),
+                    NumberSequenceKeypoint.new(1, 0.62),
+                }),
+            }, sweep)
+            ring(104, 0.76)
+            ring(72, 0.68)
+            local ping, pingStroke = ring(40, 0.4)
+            table.insert(window.Tickers, function(now)
+                if not holder.Visible or not onScreen(window, section) then return end
+                beam.Rotation = now * 120 % 360
+                local wave = now % 2.4 / 2.4
+                ping.Size = UDim2.fromOffset(40 + 64 * wave, 40 + 64 * wave)
+                pingStroke.Transparency = 0.35 + 0.65 * wave
+            end)
+        else
+            light(disc, { Role = "accent", Corner = 52, Strength = 0.2, Scale = 1, ZIndex = 8 })
+            ring(72, 0.74)
+        end
+        local core = create("Frame", {
+            AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(42, 42),
+            BackgroundColor3 = Role.raised, BorderSizePixel = 0, ZIndex = 9,
+        }, disc)
+        corner(core, UDim.new(1, 0))
+        stroke(core, "strokeStrong")
+        iconObject(core, icon, {
+            AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(19, 19),
+            Color = Role.accentText, ZIndex = 10,
+        })
+        local title = label(holder, "", {
+            Position = UDim2.new(0, 0, 0, 118), Size = UDim2.new(1, 0, 0, 20), FontFace = Fonts.SemiBold, TextSize = 15,
+            TextColor3 = Role.text, TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 8,
+        })
+        local hint = label(holder, "", {
+            Position = UDim2.new(0, 0, 0, 141), Size = UDim2.new(1, 0, 0, 40), FontFace = Fonts.Regular, TextSize = 13,
+            TextColor3 = Role.muted, TextXAlignment = Enum.TextXAlignment.Center, TextYAlignment = Enum.TextYAlignment.Top,
+            TextWrapped = true, ZIndex = 8,
+        })
+        return function(visible, newTitle, newHint)
+            holder.Visible = visible == true
+            if newTitle ~= nil then title.Text = tostring(newTitle) end
+            if newHint ~= nil then hint.Text = tostring(newHint) end
+        end
+    end
+
+    local function segmentBar(window, parent, options, position, size, zIndex)
+        local items = options.Options
+        local bar = create("Frame", { Position = position, Size = size, BackgroundColor3 = Role.field, BorderSizePixel = 0, ZIndex = zIndex }, parent)
+        corner(bar, UDim.new(0, 11))
+        stroke(bar, "stroke")
+        padding(bar, 3, 3, 3, 3)
+        local highlight = create("Frame", {
+            Size = UDim2.new(1 / #items, 0, 1, 0), BackgroundColor3 = Role.raised, BorderSizePixel = 0, ZIndex = zIndex + 1,
+        }, bar)
+        corner(highlight, UDim.new(0, 9))
+        edge(highlight, "strokeStrong", "stroke")
+        shadow(highlight, { Blur = 6, Y = 2, Transparency = 0.6 })
+        local control, buttons = { Frame = bar }, {}
+        function control:Set(value, fire, instant)
+            local index = table.find(items, value) or 1
+            self.Value = items[index]
+            for current, button in ipairs(buttons) do
+                setRole(button, "TextColor3", current == index and "accentText" or "muted", instant)
+            end
+            local place = UDim2.new((index - 1) / #items, 0, 0, 0)
+            if instant then highlight.Position = place else tween(highlight, Theme.tweenSlide, { Position = place }) end
+            if fire then safeCall(options.Callback, self.Value) end
+        end
+        function control:Get() return self.Value end
+        function control:SetCounts(counts)
+            for index, name in ipairs(items) do
+                local count = type(counts) == "table" and counts[name] or nil
+                buttons[index].Text = escapeRichText(name) .. (count ~= nil and string.format('  <font size="11" transparency="0.4">%s</font>', escapeRichText(count)) or "")
+            end
+        end
+        for index, name in ipairs(items) do
+            local button = create("TextButton", {
+                Size = UDim2.new(1 / #items, 0, 1, 0), Position = UDim2.new((index - 1) / #items, 0, 0, 0), BackgroundTransparency = 1,
+                AutoButtonColor = false, FontFace = Fonts.SemiBold, TextSize = 13, RichText = true, Text = escapeRichText(name), ZIndex = zIndex + 2,
+            }, bar)
+            buttons[index] = button
+            connect(window, button.MouseEnter, function()
+                if control.Value ~= name then setRole(button, "TextColor3", "text") end
+            end)
+            connect(window, button.MouseLeave, function()
+                if control.Value ~= name then setRole(button, "TextColor3", "muted") end
+            end)
+            connect(window, button.Activated, function()
+                if control.Value ~= name then control:Set(name, true) end
+            end)
+        end
+        control:Set(options.Value or items[1], false, true)
+        return control
+    end
+
+    local function listCard(section, options)
+        local window = section.Window
+        local filter = type(options.Filter) == "table" and type(options.Filter.Options) == "table" and options.Filter or nil
+        local top = filter and 51 or 39
+        local fills = options.Height == "fill"
+        local height = fills and math.max(160, window:GetContentHeight() - top - 5) or options.Height
+        local card = section:_card(height + top + 5)
+        local base = { Card = card }
+        if filter then
+            base.Filter = segmentBar(window, card, filter, UDim2.new(0, 10, 0, 9), UDim2.new(1, -20, 0, 32), 5)
+        else
+            local title = sectionLabel(card, options.Title or "", {
+                Position = UDim2.new(0, 16, 0, 2), Size = UDim2.new(0, 0, 0, 36), AutomaticSize = Enum.AutomaticSize.X,
+                TextTruncate = Enum.TextTruncate.None, TextSize = 12,
+            })
+            if type(options.Buttons) == "table" and #options.Buttons > 0 then
+                base.Text = label(card, "", {
+                    Position = UDim2.new(0, 16 + math.ceil(measureText(window, title.Text, Fonts.Bold, 12)) + 9, 0, 2), Size = UDim2.new(0, 130, 0, 36),
+                    FontFace = Fonts.Medium, TextSize = 13, TextColor3 = Role.muted, ZIndex = 5,
+                })
+                local x = -11
+                for index = #options.Buttons, 1, -1 do
+                    local item = options.Buttons[index]
+                    local width = math.ceil(measureText(window, tostring(item.Title or ""), Fonts.SemiBold, 12)) + 24
+                    x = x - width
+                    buttonCard(window, card, {
+                        Title = item.Title, Variant = item.Variant, TextSize = 12, Radius = UDim.new(1, 0), ZIndex = 5, Callback = item.Callback,
+                        Size = UDim2.fromOffset(width, 25), Position = UDim2.new(1, x, 0, 7),
+                    })
+                    x = x - 6
+                end
             else
+                base.Count = makePill(card, "0", "muted", { Position = UDim2.new(1, -13, 0, 20), Height = 20, ZIndex = 6 })
+            end
+        end
+        base.Scroll = scrollPanel(window, card, top, height)
+        base.SetEmpty = emptyState(window, section, card, top, options.Icon, options.Scanning)
+        if fills then
+            table.insert(window.Fitters, function()
+                local measured = card.AbsoluteSize.Y
+                if measured <= 0 then return end
+                local others = (section.Tab.Layout.AbsoluteContentSize.Y - measured) / math.max(window.View.Scale.Scale, 0.01)
+                local fit = math.max(top + 165, math.floor(window:GetContentHeight() - others - 0.5))
+                if math.abs(fit - card.Size.Y.Offset) < 2 then return end
+                card.Size = UDim2.new(1, 0, 0, fit)
+                base.Scroll.Size = UDim2.new(1, -8, 0, fit - top - 5)
+            end)
+        end
+        function base:SetCount(text, tone)
+            if self.Text then self.Text.Text = text end
+            if self.Count then setPill(self.Count, text, tone) end
+        end
+        return base
+    end
+
+    local function watchItems(window, section, scroll, pending, burst)
+        local elapsed = 0
+        connect(window, RunService.Heartbeat, function(delta)
+            if #pending == 0 then return end
+            elapsed = elapsed + delta
+            if elapsed < 0.1 then return end
+            elapsed = 0
+            if not onScreen(window, section) then return end
+            local top = scroll.AbsolutePosition.Y
+            local bottom = top + scroll.AbsoluteSize.Y
+            if bottom <= top then return end
+            local built, fired, index = 0, 0, 1
+            repeat
+                local item = pending[index]
                 local frame = item.Frame
-                local y = frame.AbsolutePosition.Y
-                if item.Shown and frame.Visible and y + frame.AbsoluteSize.Y > top - 60 and y < bottom + 60 then
-                    table.remove(pending, index)
-                    fired = fired + 1
-                    task.spawn(safeCall, item.OnVisible, item)
-                else
-                    index = index + 1
+                local done = item.Destroyed
+                if not done and item.Shown and frame.Visible then
+                    local y = frame.AbsolutePosition.Y
+                    local low = y + frame.AbsoluteSize.Y
+                    if not item.Built and built < 8 and low > top - 260 and y < bottom + 260 then
+                        built = built + 1
+                        item:Build()
+                    end
+                    if item.Built and fired < burst and low > top - 40 and y < bottom + 40 then
+                        fired = fired + 1
+                        done = true
+                        task.spawn(safeCall, item.OnVisible, item)
+                    end
+                end
+                if done then table.remove(pending, index) else index = index + 1 end
+            until index > #pending
+        end)
+    end
+
+    local function frameModel(viewport, fill, lift)
+        local camera = viewport.CurrentCamera
+        if not camera then return false end
+        local view = camera.CFrame
+        local right, up, look = view.RightVector, view.UpVector, view.LookVector
+        local boxLow, boxHigh = Vector3.one * math.huge, Vector3.one * -math.huge
+        local boneLow, boneHigh, bones, parts = boxLow, boxHigh, 0, 0
+        for _, item in ipairs(viewport:GetDescendants()) do
+            if item:IsA("Bone") then
+                local point = item.TransformedWorldCFrame.Position
+                local seen = Vector3.new(point:Dot(right), point:Dot(up), point:Dot(look))
+                boneLow, boneHigh, bones = boneLow:Min(seen), boneHigh:Max(seen), bones + 1
+            elseif item:IsA("BasePart") and item.Transparency < 0.95 then
+                local half, place = item.Size / 2, item.CFrame
+                parts = parts + 1
+                for _, sign in ipairs(ViewportCorners) do
+                    local point = place:PointToWorldSpace(half * sign)
+                    local seen = Vector3.new(point:Dot(right), point:Dot(up), point:Dot(look))
+                    boxLow, boxHigh = boxLow:Min(seen), boxHigh:Max(seen)
                 end
             end
-        until index > #pending or fired >= burst
-    end)
-end
-
-local function modelBox(parent, properties, radius)
-    local holder = create("Frame", properties, parent)
-    holder.BackgroundColor3 = Theme.field
-    bindRole(holder, "BackgroundColor3", "field")
-    holder.BorderSizePixel = 0
-    holder.ClipsDescendants = true
-    corner(holder, UDim.new(0, radius))
-    stroke(holder, "stroke")
-    local viewport = create("ViewportFrame", {
-        Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, Ambient = Color3.fromRGB(210, 215, 220),
-        LightColor = Color3.new(1, 1, 1), LightDirection = Vector3.new(-1, -1, -1), ZIndex = (properties.ZIndex or 7) + 1,
-    }, holder)
-    corner(viewport, UDim.new(0, radius))
-    local fallback = label(holder, "", {
-        Position = UDim2.new(0, 4, 0, 0), Size = UDim2.new(1, -8, 1, 0), FontFace = Fonts.Medium, TextSize = 10,
-        TextColor3 = Role.dim, TextXAlignment = Enum.TextXAlignment.Center, TextWrapped = true, ZIndex = (properties.ZIndex or 7) + 1,
-    })
-    local function setState(state)
-        fallback.Visible = state ~= "ready"
-        fallback.Text = state == "unavailable" and "No model" or (state == "loading" and "Loading..." or "")
-    end
-    return holder, viewport, setState
-end
-
-function Section:Feed(options)
-    options = type(options) == "table" and options or {}
-    local window = self.Window
-    local M = window.M
-    local base = scrollCard(self, {
-        Title = options.Title or "Feed", Height = options.Height or (M.Compact and 320 or 430), Icon = options.Icon or "radar",
-    })
-    local scroll = base.Scroll
-    create("UIListLayout", {
-        Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder, HorizontalAlignment = Enum.HorizontalAlignment.Center,
-    }, scroll)
-    padding(scroll, 8, 8, 8, 8)
-    local entry = window:_register(self, base.Card, options.Title or "Feed")
-    local control = elementBase(entry, base.Card)
-    control.Cards, control.Total = {}, 0
-    local actions = type(options.Actions) == "table" and options.Actions or {}
-    local unit = tostring(options.Unit or "logged")
-    local emptyTitle = tostring(options.EmptyTitle or "Nothing here yet")
-    local emptyHint = tostring(options.EmptyHint or "")
-    local filteredTitle = tostring(options.FilteredTitle or "Nothing matches this filter")
-    local unclaimed = tostring(options.UnclaimedText or "Unclaimed")
-    local pending, counter, refreshQueued = {}, 0, false
-    local function refresh()
-        refreshQueued = false
-        if window.Destroyed then return end
-        local shown, total = 0, control.Total
-        for card in pairs(control.Cards) do
-            if card.Shown then shown = shown + 1 end
         end
-        setPill(base.Count, shown == total and (total .. " " .. unit) or (shown .. " of " .. total), total > 0 and "text" or "muted")
-        base:SetEmpty(shown == 0, total == 0 and emptyTitle or filteredTitle,
-            total == 0 and emptyHint or ("Change the filter to see the other " .. total .. (total == 1 and " entry" or " entries")))
+        if parts == 0 then return false end
+        local low, high = boxLow, boxHigh
+        if bones >= 6 then low, high = boxLow:Lerp(boneLow, 0.5), boxHigh:Lerp(boneHigh, 0.5) end
+        local center, half = (low + high) / 2, (high - low) / 2
+        local size = viewport.AbsoluteSize
+        local tall = math.tan(math.rad(camera.FieldOfView) / 2) * fill
+        local wide = tall * (size.Y > 0 and size.X / size.Y or 1)
+        local distance = math.max(half.X / wide, half.Y / tall) + half.Z * 0.6
+        if distance <= 0 or distance ~= distance or distance > 1e5 then return false end
+        local rise = (lift or 0) * 2 * distance * math.tan(math.rad(camera.FieldOfView) / 2)
+        camera.CFrame = CFrame.fromMatrix(right * center.X + up * (center.Y - rise) + look * (center.Z - distance), right, up, -look)
+        return true
     end
-    local function queueRefresh()
-        if refreshQueued then return end
-        refreshQueued = true
-        task.defer(refresh)
+
+    local function overlay(parent, value, properties)
+        local text = label(parent, tostring(value), {
+            Size = UDim2.new(0, 0, 0, 18), AutomaticSize = Enum.AutomaticSize.X, AnchorPoint = properties.Anchor, Position = properties.Position,
+            BackgroundColor3 = Role.bg, BackgroundTransparency = 0.16, FontFace = Fonts.Bold, TextSize = 11, TextXAlignment = Enum.TextXAlignment.Center,
+            ZIndex = properties.ZIndex,
+        })
+        corner(text, UDim.new(1, 0))
+        padding(text, 7, 7, 0, 0)
+        return text
     end
-    function control:Add(data, callbacks)
-        if window.Destroyed then return nil end
-        data = type(data) == "table" and data or {}
-        callbacks = type(callbacks) == "table" and callbacks or {}
-        counter = counter + 1
-        local scope = ownerScope(window)
-        local card = { Buttons = {}, Destroyed = false, Shown = true, OnVisible = options.OnVisible }
+
+    local function stage(parent, properties, radius, role, color, fill, lift)
+        local zIndex = properties.ZIndex or 7
+        properties.BorderSizePixel, properties.ClipsDescendants = 0, true
+        local holder = create("Frame", properties, parent)
+        setRole(holder, "BackgroundColor3", "field", true)
+        corner(holder, UDim.new(0, radius))
+        local glow = light(holder, {
+            Corner = radius, Strength = (role or color) and 0.5 or 0.2, Offset = Vector2.new(0, 0.34), Scale = 1.05, ZIndex = zIndex + 1,
+        })
+        paint(glow, "BackgroundColor3", role, color, "muted")
+        stroke(holder, "stroke")
+        local floor, _, round = light(holder, {
+            Role = "shadow", Strength = 0.6, Scale = 1, ZIndex = zIndex + 1,
+            Position = UDim2.new(0.14, 0, 1, -21), Size = UDim2.new(0.72, 0, 0, 15),
+        })
+        local viewport = create("ViewportFrame", {
+            Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, Ambient = Color3.fromRGB(206, 210, 220),
+            LightColor = Color3.new(1, 1, 1), LightDirection = Vector3.new(-0.6, -1, -0.8), ImageTransparency = 1, ZIndex = zIndex + 2,
+        }, holder)
+        corner(viewport, UDim.new(0, radius))
+        local mark = iconObject(holder, "loader-circle", {
+            AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(18, 18),
+            Color = Role.dim, ZIndex = zIndex + 3,
+        })
+        mark.Visible, floor.Visible = false, false
+        local spin, current
+        local function setState(state)
+            if current == state then return end
+            current = state
+            if spin then
+                spin:Cancel()
+                spin = nil
+            end
+            mark.Rotation = 0
+            mark.Visible = state == "loading" or state == "unavailable"
+            if state == "loading" then
+                setIcon(mark, "loader-circle")
+                spin = tween(mark, spinInfo, { Rotation = 360 })
+            elseif state == "unavailable" then
+                setIcon(mark, "package")
+            elseif state == "ready" then
+                task.spawn(function()
+                    task.wait(0.06)
+                    if not viewport.Parent then return end
+                    pcall(frameModel, viewport, fill, lift)
+                    floor.Visible = round == true
+                    tween(viewport, Theme.tweenMed, { ImageTransparency = 0 })
+                end)
+            end
+        end
+        return holder, viewport, setState
+    end
+
+    local function chip(parent, data, order, zIndex, bare)
+        local role, color = toneOf(data)
         local frame = create("Frame", {
-            Size = UDim2.new(1, -4, 0, 154), BackgroundColor3 = Role.surface, BorderSizePixel = 0,
-            LayoutOrder = -math.floor(tonumber(data.Order) or counter), ZIndex = 6,
-        }, scroll)
-        corner(frame, UDim.new(0, 11))
-        stroke(frame, "stroke")
-        card.Frame = frame
-        local avatarHolder = create("Frame", {
-            Position = UDim2.new(0, 12, 0, 12), Size = UDim2.fromOffset(44, 44), BackgroundColor3 = Role.field, BorderSizePixel = 0, ZIndex = 7,
-        }, frame)
-        corner(avatarHolder, UDim.new(1, 0))
-        stroke(avatarHolder, "strokeStrong")
-        local avatar = create("ImageLabel", {
-            Position = UDim2.fromOffset(2, 2), Size = UDim2.new(1, -4, 1, -4), BackgroundTransparency = 1, Image = "",
-            ScaleType = Enum.ScaleType.Crop, ZIndex = 8,
-        }, avatarHolder)
-        corner(avatar, UDim.new(1, 0))
-        local glyph = iconObject(avatarHolder, "circle-help", {
-            AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(20, 20),
-            Color = Role.dim, ZIndex = 8,
-        })
-        local dot = create("Frame", {
-            AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, 1, 1, 1), Size = UDim2.fromOffset(12, 12),
-            BackgroundColor3 = Role.danger, BorderSizePixel = 0, ZIndex = 9,
-        }, avatarHolder)
-        corner(dot, UDim.new(1, 0))
-        stroke(dot, "surface", 2)
-        label(frame, tostring(data.Title or "Unknown"), {
-            Position = UDim2.new(0, 66, 0, 13), Size = UDim2.new(1, -156, 0, 20), FontFace = Fonts.Bold, TextSize = 15,
-            TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 7,
-        })
-        local chips = create("Frame", {
-            Position = UDim2.new(0, 12, 0, 84), Size = UDim2.new(1, -24, 0, 20), BackgroundTransparency = 1,
-            ClipsDescendants = true, ZIndex = 7,
-        }, frame)
+            Size = UDim2.new(0, 0, 1, 0), AutomaticSize = Enum.AutomaticSize.X, BackgroundTransparency = 0.86, BorderSizePixel = 0,
+            LayoutOrder = order, ZIndex = zIndex,
+        }, parent)
+        corner(frame, UDim.new(0, 7))
+        paint(frame, "BackgroundColor3", role, color, "muted")
+        local icon = type(data.Icon) == "string" and data.Icon ~= "" and data.Icon or bare and ChipIcons[data.Text] or nil
+        padding(frame, icon and 5 or 8, bare and icon and 5 or 8, 0, 0)
         create("UIListLayout", {
-            FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 5), SortOrder = Enum.SortOrder.LayoutOrder,
+            FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 4), SortOrder = Enum.SortOrder.LayoutOrder,
             VerticalAlignment = Enum.VerticalAlignment.Center,
-        }, chips)
-        for index, chip in ipairs(type(data.Chips) == "table" and data.Chips or {}) do
-            local pill = makePill(chips, tostring(chip.Text or ""), toneRole(chip.Tone) or "muted", { Height = 20, TextSize = 10, ZIndex = 8 })
-            pill.Frame.LayoutOrder = index
-        end
-        local ownerLabel = label(frame, unclaimed, {
-            Position = UDim2.new(0, 66, 0, 36), Size = UDim2.new(1, -156, 0, 18), FontFace = Fonts.Medium, TextSize = 13,
-            TextColor3 = Role.danger, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 7,
-        })
-        local holder, viewport, setModelState = modelBox(frame, {
-            AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 10), Size = UDim2.fromOffset(68, 68), ZIndex = 7,
-        }, 11)
-        card.Viewport = viewport
-        local note = label(holder, "", {
-            AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -4), Size = UDim2.new(0, 0, 0, 16),
-            AutomaticSize = Enum.AutomaticSize.X, BackgroundColor3 = Role.bg, BackgroundTransparency = 0.2, FontFace = Fonts.SemiBold,
-            TextSize = 10, TextColor3 = Role.textSoft, TextXAlignment = Enum.TextXAlignment.Center, Visible = false, ZIndex = 10,
-        })
-        corner(note, UDim.new(1, 0))
-        padding(note, 6, 6, 0, 0)
-        local row = create("Frame", {
-            Position = UDim2.new(0, 12, 0, 110), Size = UDim2.new(1, -24, 0, 32), BackgroundTransparency = 1, ZIndex = 7,
         }, frame)
-        local total, gap = math.max(1, #actions), 6
+        if icon then
+            local drawn = string.find(icon, "^rbxasset") == nil
+            local picture = iconObject(frame, icon, { Size = UDim2.fromOffset(drawn and 12 or 14, drawn and 12 or 14), Tint = false, LayoutOrder = 1, ZIndex = zIndex + 1 })
+            if drawn then paint(picture, iconColorProperty(picture), role, color, "muted") end
+            if bare then return frame end
+        end
+        local text = label(frame, tostring(data.Text or ""), {
+            Size = UDim2.new(0, 0, 1, 0), AutomaticSize = Enum.AutomaticSize.X, Position = UDim2.new(), FontFace = Fonts.SemiBold,
+            TextSize = 11, LayoutOrder = 2, ZIndex = zIndex + 1,
+        })
+        if typeof(data.Gradient) == "ColorSequence" then
+            setColor(text, "TextColor3", Color3.new(1, 1, 1), true)
+            create("UIGradient", { Color = data.Gradient }, text)
+        else
+            paint(text, "TextColor3", role, color, "muted")
+        end
+        return frame
+    end
+
+    local function chipRow(window, parent, chips, width, zIndex)
+        local widths, total = {}, -5
+        for index, item in ipairs(chips) do
+            widths[index] = math.ceil(measureText(window, tostring(item.Text or ""), Fonts.SemiBold, 11)) + (item.Icon and 31 or 16)
+            total = total + widths[index] + 5
+        end
+        local bare = {}
+        for index = #chips, 1, -1 do
+            if total <= width then break end
+            if chips[index].Shrink or ChipIcons[chips[index].Text] then
+                bare[index] = true
+                total = total - widths[index] + 22
+            end
+        end
+        for index, item in ipairs(chips) do chip(parent, item, index, zIndex, bare[index]) end
+    end
+
+    local function actionRow(scope, parent, actions, callbacks, card, width, zIndex)
+        local gap, compactWidth = 6, 34
+        local buttons, order = {}, {}
+        local function arrange(instant)
+            local free, weights = width - gap * (#order - 1), 0
+            for _, button in ipairs(order) do
+                button.Wide = nil
+                if button.Compact then
+                    button.Wide = button.Text ~= "" and math.ceil(measureText(scope, button.Text, button.Control.Button.FontFace, 12)) + 26 or compactWidth
+                    free = free - button.Wide
+                else
+                    weights = weights + button.Weight
+                end
+            end
+            local x = 0
+            for _, button in ipairs(order) do
+                local size = button.Wide or math.floor(free * button.Weight / weights)
+                local goal = { Position = UDim2.new(0, x, 0, 0), Size = UDim2.new(0, size, 1, 0) }
+                if instant then
+                    button.Control.Frame.Position, button.Control.Frame.Size = goal.Position, goal.Size
+                else
+                    tween(button.Control.Frame, Theme.tweenSlide, goal)
+                end
+                local textWidth = button.Text ~= "" and measureText(scope, button.Text, button.Control.Button.FontFace, 12) or 0
+                local fits = textWidth == 0 or textWidth + 31 <= size
+                local alone = textWidth == 0 or not fits and button.State == "loading"
+                button.Glyph.Visible = fits or alone
+                button.Control.Button.TextTransparency = alone and 1 or 0
+                button.Inset.PaddingLeft = UDim.new(0, fits and not alone and 23 or 4)
+                button.Inset.PaddingRight = UDim.new(0, 4)
+                button.Glyph.Position = UDim2.new(0.5, alone and 0 or -math.floor(textWidth / 2 + 1), 0.5, 0)
+                x = x + size + gap
+            end
+        end
         for index, action in ipairs(actions) do
             local name = tostring(action.Name or action.Text or index)
             local callback = callbacks[name]
+            local compact = action.Compact
+            if compact == nil then compact = name == "Blacklist" end
+            local rest = compact and "" or tostring(action.Text or name)
             local primary = action.Variant == "primary"
-            local button = buttonCard(scope, row, {
-                Title = tostring(action.Text or name), Variant = action.Variant, TextColor = action.TextColor, TextSize = 12, ZIndex = 7,
-                Fill = not primary and "field" or nil, FillHover = "fieldHover",
-                Size = UDim2.new(1 / total, -gap * (total - 1) / total, 1, 0),
-                Position = UDim2.new((index - 1) / total, (index - 1) * gap / total, 0, 0),
+            local control = buttonCard(scope, parent, {
+                Title = rest, Variant = action.Variant, TextColor = action.TextColor, TextSize = 12, ZIndex = zIndex, Radius = UDim.new(0, 10),
+                Size = UDim2.new(0, compactWidth, 1, 0),
                 Callback = type(callback) == "function" and function() callback(card) end or nil,
             })
-            button.Rest = tostring(action.Text or name)
-            card.Buttons[name] = button
+            local role = primary and "onAccent" or toneRole(action.TextColor) or ({ info = "info", danger = "danger", success = "success", warning = "warning" })[action.Variant] or "textSoft"
+            local wash = create("Frame", {
+                Size = UDim2.fromScale(1, 1), BackgroundColor3 = Role.success, BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 5,
+            }, control.Frame)
+            corner(wash, UDim.new(0, 10))
+            local button = {
+                Name = name, Control = control, Compact = compact == true, Weight = tonumber(action.Weight) or (primary and 1.25 or 1),
+                Rest = rest, Text = rest, Icon = action.Icon or ActionIcons[name], Role = role, Wash = wash,
+                Inset = control.Button:FindFirstChildOfClass("UIPadding"),
+            }
+            button.Glyph = iconObject(control.Frame, button.Icon or "circle-dot", {
+                AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(15, 15),
+                Color = Role[role], ZIndex = zIndex + 3,
+            })
+            if not button.Icon then button.Glyph.ImageTransparency = 1 end
+            button.Halo = primary and control.Frame:FindFirstChildOfClass("UIShadow") or nil
+            if compact then
+                connect(scope, control.Button.MouseEnter, function()
+                    if button.Text ~= "" then return end
+                    setRole(button.Glyph, iconColorProperty(button.Glyph), "danger")
+                    scope:_showTooltip(control.Frame, name)
+                    card.Tipped = true
+                end)
+                connect(scope, control.Button.MouseLeave, function()
+                    scope:_hideTooltip()
+                    card.Tipped = false
+                    if button.Text == "" then setRole(button.Glyph, iconColorProperty(button.Glyph), button.Role) end
+                end)
+            end
+            function button:Set(text, state)
+                local resting = text == nil
+                self.Text = resting and self.Rest or tostring(text)
+                if state == nil and not resting then
+                    for _, rule in ipairs(ActionStates) do
+                        if string.find(self.Text, rule[1]) then
+                            state = rule[2]
+                            break
+                        end
+                    end
+                end
+                self.State = state
+                control.Button.Text = self.Text
+                if self.Spin then
+                    self.Spin:Cancel()
+                    self.Spin = nil
+                end
+                self.Glyph.Rotation = 0
+                setIcon(self.Glyph, StateIcons[state] and not (state == "danger" and string.find(self.Text, "^Confirm")) and StateIcons[state] or self.Icon or "circle-dot")
+                if state == "loading" then self.Spin = tween(self.Glyph, spinInfo, { Rotation = 360 }) end
+                local toned = state == "success" or state == "danger"
+                if toned then setRole(wash, "BackgroundColor3", state, true) end
+                tween(wash, Theme.tweenFast, { BackgroundTransparency = toned and (primary and 0 or 0.72) or 1 })
+                if self.Halo then setRole(self.Halo, "Color", toned and state or "fillBottom") end
+                if compact then scope:_hideTooltip() end
+                local ink = toned and (primary and "bg" or state) or self.Role
+                setRole(control.Button, "TextColor3", ink)
+                setRole(self.Glyph, iconColorProperty(self.Glyph), ink)
+                arrange(false)
+            end
+            buttons[name] = button
+            order[index] = button
         end
-        function card:SetOwner(userId, text)
-            if self.Destroyed then return end
-            userId = tonumber(userId)
-            local claimed = userId ~= nil
-            avatar.Image = claimed and string.format("rbxthumb://type=AvatarHeadShot&id=%d&w=150&h=150", math.floor(userId)) or ""
-            glyph.Visible = not claimed
-            ownerLabel.Text = claimed and tostring(text or ("User " .. math.floor(userId))) or unclaimed
-            setRole(ownerLabel, "TextColor3", claimed and "textSoft" or "danger", true)
-            setRole(dot, "BackgroundColor3", claimed and "success" or "danger", true)
+        arrange(true)
+        return buttons
+    end
+
+    function Section:Feed(options)
+        options = type(options) == "table" and options or {}
+        local window = self.Window
+        local M = window.M
+        local base = listCard(self, {
+            Title = options.Title or "Feed", Height = options.Height or (M.Compact and 320 or 430), Icon = options.Icon or "radar", Scanning = true,
+            Filter = options.Filter,
+        })
+        local scroll = base.Scroll
+        create("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }, scroll)
+        padding(scroll, 6, 8, 8, 8)
+        local entry = window:_register(self, base.Card, options.Title or "Feed")
+        local control = elementBase(entry, base.Card)
+        control.Cards, control.Total, control.Filter = {}, 0, base.Filter
+        local actions = type(options.Actions) == "table" and options.Actions or {}
+        local unit = tostring(options.Unit or "logged")
+        local emptyTitle = tostring(options.EmptyTitle or "Nothing here yet")
+        local emptyHint = tostring(options.EmptyHint or "")
+        local filteredTitle = tostring(options.FilteredTitle or "Nothing matches this filter")
+        local unclaimed = tostring(options.UnclaimedText or "Unclaimed")
+        local pending, counter, refreshQueued, lastAdded, crowd = {}, 0, false, 0, 0
+        local cardHeight, stageWidth = options.CardHeight or 134, M.Compact and 94 or 110
+        local cardWidth = M.Width - M.Pad * 2 - 8 - 14
+        local textX = stageWidth + 21
+        local function refresh()
+            refreshQueued = false
+            if window.Destroyed then return end
+            local shown, total = 0, control.Total
+            for card in pairs(control.Cards) do
+                if card.Shown then shown = shown + 1 end
+            end
+            base:SetCount(shown == total and (total .. " " .. unit) or (shown .. " of " .. total), total > 0 and "text" or "muted")
+            base.SetEmpty(shown == 0, total == 0 and emptyTitle or filteredTitle,
+                total == 0 and emptyHint or ("Change the filter to see the other " .. total .. (total == 1 and " entry" or " entries")))
         end
-        function card:SetModelState(state)
-            if self.Destroyed then return end
-            setModelState(state)
+        local function queueRefresh()
+            if refreshQueued then return end
+            refreshQueued = true
+            task.defer(refresh)
         end
-        function card:SetNote(text)
-            if self.Destroyed then return end
-            text = tostring(text or "")
-            note.Text = text
-            note.Visible = text ~= ""
-        end
-        function card:SetShown(shown)
-            shown = shown ~= false
-            if self.Destroyed or self.Shown == shown then return end
-            self.Shown = shown
-            frame.Visible = shown
-            queueRefresh()
-        end
-        function card:SetActionText(name, text)
-            local button = self.Buttons[name]
-            if self.Destroyed or not button then return end
-            button:SetText(text ~= nil and tostring(text) or button.Rest)
-        end
-        function card:ResetActionText(name)
-            self:SetActionText(name, nil)
-        end
-        function card:Destroy()
-            if self.Destroyed then return end
-            self.Destroyed = true
-            closeScope(scope)
-            if frame.Parent then frame:Destroy() end
-            if control.Cards[self] then
-                control.Cards[self] = nil
-                control.Total = control.Total - 1
+        function control:Add(data, callbacks)
+            if window.Destroyed then return nil end
+            data = type(data) == "table" and data or {}
+            callbacks = type(callbacks) == "table" and callbacks or {}
+            counter = counter + 1
+            local scope = ownerScope(window)
+            local chips = type(data.Chips) == "table" and data.Chips or {}
+            local role, color = toneOf({ Color = data.Tint, Tone = data.TintTone })
+            if data.Tint == nil and data.TintTone == nil then
+                for index, item in ipairs(chips) do
+                    if item.Tone == "accent" then
+                        role = "accentText"
+                    elseif index == 1 and item.Tone == "warning" then
+                        role = role or "warning"
+                    end
+                end
+            end
+            local card = { Buttons = {}, Built = false, Destroyed = false, Shown = true, OnVisible = options.OnVisible, Overrides = {} }
+            local now = os.clock()
+            crowd = now - lastAdded < 0.25 and crowd + 1 or 0
+            lastAdded = now
+            local fresh = crowd < 3 and onScreen(window, self.Section)
+            local frame = create("Frame", {
+                Size = UDim2.new(1, 0, 0, cardHeight), BackgroundColor3 = Role.surfaceHover, BorderSizePixel = 0,
+                LayoutOrder = -math.floor(tonumber(data.Order) or counter), ZIndex = 6,
+            }, scroll)
+            corner(frame, UDim.new(0, 13))
+            edge(frame, "strokeStrong", "stroke")
+            card.Frame = frame
+            function card:Build()
+                if self.Built or self.Destroyed then return end
+                self.Built = true
+                if role or color then
+                    local rim = stroke(frame, "stroke", 1, 0)
+                    paint(rim, "Color", role, color)
+                    pcall(function() rim.ZIndex = 3 end)
+                    create("UIGradient", {
+                        Rotation = 25, Transparency = NumberSequence.new({
+                            NumberSequenceKeypoint.new(0, 0.3), NumberSequenceKeypoint.new(0.45, 0.86), NumberSequenceKeypoint.new(1, 1),
+                        }),
+                    }, rim)
+                end
+                local holder, viewport, setModelState = stage(frame, {
+                    Position = UDim2.new(0, 9, 0, 9), Size = UDim2.new(0, stageWidth, 1, -18), ZIndex = 7,
+                }, 10, role, color, 0.88, data.Value ~= nil and 0.055 or 0)
+                self.Viewport, self.PaintModel = viewport, setModelState
+                if data.Value ~= nil and tostring(data.Value) ~= "" then
+                    local income = overlay(holder, data.Value, { Anchor = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -6), ZIndex = 12 })
+                    setRole(income, "TextColor3", "success", true)
+                end
+                if type(data.Badge) == "table" then
+                    local mark = overlay(holder, data.Badge.Text or "", { Anchor = Vector2.zero, Position = UDim2.new(0, 6, 0, 6), ZIndex = 12 })
+                    local markRole, markColor = toneOf(data.Badge)
+                    paint(mark, "TextColor3", markRole, markColor, "textSoft")
+                end
+                label(frame, tostring(data.Title or "Unknown"), {
+                    Position = UDim2.new(0, textX, 0, 11), Size = UDim2.new(1, -(textX + 10), 0, 20), FontFace = Fonts.Bold, TextSize = 16,
+                    TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 7,
+                })
+                self.Note = label(frame, "", {
+                    AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -11, 0, 35), Size = UDim2.new(0, 54, 0, 18), FontFace = Fonts.Medium,
+                    TextSize = 12, TextColor3 = Role.dim, TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 7,
+                })
+                local avatarHolder = create("Frame", {
+                    Position = UDim2.new(0, textX, 0, 35), Size = UDim2.fromOffset(18, 18), BackgroundColor3 = Role.raised, BorderSizePixel = 0, ZIndex = 7,
+                }, frame)
+                corner(avatarHolder, UDim.new(1, 0))
+                self.AvatarRing = stroke(avatarHolder, "success", 1, 0.35)
+                self.Avatar = create("ImageLabel", {
+                    Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Image = "", ScaleType = Enum.ScaleType.Crop, ZIndex = 8,
+                }, avatarHolder)
+                corner(self.Avatar, UDim.new(1, 0))
+                self.AvatarGlyph = iconObject(avatarHolder, "circle-help", {
+                    AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(12, 12),
+                    Color = Role.danger, ZIndex = 8,
+                })
+                self.OwnerLabel = label(frame, unclaimed, {
+                    Position = UDim2.new(0, textX + 25, 0, 35), Size = UDim2.new(1, -(textX + 25 + 66), 0, 18), FontFace = Fonts.Medium, TextSize = 13,
+                    TextColor3 = Role.danger, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 7,
+                })
+                local row = create("Frame", {
+                    Position = UDim2.new(0, textX, 0, 60), Size = UDim2.new(1, -(textX + 10), 0, 20), BackgroundTransparency = 1,
+                    ClipsDescendants = true, ZIndex = 7,
+                }, frame)
+                create("UIListLayout", {
+                    FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 5), SortOrder = Enum.SortOrder.LayoutOrder,
+                }, row)
+                chipRow(window, row, chips, cardWidth - textX - 10, 8)
+                local bar = create("Frame", {
+                    Position = UDim2.new(0, textX, 1, -42), Size = UDim2.new(0, cardWidth - textX - 11, 0, 32), BackgroundTransparency = 1, ZIndex = 7,
+                }, frame)
+                self.Buttons = actionRow(scope, bar, actions, callbacks, self, cardWidth - textX - 11, 7)
+                self:PaintOwner()
+                self:SetNote(self.NoteText)
+                self.PaintModel(self.ModelState or "idle")
+                for name, override in pairs(self.Overrides) do
+                    if self.Buttons[name] then self.Buttons[name]:Set(override.Text, override.State) end
+                end
+                if fresh then
+                    local flash = create("Frame", {
+                        Size = UDim2.fromScale(1, 1), BackgroundTransparency = 0.8, BorderSizePixel = 0, ZIndex = 13,
+                    }, frame)
+                    corner(flash, UDim.new(0, 13))
+                    paint(flash, "BackgroundColor3", role, color, "accent")
+                    tween(flash, TweenInfo.new(1.1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { BackgroundTransparency = 1 })
+                    task.delay(1.2, function() flash:Destroy() end)
+                end
+            end
+            function card:PaintOwner()
+                if self.Destroyed or not self.Built then return end
+                local claimed = self.OwnerId ~= nil
+                self.Avatar.Image = claimed and string.format("rbxthumb://type=AvatarHeadShot&id=%d&w=100&h=100", math.floor(self.OwnerId)) or ""
+                self.AvatarGlyph.Visible = not claimed
+                self.OwnerLabel.Text = claimed and tostring(self.OwnerText or ("User " .. math.floor(self.OwnerId))) or unclaimed
+                setRole(self.OwnerLabel, "TextColor3", claimed and "textSoft" or "danger", true)
+                setRole(self.AvatarRing, "Color", claimed and "success" or "danger", true)
+            end
+            function card:SetOwner(userId, text)
+                self.OwnerId, self.OwnerText = tonumber(userId), text
+                self:PaintOwner()
+            end
+            function card:SetModelState(state)
+                self.ModelState = state
+                if self.Built and not self.Destroyed then self.PaintModel(state) end
+            end
+            function card:SetNote(text)
+                self.NoteText = tostring(text or "")
+                if self.Built and not self.Destroyed then self.Note.Text = self.NoteText end
+            end
+            function card:SetShown(shown)
+                shown = shown ~= false
+                if self.Destroyed or self.Shown == shown then return end
+                self.Shown = shown
+                frame.Visible = shown
                 queueRefresh()
             end
-        end
-        setModelState("idle")
-        control.Cards[card] = true
-        control.Total = control.Total + 1
-        table.insert(pending, card)
-        queueRefresh()
-        local pop = create("UIScale", { Scale = 0.96 }, frame)
-        tween(pop, Theme.tweenSpring, { Scale = 1 })
-        return card
-    end
-    function control:Clear()
-        local cards = {}
-        for card in pairs(self.Cards) do cards[#cards + 1] = card end
-        for _, card in ipairs(cards) do card:Destroy() end
-    end
-    function control:Count() return self.Total end
-    watchVisible(window, self, scroll, pending, options.Burst or 3)
-    refresh()
-    return control
-end
-
-function Section:Tiles(options)
-    options = type(options) == "table" and options or {}
-    local window = self.Window
-    local M = window.M
-    local columns = math.max(1, math.floor(tonumber(options.Columns) or 3))
-    local tileHeight = options.TileHeight or 138
-    local base = scrollCard(self, {
-        Title = options.Title or "Items", Height = options.Height or (M.Compact and 300 or 372), Icon = options.Icon or "layout-grid",
-    })
-    local scroll = base.Scroll
-    create("UIGridLayout", {
-        CellSize = UDim2.new(1 / columns, -math.ceil(8 * (columns - 1) / columns), 0, tileHeight), CellPadding = UDim2.new(0, 8, 0, 8),
-        SortOrder = Enum.SortOrder.LayoutOrder, HorizontalAlignment = Enum.HorizontalAlignment.Left,
-    }, scroll)
-    padding(scroll, 8, 10, 8, 8)
-    local entry = window:_register(self, base.Card, options.Title or "Items")
-    local control = elementBase(entry, base.Card)
-    control.Tiles = {}
-    local emptyTitle = tostring(options.EmptyTitle or "Nothing to show")
-    local emptyHint = tostring(options.EmptyHint or "")
-    local pending, refreshQueued, summary = {}, false, nil
-    local function refresh()
-        refreshQueued = false
-        if window.Destroyed then return end
-        local shown, total = 0, 0
-        for tile in pairs(control.Tiles) do
-            total = total + 1
-            if tile.Shown then shown = shown + 1 end
-        end
-        setPill(base.Count, summary or (shown .. " shown"), shown > 0 and "text" or "muted")
-        base:SetEmpty(shown == 0, emptyTitle, emptyHint)
-    end
-    local function queueRefresh()
-        if refreshQueued then return end
-        refreshQueued = true
-        task.defer(refresh)
-    end
-    function control:Add(data)
-        if window.Destroyed then return nil end
-        data = type(data) == "table" and data or {}
-        local scope = ownerScope(window)
-        local tile = { Key = data.Key, Destroyed = false, Shown = true, Selected = false, OnVisible = options.OnVisible }
-        local frame = create("TextButton", {
-            BackgroundColor3 = Role.surface, BorderSizePixel = 0, AutoButtonColor = false, Text = "",
-            LayoutOrder = math.floor(tonumber(data.Order) or 0), ZIndex = 6,
-        }, scroll)
-        corner(frame, UDim.new(0, 10))
-        local outline = stroke(frame, "stroke")
-        tile.Frame = frame
-        local _, viewport, setModelState = modelBox(frame, {
-            Position = UDim2.new(0, 6, 0, 6), Size = UDim2.new(1, -12, 0, tileHeight - 68), ZIndex = 7,
-        }, 8)
-        tile.Viewport = viewport
-        local check = create("Frame", {
-            AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -4, 0, 4), Size = UDim2.fromOffset(18, 18),
-            BackgroundColor3 = Role.accent, BorderSizePixel = 0, Visible = false, ZIndex = 10,
-        }, frame)
-        corner(check, UDim.new(1, 0))
-        iconObject(check, "check", {
-            AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(11, 11),
-            Color = Role.onAccent, ZIndex = 11,
-        })
-        label(frame, tostring(data.Name or data.Key or ""), {
-            Position = UDim2.new(0, 7, 0, tileHeight - 57), Size = UDim2.new(1, -14, 0, 28), FontFace = Fonts.SemiBold, TextSize = 11,
-            TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 7,
-        })
-        label(frame, tostring(data.Tag or ""), {
-            Position = UDim2.new(0, 7, 0, tileHeight - 25), Size = UDim2.new(0.5, -7, 0, 14), FontFace = Fonts.SemiBold, TextSize = 10,
-            TextColor3 = Role[toneRole(data.TagTone) or "muted"], TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 7,
-        })
-        label(frame, tostring(data.Value or ""), {
-            Position = UDim2.new(0.5, 0, 0, tileHeight - 25), Size = UDim2.new(0.5, -7, 0, 14), FontFace = Fonts.SemiBold, TextSize = 10,
-            TextColor3 = Role.success, TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 7,
-        })
-        connect(scope, frame.MouseEnter, function() setRole(frame, "BackgroundColor3", "surfaceHover") end)
-        connect(scope, frame.MouseLeave, function() setRole(frame, "BackgroundColor3", "surface") end)
-        connect(scope, frame.Activated, function() safeCall(options.OnPressed, tile) end)
-        function tile:SetSelected(selected)
-            if self.Destroyed then return end
-            self.Selected = selected == true
-            check.Visible = self.Selected
-            outline.Thickness = self.Selected and 1.5 or 1
-            setRole(outline, "Color", self.Selected and "accent" or "stroke")
-        end
-        function tile:SetShown(shown)
-            shown = shown ~= false
-            if self.Destroyed or self.Shown == shown then return end
-            self.Shown = shown
-            frame.Visible = shown
-            queueRefresh()
-        end
-        function tile:SetModelState(state)
-            if self.Destroyed then return end
-            setModelState(state)
-        end
-        function tile:Destroy()
-            if self.Destroyed then return end
-            self.Destroyed = true
-            closeScope(scope)
-            if frame.Parent then frame:Destroy() end
-            control.Tiles[self] = nil
-            queueRefresh()
-        end
-        setModelState("idle")
-        control.Tiles[tile] = true
-        table.insert(pending, tile)
-        queueRefresh()
-        return tile
-    end
-    function control:SetSummary(text)
-        summary = text ~= nil and tostring(text) or nil
-        queueRefresh()
-    end
-    watchVisible(window, self, scroll, pending, options.Burst or 3)
-    refresh()
-    return control
-end
-
-function Section:People(options)
-    options = type(options) == "table" and options or {}
-    local window = self.Window
-    local M = window.M
-    local base = scrollCard(self, {
-        Title = options.Title or "Players", Height = options.Height or (M.Compact and 300 or 400), Icon = options.Icon or "users",
-    })
-    local scroll = base.Scroll
-    create("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }, scroll)
-    padding(scroll, 8, 10, 8, 8)
-    local entry = window:_register(self, base.Card, options.Title or "Players")
-    local control = elementBase(entry, base.Card)
-    control.Rows = {}
-    local unit = tostring(options.Unit or "player")
-    local buttonText = tostring(options.Button or "Remove")
-    local scope = ownerScope(window)
-    function control:Set(list)
-        if window.Destroyed then return end
-        closeScope(scope)
-        for _, row in ipairs(self.Rows) do
-            if row.Parent then row:Destroy() end
-        end
-        self.Rows = {}
-        local people = {}
-        for _, item in ipairs(type(list) == "table" and list or {}) do
-            local userId = type(item) == "table" and tonumber(item.UserId) or nil
-            if userId then
-                userId = math.floor(userId)
-                people[#people + 1] = { UserId = userId, Label = tostring(item.Label or ("User " .. userId)) }
+            function card:SetActionText(name, text, state)
+                if self.Destroyed then return end
+                self.Overrides[name] = text ~= nil and { Text = tostring(text), State = state } or nil
+                local button = self.Buttons[name]
+                if button then button:Set(text, state) end
             end
+            function card:ResetActionText(name)
+                self:SetActionText(name, nil)
+            end
+            function card:Destroy()
+                if self.Destroyed then return end
+                self.Destroyed = true
+                closeScope(scope)
+                if self.Tipped then window:_hideTooltip() end
+                if frame.Parent then frame:Destroy() end
+                if control.Cards[self] then
+                    control.Cards[self] = nil
+                    control.Total = control.Total - 1
+                    queueRefresh()
+                end
+            end
+            control.Cards[card] = true
+            control.Total = control.Total + 1
+            table.insert(pending, card)
+            queueRefresh()
+            if fresh then
+                local pop = create("UIScale", { Scale = 0.95 }, frame)
+                tween(pop, Theme.tweenSpring, { Scale = 1 })
+            end
+            return card
         end
-        table.sort(people, function(left, right)
-            local a, b = string.lower(left.Label), string.lower(right.Label)
-            if a == b then return left.UserId < right.UserId end
-            return a < b
-        end)
-        for index, person in ipairs(people) do
-            local row = create("Frame", {
-                Size = UDim2.new(1, 0, 0, 52), BackgroundColor3 = Role.surface, BorderSizePixel = 0, LayoutOrder = index, ZIndex = 6,
-            }, scroll)
-            corner(row, UDim.new(0, 10))
-            stroke(row, "stroke")
-            local avatar = create("ImageLabel", {
-                Position = UDim2.new(0, 9, 0.5, -17), Size = UDim2.fromOffset(34, 34), BackgroundColor3 = Role.field, BorderSizePixel = 0,
-                Image = string.format("rbxthumb://type=AvatarHeadShot&id=%d&w=100&h=100", person.UserId),
-                ScaleType = Enum.ScaleType.Crop, ZIndex = 7,
-            }, row)
-            corner(avatar, UDim.new(1, 0))
-            stroke(avatar, "strokeStrong")
-            label(row, person.Label, {
-                Position = UDim2.new(0, 52, 0, 9), Size = UDim2.new(1, -146, 0, 18), FontFace = Fonts.SemiBold, TextSize = 13,
-                TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 7,
-            })
-            label(row, "ID " .. person.UserId, {
-                Position = UDim2.new(0, 52, 0, 28), Size = UDim2.new(1, -146, 0, 14), FontFace = Fonts.Medium, TextSize = 11,
-                TextColor3 = Role.dim, ZIndex = 7,
-            })
-            buttonCard(scope, row, {
-                Title = buttonText, TextSize = 11, TextColor = "text", Fill = "field", FillHover = "fieldHover", Radius = UDim.new(1, 0),
-                Size = UDim2.fromOffset(78, 28), Position = UDim2.new(1, -88, 0.5, -14), ZIndex = 7,
-                Callback = function() safeCall(options.OnAction, person.UserId, person.Label) end,
-            })
-            self.Rows[index] = row
+        function control:Clear()
+            local cards = {}
+            for card in pairs(self.Cards) do cards[#cards + 1] = card end
+            for _, card in ipairs(cards) do card:Destroy() end
         end
-        local count = #people
-        setPill(base.Count, count .. " " .. unit .. (count == 1 and "" or "s"), count > 0 and "text" or "muted")
-        base:SetEmpty(count == 0, tostring(options.EmptyTitle or "Nobody here"), tostring(options.EmptyHint or ""))
-        return count
+        function control:Count() return self.Total end
+        function control:SetIdle(title, hint)
+            emptyTitle = tostring(title or options.EmptyTitle or "")
+            emptyHint = tostring(hint or options.EmptyHint or "")
+            queueRefresh()
+        end
+        control.Section = self
+        watchItems(window, self, scroll, pending, options.Burst or 3)
+        refresh()
+        return control
     end
-    function control:Count() return #self.Rows end
-    control:Set(options.Users)
-    return control
+
+    function Section:Tiles(options)
+        options = type(options) == "table" and options or {}
+        local window = self.Window
+        local M = window.M
+        local columns = math.max(1, math.floor(tonumber(options.Columns) or 3))
+        local tileHeight = options.TileHeight or 136
+        local base = listCard(self, {
+            Title = options.Title or "Items", Height = options.Height or (M.Compact and 300 or 372), Icon = options.Icon or "layout-grid",
+            Buttons = options.Buttons,
+        })
+        local scroll = base.Scroll
+        create("UIGridLayout", {
+            CellSize = UDim2.new(1 / columns, -math.ceil(8 * (columns - 1) / columns), 0, tileHeight), CellPadding = UDim2.new(0, 8, 0, 8),
+            SortOrder = Enum.SortOrder.LayoutOrder, HorizontalAlignment = Enum.HorizontalAlignment.Left,
+        }, scroll)
+        padding(scroll, 6, 8, 8, 8)
+        local entry = window:_register(self, base.Card, options.Title or "Items")
+        local control = elementBase(entry, base.Card)
+        control.Tiles = {}
+        local emptyTitle = tostring(options.EmptyTitle or "Nothing to show")
+        local emptyHint = tostring(options.EmptyHint or "")
+        local pending, refreshQueued, summary = {}, false, nil
+        local function refresh()
+            refreshQueued = false
+            if window.Destroyed then return end
+            local shown = 0
+            for tile in pairs(control.Tiles) do
+                if tile.Shown then shown = shown + 1 end
+            end
+            base:SetCount(summary or (shown .. " shown"), shown > 0 and "text" or "muted")
+            base.SetEmpty(shown == 0, emptyTitle, emptyHint)
+        end
+        local function queueRefresh()
+            if refreshQueued then return end
+            refreshQueued = true
+            task.defer(refresh)
+        end
+        function control:Add(data)
+            if window.Destroyed then return nil end
+            data = type(data) == "table" and data or {}
+            local scope = ownerScope(window)
+            local role, color = toneOf({ Color = data.Tint, Tone = data.TagTone })
+            local tile = { Key = data.Key, Built = false, Destroyed = false, Shown = true, Selected = false, OnVisible = options.OnVisible }
+            local frame = create("TextButton", {
+                BackgroundColor3 = Role.surfaceHover, BorderSizePixel = 0, AutoButtonColor = false, Text = "",
+                LayoutOrder = math.floor(tonumber(data.Order) or 0), ZIndex = 6,
+            }, scroll)
+            corner(frame, UDim.new(0, 12))
+            tile.Frame = frame
+            function tile:Build()
+                if self.Built or self.Destroyed then return end
+                self.Built = true
+                self.Outline = stroke(frame, "stroke")
+                self.Wash = create("Frame", {
+                    Size = UDim2.fromScale(1, 1), BackgroundColor3 = Role.accent, BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 6,
+                }, frame)
+                corner(self.Wash, UDim.new(0, 12))
+                local holder, viewport, setModelState = stage(frame, {
+                    Position = UDim2.new(0, 5, 0, 5), Size = UDim2.new(1, -10, 0, tileHeight - 60), ZIndex = 7,
+                }, 9, role ~= "text" and role ~= "muted" and role or nil, color, 0.9)
+                self.Viewport, self.PaintModel, self.Stage = viewport, setModelState, holder
+                self.Veil = create("Frame", {
+                    Size = UDim2.fromScale(1, 1), BackgroundColor3 = Role.surfaceHover, BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 11,
+                }, holder)
+                corner(self.Veil, UDim.new(0, 9))
+                self.Check = create("Frame", {
+                    AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, -15, 0, 15), Size = UDim2.fromOffset(19, 19),
+                    BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0, Visible = false, ZIndex = 13,
+                }, frame)
+                corner(self.Check, UDim.new(1, 0))
+                themedGradient(self.Check, { "fillTop", "fillBottom" }, { Rotation = 90 })
+                shadow(self.Check, { Role = "fillBottom", Blur = 8, Y = 2, Transparency = 0.5 })
+                self.CheckScale = create("UIScale", { Scale = 1 }, self.Check)
+                iconObject(self.Check, "check", {
+                    AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(12, 12),
+                    Color = Role.onAccent, ZIndex = 14,
+                })
+                self.NameLabel = label(frame, tostring(data.Name or data.Key or ""), {
+                    Position = UDim2.new(0, 8, 0, tileHeight - 50), Size = UDim2.new(1, -14, 0, 27), FontFace = Fonts.SemiBold, TextSize = 12,
+                    TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top, TextTruncate = Enum.TextTruncate.AtEnd, LineHeight = 0.96, ZIndex = 7,
+                })
+                local tagLabel = label(frame, tostring(data.Tag or ""), {
+                    Position = UDim2.new(0, 8, 0, tileHeight - 20), Size = UDim2.new(0.5, -8, 0, 13), FontFace = Fonts.SemiBold, TextSize = 11,
+                    TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 7,
+                })
+                paint(tagLabel, "TextColor3", role == "text" and "muted" or role, color, "muted")
+                label(frame, tostring(data.Value or ""), {
+                    Position = UDim2.new(0.4, 0, 0, tileHeight - 20), Size = UDim2.new(0.6, -8, 0, 13), FontFace = Fonts.SemiBold, TextSize = 11,
+                    TextColor3 = Role.success, TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 7,
+                })
+                self.PaintModel(self.ModelState or "idle")
+                self:Paint(true)
+            end
+            function tile:Paint(instant)
+                if self.Destroyed or not self.Built then return end
+                local on = self.Selected
+                self.Outline.Thickness = on and 1.5 or 1
+                setRole(self.Outline, "Color", on and "accent" or "stroke", instant)
+                setRole(self.NameLabel, "TextColor3", on and "text" or "textSoft", instant)
+                self.Check.Visible = on
+                if on and not instant then
+                    self.CheckScale.Scale = 0.4
+                    tween(self.CheckScale, Theme.tweenSpring, { Scale = 1 })
+                end
+                local wash, veil = on and 0.9 or 1, on and 1 or 0.52
+                if instant then
+                    self.Wash.BackgroundTransparency, self.Veil.BackgroundTransparency = wash, veil
+                else
+                    tween(self.Wash, Theme.tweenFast, { BackgroundTransparency = wash })
+                    tween(self.Veil, Theme.tweenFast, { BackgroundTransparency = veil })
+                end
+            end
+            connect(scope, frame.MouseEnter, function()
+                setRole(frame, "BackgroundColor3", "raised")
+                if tile.Built and not tile.Selected then tween(tile.Veil, Theme.tweenFast, { BackgroundTransparency = 0.8 }) end
+            end)
+            connect(scope, frame.MouseLeave, function()
+                setRole(frame, "BackgroundColor3", "surfaceHover")
+                if tile.Built and not tile.Selected then tween(tile.Veil, Theme.tweenFast, { BackgroundTransparency = 0.52 }) end
+            end)
+            connect(scope, frame.Activated, function() safeCall(options.OnPressed, tile) end)
+            function tile:SetSelected(selected)
+                selected = selected == true
+                if self.Destroyed or self.Selected == selected then return end
+                self.Selected = selected
+                self:Paint(not onScreen(window, control.Section))
+            end
+            function tile:SetShown(shown)
+                shown = shown ~= false
+                if self.Destroyed or self.Shown == shown then return end
+                self.Shown = shown
+                frame.Visible = shown
+                queueRefresh()
+            end
+            function tile:SetModelState(state)
+                self.ModelState = state
+                if self.Built and not self.Destroyed then self.PaintModel(state) end
+            end
+            function tile:Destroy()
+                if self.Destroyed then return end
+                self.Destroyed = true
+                closeScope(scope)
+                if frame.Parent then frame:Destroy() end
+                control.Tiles[self] = nil
+                queueRefresh()
+            end
+            control.Tiles[tile] = true
+            table.insert(pending, tile)
+            queueRefresh()
+            return tile
+        end
+        function control:SetSummary(text)
+            summary = text ~= nil and tostring(text) or nil
+            queueRefresh()
+        end
+        control.Section = self
+        watchItems(window, self, scroll, pending, options.Burst or 3)
+        refresh()
+        return control
+    end
+
+    function Section:People(options)
+        options = type(options) == "table" and options or {}
+        local window = self.Window
+        local M = window.M
+        local base = listCard(self, {
+            Title = options.Title or "Players", Height = options.Height or (M.Compact and 300 or 400), Icon = options.Icon or "shield-check",
+        })
+        local scroll = base.Scroll
+        create("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder }, scroll)
+        padding(scroll, 6, 8, 5, 8)
+        local entry = window:_register(self, base.Card, options.Title or "Players")
+        local control = elementBase(entry, base.Card)
+        control.Rows = {}
+        local unit = tostring(options.Unit or "player")
+        local buttonText = tostring(options.Button or "Remove")
+        local scope = ownerScope(window)
+        function control:Set(list)
+            if window.Destroyed then return end
+            closeScope(scope)
+            for _, row in ipairs(self.Rows) do
+                if row.Parent then row:Destroy() end
+            end
+            self.Rows = {}
+            local people = {}
+            for _, item in ipairs(type(list) == "table" and list or {}) do
+                local userId = type(item) == "table" and tonumber(item.UserId) or nil
+                if userId then
+                    userId = math.floor(userId)
+                    people[#people + 1] = { UserId = userId, Label = tostring(item.Label or ("User " .. userId)) }
+                end
+            end
+            table.sort(people, function(left, right)
+                local a, b = string.lower(left.Label), string.lower(right.Label)
+                if a == b then return left.UserId < right.UserId end
+                return a < b
+            end)
+            for index, person in ipairs(people) do
+                local row = create("Frame", {
+                    Size = UDim2.new(1, 0, 0, 58), BackgroundTransparency = 1, BorderSizePixel = 0, LayoutOrder = index, Active = true, ZIndex = 6,
+                }, scroll)
+                local hover = create("Frame", {
+                    Position = UDim2.new(0, 0, 0, 3), Size = UDim2.new(1, 0, 1, -6), BackgroundColor3 = Role.light, BackgroundTransparency = 1,
+                    BorderSizePixel = 0, ZIndex = 6,
+                }, row)
+                corner(hover, UDim.new(0, 11))
+                connect(scope, row.MouseEnter, function() tween(hover, Theme.tweenFast, { BackgroundTransparency = 0.96 }) end)
+                connect(scope, row.MouseLeave, function() tween(hover, Theme.tweenFast, { BackgroundTransparency = 1 }) end)
+                if index > 1 then
+                    create("Frame", {
+                        Position = UDim2.new(0, 56, 0, 0), Size = UDim2.new(1, -66, 0, 1), BackgroundColor3 = Role.stroke, BorderSizePixel = 0, ZIndex = 6,
+                    }, row)
+                end
+                local avatar = create("ImageLabel", {
+                    Position = UDim2.new(0, 9, 0.5, -18), Size = UDim2.fromOffset(36, 36), BackgroundColor3 = Role.raised, BorderSizePixel = 0,
+                    Image = string.format("rbxthumb://type=AvatarHeadShot&id=%d&w=100&h=100", person.UserId),
+                    ScaleType = Enum.ScaleType.Crop, ZIndex = 7,
+                }, row)
+                corner(avatar, UDim.new(1, 0))
+                stroke(avatar, "danger", 1.5, 0.45)
+                label(row, person.Label, {
+                    Position = UDim2.new(0, 56, 0, 11), Size = UDim2.new(1, -156, 0, 19), FontFace = Fonts.SemiBold, TextSize = 14,
+                    TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 7,
+                })
+                label(row, "ID " .. person.UserId, {
+                    Position = UDim2.new(0, 56, 0, 31), Size = UDim2.new(1, -156, 0, 15), FontFace = Fonts.Medium, TextSize = 12,
+                    TextColor3 = Role.dim, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 7,
+                })
+                buttonCard(scope, row, {
+                    Title = buttonText, TextSize = 12, TextColor = "text", Radius = UDim.new(1, 0),
+                    Size = UDim2.fromOffset(84, 30), Position = UDim2.new(1, -92, 0.5, -15), ZIndex = 7,
+                    Callback = function() safeCall(options.OnAction, person.UserId, person.Label) end,
+                })
+                self.Rows[index] = row
+            end
+            local count = #people
+            base:SetCount(count .. " " .. unit .. (count == 1 and "" or "s"), count > 0 and "text" or "muted")
+            base.SetEmpty(count == 0, tostring(options.EmptyTitle or "Nobody here"), tostring(options.EmptyHint or ""))
+            return count
+        end
+        function control:Count() return #self.Rows end
+        control:Set(options.Users)
+        return control
+    end
 end
 
-function Window:_layoutTabs()
+function Window:_layoutTabs(instant)
+    local view, M = self.View, self.M
     local count = #self.Tabs
-    local gap = 6
-    for position, tab in ipairs(self.Tabs) do
-        tab.Button.Size = UDim2.new(1 / count, -gap * (count - 1) / count, 1, 0)
-        tab.Button.LayoutOrder = position
+    if count == 0 then return end
+    local pad, gap = 4, 2
+    local inner = M.Width - M.Pad * 2 - pad * 2 - gap * (count - 1)
+    local active = self.ActiveTab
+    local even = inner / count
+    local wide = even
+    if count > 1 and active and active.WideWidth then
+        local smallest = M.Compact and 30 or 34
+        wide = math.clamp(active.WideWidth, even, math.max(even, inner - smallest * (count - 1)))
+    end
+    local rest = count > 1 and (inner - wide) / (count - 1) or inner
+    local function place(object, goal)
+        if instant then
+            for property, value in pairs(goal) do object[property] = value end
+        else
+            tween(object, Theme.tweenSlide, goal)
+        end
+    end
+    local x = pad
+    for _, tab in ipairs(self.Tabs) do
+        local width = tab == active and wide or rest
+        local goal = { Position = UDim2.new(0, x, 0, pad), Size = UDim2.new(0, width, 1, -pad * 2) }
+        place(tab.Button, goal)
+        if tab.CaptionHolder then
+            local room = tab == active and math.max(0, math.min(tab.CaptionWidth + 8, width - 26)) or 0
+            place(tab.CaptionHolder, { Size = UDim2.new(0, room, 1, 0) })
+        end
+        if tab == active then place(view.TabHighlight, goal) end
+        x = x + width + gap
     end
 end
 
@@ -3710,45 +4680,74 @@ function Window:Tab(options)
         Subtitle = tostring(options.Subtitle or options.Title or ""), SubtitleIsDefault = options.Subtitle == nil,
     }, Tab)
     local button = create("TextButton", {
-        Size = UDim2.new(0, 40, 1, 0), BackgroundColor3 = Role.field, BorderSizePixel = 0, AutoButtonColor = false,
-        Text = "", LayoutOrder = index, ZIndex = 6,
-    }, self.View.TabRow)
-    corner(button, UDim.new(0, 10))
-    tab.Stroke = stroke(button, "stroke")
+        Size = UDim2.new(0, 40, 1, -8), BackgroundTransparency = 1, BorderSizePixel = 0, AutoButtonColor = false,
+        Text = "", ClipsDescendants = true, ZIndex = 7,
+    }, self.View.Dock)
     tab.Button = button
+    tab.Hover = create("Frame", {
+        Size = UDim2.fromScale(1, 1), BackgroundColor3 = Role.light, BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 6,
+    }, button)
+    corner(tab.Hover, UDim.new(0, 11))
+    local holder = create("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 7 }, button)
+    create("UIListLayout", {
+        FillDirection = Enum.FillDirection.Horizontal, SortOrder = Enum.SortOrder.LayoutOrder,
+        HorizontalAlignment = Enum.HorizontalAlignment.Center, VerticalAlignment = Enum.VerticalAlignment.Center,
+    }, holder)
     if options.Icon then
-        tab.Icon = iconObject(button, options.Icon, {
-            AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(18, 18),
-            Color = Role.muted, ZIndex = 7,
+        local caption = tostring(M.Compact and options.Short or tab.Title)
+        tab.Icon = iconObject(holder, options.Icon, { Size = UDim2.fromOffset(18, 18), Color = Role.muted, LayoutOrder = 1, ZIndex = 8 })
+        tab.CaptionHolder = create("Frame", {
+            Size = UDim2.new(0, 0, 1, 0), BackgroundTransparency = 1, ClipsDescendants = true, LayoutOrder = 2, ZIndex = 8,
+        }, holder)
+        tab.Caption = label(tab.CaptionHolder, caption, {
+            Position = UDim2.new(0, 8, 0, 0), Size = UDim2.new(0, 160, 1, 0), FontFace = Fonts.SemiBold, TextSize = 14,
+            TextColor3 = Role.text, TextTransparency = 1, ZIndex = 8,
         })
+        local function measureCaption()
+            tab.CaptionWidth = math.ceil(measureText(self, caption, Fonts.SemiBold, 14)) + 2
+            tab.WideWidth = tab.CaptionWidth + 18 + 8 + 28
+        end
+        measureCaption()
+        task.delay(0.6, function()
+            local before = tab.CaptionWidth
+            if self.Destroyed then return end
+            measureCaption()
+            if tab.CaptionWidth ~= before then self:_layoutTabs(true) end
+        end)
     else
-        tab.Icon = label(button, tostring(options.Short or tab.Title), {
-            Size = UDim2.new(1, -6, 1, 0), Position = UDim2.new(0, 3, 0, 0), FontFace = Fonts.Bold, TextScaled = true,
-            TextColor3 = Role.muted, TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 7,
+        tab.Icon = label(holder, tostring(options.Short or tab.Title), {
+            Size = UDim2.new(1, -6, 1, 0), Position = UDim2.new(), FontFace = Fonts.Bold, TextScaled = true,
+            TextColor3 = Role.muted, TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 8,
         })
-        create("UITextSizeConstraint", { MinTextSize = 8, MaxTextSize = 12 }, tab.Icon)
+        create("UITextSizeConstraint", { MinTextSize = 8, MaxTextSize = 14 }, tab.Icon)
     end
     tab.Page = create("ScrollingFrame", {
-        Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 1, BorderSizePixel = 0, Visible = false,
-        ScrollBarThickness = 3, ScrollBarImageColor3 = Role.strokeStrong, ScrollBarImageTransparency = 0.3,
+        Size = UDim2.new(1, -5, 1, 0), BackgroundTransparency = 1, BorderSizePixel = 0, Visible = false,
+        ScrollBarThickness = 3, ScrollBarImageColor3 = Role.strokeStrong, ScrollBarImageTransparency = 0.2,
         AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(), ScrollingDirection = Enum.ScrollingDirection.Y, ZIndex = 3,
     }, self.View.Content)
     tab.Layout = create("UIListLayout", {
-        Padding = UDim.new(0, M.Gap + 8), SortOrder = Enum.SortOrder.LayoutOrder, HorizontalAlignment = Enum.HorizontalAlignment.Center,
+        Padding = UDim.new(0, 16), SortOrder = Enum.SortOrder.LayoutOrder, HorizontalAlignment = Enum.HorizontalAlignment.Center,
     }, tab.Page)
-    padding(tab.Page, M.Pad, M.Pad, 4, M.Pad)
+    padding(tab.Page, M.Pad, M.Pad - 5, 4, M.Pad + 4)
     connect(self, tab.Layout:GetPropertyChangedSignal("AbsoluteContentSize"), function()
         if self.ActiveTab == tab then self:_queueResize() end
     end)
+    for _, property in ipairs({ "CanvasPosition", "AbsoluteCanvasSize", "AbsoluteWindowSize" }) do
+        connect(self, tab.Page:GetPropertyChangedSignal(property), function()
+            if self.ActiveTab == tab then self:_refreshFades(false) end
+        end)
+    end
     connect(self, button.Activated, function()
         if self.ActiveTab == tab then return end
         self:SelectTab(tab)
+        self:_hideTooltip()
         safeCall(self.Options.OnTabChanged, tab.Index, tab.Title)
     end)
     connect(self, button.MouseEnter, function()
         tab.Hovered = true
         self:_paintTab(tab)
-        self:_showTooltip(button, tab.Title)
+        if self.ActiveTab ~= tab or not tab.Caption then self:_showTooltip(button, tab.Title) end
     end)
     connect(self, button.MouseLeave, function()
         tab.Hovered = false
@@ -3756,51 +4755,43 @@ function Window:Tab(options)
         self:_hideTooltip()
     end)
     table.insert(self.Tabs, tab)
-    self:_layoutTabs()
-    if index == 1 then
-        self:SelectTab(tab, true)
-    else
-        self:SelectTab(self.ActiveTab, true)
-    end
+    self:SelectTab(index == 1 and tab or self.ActiveTab, true)
     return tab
 end
 
 local function roundButton(window, parent, icon, order, size)
     local button = create("TextButton", {
-        Size = UDim2.fromOffset(size, size), BackgroundColor3 = Role.field, BorderSizePixel = 0, AutoButtonColor = false,
-        Text = "", LayoutOrder = order or 0, ZIndex = 6,
+        Size = UDim2.fromOffset(size, size), BackgroundColor3 = Role.raised, BackgroundTransparency = 1, BorderSizePixel = 0,
+        AutoButtonColor = false, Text = "", LayoutOrder = order or 0, ZIndex = 6,
     }, parent)
     corner(button, UDim.new(1, 0))
-    local outline = stroke(button, "stroke")
     local glyph = iconObject(button, icon, {
-        AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(math.floor(size * 0.48), math.floor(size * 0.48)),
+        AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(15, 15),
         Color = Role.muted, ZIndex = 7,
     })
     connect(window, button.MouseEnter, function()
         if button:GetAttribute("Armed") then return end
-        setRole(button, "BackgroundColor3", "surfaceHover")
-        setRole(outline, "Color", "strokeStrong")
+        tween(button, Theme.tweenFast, { BackgroundTransparency = 0 })
         setRole(glyph, iconColorProperty(glyph), "text")
     end)
     connect(window, button.MouseLeave, function()
         if button:GetAttribute("Armed") then return end
-        setRole(button, "BackgroundColor3", "field")
-        setRole(outline, "Color", "stroke")
+        tween(button, Theme.tweenFast, { BackgroundTransparency = 1 })
         setRole(glyph, iconColorProperty(glyph), "muted")
     end)
-    return button, glyph, outline
+    return button, glyph
 end
 
 local function buildDotMatrix(window)
     local view, M = window.View, window.M
-    local height = M.Header + M.Nav + 48
+    local height = M.Header + M.Nav + 56
     view.DotHeight = height
     view.DotMatrix, view.DotGroups = dotField(view.Window, {
         Name = "DotMatrix", Size = UDim2.new(1, 0, 0, height), Width = M.Width, Height = height,
         Spacing = M.Compact and 16 or 14, InsetX = 4, InsetY = 8, DotSize = 3, Groups = M.Compact and 4 or 7, Seed = 73, Role = "accent", Rotation = 90,
-        Visible = window.Options.DotMatrix ~= false, ZIndex = 2,
+        Visible = window.Options.DotMatrix ~= false, ZIndex = 2, Radial = { Offset = Vector2.new(0.34, -0.62), Scale = 1.75 },
         Mask = NumberSequence.new({
-            NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.45, 0.3), NumberSequenceKeypoint.new(0.8, 0.82),
+            NumberSequenceKeypoint.new(0, 0.1), NumberSequenceKeypoint.new(0.4, 0.42), NumberSequenceKeypoint.new(0.75, 0.88),
             NumberSequenceKeypoint.new(1, 1),
         }),
     })
@@ -3836,11 +4827,11 @@ end
 
 local function buildWindow(window)
     local view, options, M = window.View, window.Options, window.M
+    local hidden = guiParent()
+    local parent = hidden
     local guiName = tostring(options.GuiName or "ZelqynHubWindow")
     local player = Players.LocalPlayer
     local playerGui = player and player:FindFirstChildOfClass("PlayerGui")
-    local hidden = guiParent()
-    local parent = hidden
     if typeof(options.Parent) == "Instance" then
         parent = options.Parent
     elseif options.Parent == "PlayerGui" and playerGui then
@@ -3859,11 +4850,6 @@ local function buildWindow(window)
         playerGui = playerGui or (player and player:WaitForChild("PlayerGui", 10))
         if playerGui then view.Gui.Parent = playerGui end
     end
-    view.Shadow = create("ImageLabel", {
-        Name = "Shadow", BackgroundTransparency = 1, BorderSizePixel = 0, Image = "rbxassetid://6014261993",
-        ImageColor3 = Role.shadow, ImageTransparency = 0.35, ScaleType = Enum.ScaleType.Slice,
-        SliceCenter = Rect.new(49, 49, 450, 450), ZIndex = 0,
-    }, view.Gui)
     local startHeight = math.floor((M.MinHeight + M.MaxHeight) / 2)
     window.CurrentHeight = startHeight
     view.Window = create("Frame", {
@@ -3871,35 +4857,62 @@ local function buildWindow(window)
         Position = options.Position or UDim2.new(0.5, -M.Width / 2, 0.5, -startHeight / 2),
         BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0, Active = true, ClipsDescendants = true, ZIndex = 1,
     }, view.Gui)
-    corner(view.Window, UDim.new(0, 18))
+    view.Ruler = create("TextLabel", {
+        Name = "Ruler", Position = UDim2.fromOffset(-4000, -4000), Size = UDim2.fromOffset(1000, 40), BackgroundTransparency = 1,
+        TextTransparency = 1, Text = "", TextSize = 14, FontFace = Fonts.SemiBold,
+    }, view.Gui)
+    corner(view.Window, UDim.new(0, WindowRadius))
     view.Scale = create("UIScale", { Scale = 0.92 }, view.Window)
     themedGradient(view.Window, { "bgTop", "bg", "bg" }, { Rotation = 90 })
-    local function syncShadow()
-        local position, size = view.Window.Position, view.Window.Size
-        local scale = view.Scale.Scale
-        view.Shadow.Position = UDim2.new(position.X.Scale, position.X.Offset - 24, position.Y.Scale, position.Y.Offset - 16)
-        view.Shadow.Size = UDim2.new(0, size.X.Offset * scale + 48, 0, size.Y.Offset * scale + 56)
+    local depth = shadow(view.Window, { Blur = 64, Y = 24, Spread = -8, Transparency = 0.34, ZIndex = -3 })
+    if depth then
+        shadow(view.Window, { Blur = 14, Y = 4, Transparency = 0.52, ZIndex = -2 })
+        shadow(view.Window, { Role = "fillBottom", Blur = 80, Y = 6, Spread = -26, Transparency = 0.74, ZIndex = -4 })
+    else
+        view.Shadow = create("ImageLabel", {
+            Name = "Shadow", BackgroundTransparency = 1, BorderSizePixel = 0, Image = "rbxassetid://6014261993",
+            ImageColor3 = Role.shadow, ImageTransparency = 0.45, ScaleType = Enum.ScaleType.Slice,
+            SliceCenter = Rect.new(49, 49, 450, 450), ZIndex = 0,
+        }, view.Gui)
+        local function syncShadow()
+            local position, size = view.Window.Position, view.Window.Size
+            local scale = view.Scale.Scale
+            view.Shadow.Position = UDim2.new(position.X.Scale, position.X.Offset - 23, position.Y.Scale, position.Y.Offset - 19)
+            view.Shadow.Size = UDim2.new(0, size.X.Offset * scale + 46, 0, size.Y.Offset * scale + 46)
+        end
+        connect(window, view.Window:GetPropertyChangedSignal("Position"), syncShadow)
+        connect(window, view.Window:GetPropertyChangedSignal("Size"), syncShadow)
+        connect(window, view.Scale:GetPropertyChangedSignal("Scale"), syncShadow)
+        syncShadow()
     end
-    connect(window, view.Window:GetPropertyChangedSignal("Position"), syncShadow)
-    connect(window, view.Window:GetPropertyChangedSignal("Size"), syncShadow)
-    connect(window, view.Scale:GetPropertyChangedSignal("Scale"), syncShadow)
-    syncShadow()
 
     view.Background = create("ImageLabel", {
         Name = "Background", Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 1, BorderSizePixel = 0,
         Image = "", ImageTransparency = 1, ScaleType = Enum.ScaleType.Crop, ZIndex = 1,
     }, view.Window)
-    corner(view.Background, UDim.new(0, 18))
-    local sheen = create("Frame", {
-        Name = "Sheen", Size = UDim2.new(1, 0, 0, 170), BackgroundColor3 = Role.accent, BorderSizePixel = 0, ZIndex = 1,
+    corner(view.Background, UDim.new(0, WindowRadius))
+    view.Scrim = create("Frame", {
+        Name = "Scrim", Size = UDim2.new(1, 0, 0, M.Header + 34), BackgroundColor3 = Role.bg, BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 2,
     }, view.Window)
-    corner(sheen, UDim.new(0, 18))
+    corner(view.Scrim, UDim.new(0, WindowRadius))
     create("UIGradient", {
         Rotation = 90,
         Transparency = NumberSequence.new({
-            NumberSequenceKeypoint.new(0, 0.9), NumberSequenceKeypoint.new(0.45, 0.965), NumberSequenceKeypoint.new(1, 1),
+            NumberSequenceKeypoint.new(0, 0.12), NumberSequenceKeypoint.new(0.6, 0.3), NumberSequenceKeypoint.new(1, 1),
         }),
-    }, sheen)
+    }, view.Scrim)
+    view.Lights = {}
+    for index, spec in ipairs({
+        { Role = "accent", Strength = 0.26, Offset = Vector2.new(-0.42, -0.62), Scale = 1.25 },
+        { Role = "fillBottom", Strength = 0.2, Offset = Vector2.new(0.5, -0.55), Scale = 1.1 },
+    }) do
+        local frame, gradient, radial = light(view.Window, {
+            Name = "Light" .. index, Role = spec.Role, Corner = WindowRadius, Strength = spec.Strength,
+            Offset = spec.Offset, Scale = spec.Scale, ZIndex = 1,
+        })
+        create("UISizeConstraint", { MaxSize = Vector2.new(math.huge, 330) }, frame)
+        if radial then table.insert(view.Lights, { Gradient = gradient, Base = spec.Offset, Phase = index * 2.1 }) end
+    end
     if not pcall(buildDotMatrix, window) and view.DotMatrix then
         pcall(function() view.DotMatrix:Destroy() end)
         view.DotMatrix, view.DotGroups = nil, nil
@@ -3908,128 +4921,187 @@ local function buildWindow(window)
     create("UIGradient", {
         Rotation = 90,
         Transparency = NumberSequence.new({
-            NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.35, 0.45), NumberSequenceKeypoint.new(1, 0.6),
+            NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.3, 0.3), NumberSequenceKeypoint.new(1, 0.5),
         }),
     }, border)
+    shadow(view.Window, { Role = "light", Blur = 1, Y = 1, Transparency = 0.86, Inset = true, ZIndex = -1 })
 
     view.Header = create("Frame", {
         Size = UDim2.new(1, 0, 0, M.Header), BackgroundTransparency = 1, BorderSizePixel = 0, Active = true, ZIndex = 4,
     }, view.Window)
-    local logoWidth = 0
+    local left = M.Pad + 2
     if type(options.Logo) == "string" and options.Logo ~= "" then
         local mark = create("Frame", {
-            AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, M.Pad + 2, 0.5, 0), Size = UDim2.fromOffset(34, 34),
+            AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, left, 0.5, 0), Size = UDim2.fromOffset(M.Avatar - 2, M.Avatar - 2),
             BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0, ZIndex = 5,
         }, view.Header)
-        corner(mark, UDim.new(0, 10))
-        themedGradient(mark, { "accent", "accentDeep" }, { Rotation = 135 })
+        corner(mark, UDim.new(0, 12))
+        themedGradient(mark, { "fillTop", "fillBottom" }, { Rotation = 90 })
+        shadow(mark, { Role = "fillBottom", Blur = 16, Y = 4, Spread = -2, Transparency = 0.55 })
         iconObject(mark, options.Logo, {
-            AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(18, 18),
+            AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(20, 20),
             Color = Role.onAccent, Tint = options.LogoTint ~= false, ZIndex = 6,
         })
-        logoWidth = 46
+        left = left + M.Avatar + 8
     end
-    local rightWidth = (M.Compact and 0 or 100) + M.Avatar + M.HeaderButton * 3 + 36
+    view.UserChip = create("Frame", {
+        AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, left, 0.5, 0), Size = UDim2.fromOffset(M.Avatar, M.Avatar),
+        BackgroundColor3 = Role.raised, BorderSizePixel = 0, ZIndex = 5,
+    }, view.Header)
+    corner(view.UserChip, UDim.new(1, 0))
+    local ring = create("UIStroke", { Color = Color3.new(1, 1, 1), Thickness = 2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, view.UserChip)
+    themedGradient(ring, { "fillTop", "fillBottom" }, { Rotation = 60 })
+    shadow(view.UserChip, { Role = "fillBottom", Blur = 18, Y = 3, Transparency = 0.55 })
+    view.AvatarLetter = label(view.UserChip, "Z", {
+        Size = UDim2.fromScale(1, 1), Position = UDim2.new(), FontFace = Fonts.Bold, TextSize = math.floor(M.Avatar * 0.42),
+        TextColor3 = Role.accentText, TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 5,
+    })
+    view.Avatar = create("ImageLabel", {
+        AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, -4, 1, -4), BackgroundTransparency = 1,
+        BorderSizePixel = 0, Image = "", ScaleType = Enum.ScaleType.Crop, ZIndex = 6,
+    }, view.UserChip)
+    corner(view.Avatar, UDim.new(1, 0))
+    local presence = create("Frame", {
+        AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, -5, 1, -5), Size = UDim2.fromOffset(11, 11),
+        BackgroundTransparency = 1, ZIndex = 8,
+    }, view.UserChip)
+    view.StatusPing = create("Frame", {
+        AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1),
+        BackgroundColor3 = Role.success, BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 8,
+    }, presence)
+    corner(view.StatusPing, UDim.new(1, 0))
+    view.StatusDot = create("Frame", {
+        Size = UDim2.fromScale(1, 1), BackgroundColor3 = Role.success, BorderSizePixel = 0, ZIndex = 9,
+    }, presence)
+    corner(view.StatusDot, UDim.new(1, 0))
+    stroke(view.StatusDot, "bgTop", 2.5)
+
+    view.TitleLeft = left + M.Avatar + 12
+    view.ControlsWidth = M.HeaderButton * 3 + 8 + M.Pad
     view.TitleBlock = create("Frame", {
-        Position = UDim2.new(0, M.Pad + 2 + logoWidth, 0, 0), Size = UDim2.new(1, -(M.Pad + 2 + logoWidth + rightWidth), 1, 0),
+        Position = UDim2.new(0, view.TitleLeft, 0, 0), Size = UDim2.new(1, -(view.TitleLeft + view.ControlsWidth + 10), 1, 0),
         BackgroundTransparency = 1, ZIndex = 5,
     }, view.Header)
     view.Title = label(view.TitleBlock, "", {
-        Position = UDim2.new(0, 0, 0, M.Header / 2 - 20), Size = UDim2.new(1, 0, 0, 22), FontFace = Fonts.Bold,
+        Position = UDim2.new(0, 0, 0, M.Header / 2 - 21), Size = UDim2.new(1, 0, 0, 23), FontFace = Fonts.Bold,
         TextSize = M.Title, RichText = true, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 5,
     })
-    view.StatusDot = create("Frame", {
-        AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 1, 0, M.Header / 2 + 12), Size = UDim2.fromOffset(7, 7),
-        BackgroundColor3 = Role.success, BorderSizePixel = 0, ZIndex = 5,
+    local caption = create("Frame", {
+        Position = UDim2.new(0, 0, 0, M.Header / 2 + 3), Size = UDim2.new(1, 0, 0, 17), BackgroundTransparency = 1, ClipsDescendants = true, ZIndex = 5,
     }, view.TitleBlock)
-    corner(view.StatusDot, UDim.new(1, 0))
-    view.Mode = label(view.TitleBlock, "", {
-        Position = UDim2.new(0, 14, 0, M.Header / 2 + 4), Size = UDim2.new(1, -14, 0, 16), FontFace = Fonts.Medium,
-        TextSize = 12, TextColor3 = Role.muted, RichText = true, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 5,
+    create("UIListLayout", {
+        FillDirection = Enum.FillDirection.Horizontal, SortOrder = Enum.SortOrder.LayoutOrder, VerticalAlignment = Enum.VerticalAlignment.Center,
+    }, caption)
+    view.UserName = label(caption, "", {
+        Size = UDim2.new(0, 0, 1, 0), AutomaticSize = Enum.AutomaticSize.X, Position = UDim2.new(), FontFace = Fonts.Medium,
+        TextSize = 13, TextColor3 = Role.textSoft, TextTruncate = Enum.TextTruncate.AtEnd, LayoutOrder = 1, ZIndex = 5,
+    })
+    create("UISizeConstraint", { MaxSize = Vector2.new(M.Compact and 78 or 108, 20) }, view.UserName)
+    view.Mode = label(caption, "", {
+        Size = UDim2.new(0, 0, 1, 0), AutomaticSize = Enum.AutomaticSize.X, Position = UDim2.new(), FontFace = Fonts.Medium,
+        TextSize = 13, TextColor3 = Role.muted, RichText = true, LayoutOrder = 2, ZIndex = 5,
     })
 
     local controls = create("Frame", {
-        AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -M.Pad, 0.5, 0), Size = UDim2.new(0, 0, 0, M.Avatar),
-        AutomaticSize = Enum.AutomaticSize.X, BackgroundTransparency = 1, ZIndex = 5,
+        AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -M.Pad, 0.5, 0), Size = UDim2.fromOffset(M.HeaderButton * 3 + 8, M.HeaderButton + 6),
+        BackgroundColor3 = Role.field, BackgroundTransparency = 0.3, BorderSizePixel = 0, ZIndex = 5,
     }, view.Header)
+    corner(controls, UDim.new(1, 0))
+    stroke(controls, "stroke")
+    padding(controls, 3, 3, 0, 0)
     create("UIListLayout", {
-        FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder,
-        VerticalAlignment = Enum.VerticalAlignment.Center, HorizontalAlignment = Enum.HorizontalAlignment.Right,
+        FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 1), SortOrder = Enum.SortOrder.LayoutOrder,
+        VerticalAlignment = Enum.VerticalAlignment.Center, HorizontalAlignment = Enum.HorizontalAlignment.Center,
     }, controls)
     view.Controls = controls
-    view.UserChip = create("Frame", {
-        Size = UDim2.new(0, 0, 0, M.Avatar), AutomaticSize = Enum.AutomaticSize.X, BackgroundTransparency = 1, LayoutOrder = 1, ZIndex = 5,
-    }, controls)
-    create("UIListLayout", {
-        FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 9), SortOrder = Enum.SortOrder.LayoutOrder,
-        VerticalAlignment = Enum.VerticalAlignment.Center, HorizontalAlignment = Enum.HorizontalAlignment.Right,
-    }, view.UserChip)
-    view.UserName = label(view.UserChip, "", {
-        Size = UDim2.new(0, 0, 0, 20), AutomaticSize = Enum.AutomaticSize.X, Position = UDim2.new(), FontFace = Fonts.Bold,
-        TextSize = 13, TextXAlignment = Enum.TextXAlignment.Right, TextTruncate = Enum.TextTruncate.AtEnd, LayoutOrder = 1, ZIndex = 5,
-    })
-    create("UISizeConstraint", { MaxSize = Vector2.new(96, 20) }, view.UserName)
-    view.Avatar = create("ImageLabel", {
-        Size = UDim2.fromOffset(M.Avatar, M.Avatar), BackgroundColor3 = Role.raised, BorderSizePixel = 0, Image = "",
-        ScaleType = Enum.ScaleType.Crop, LayoutOrder = 2, ZIndex = 6,
-    }, view.UserChip)
-    corner(view.Avatar, UDim.new(1, 0))
-    stroke(view.Avatar, "strokeStrong", 1.5)
-    create("Frame", { Size = UDim2.fromOffset(2, 1), BackgroundTransparency = 1, LayoutOrder = 2 }, controls)
-    view.HideButton = roundButton(window, controls, "minimize-2", 3, M.HeaderButton)
-    view.MinimizeButton, view.MinimizeIcon = roundButton(window, controls, "minus", 4, M.HeaderButton)
-    view.CloseButton, view.CloseIcon, view.CloseStroke = roundButton(window, controls, "x", 5, M.HeaderButton)
+    view.HideButton = roundButton(window, controls, "minimize-2", 1, M.HeaderButton)
+    view.MinimizeButton, view.MinimizeIcon = roundButton(window, controls, "minus", 2, M.HeaderButton)
+    view.CloseButton, view.CloseIcon = roundButton(window, controls, "x", 3, M.HeaderButton)
 
     view.Nav = create("Frame", {
         Position = UDim2.new(0, 0, 0, M.Header), Size = UDim2.new(1, 0, 0, M.Nav), BackgroundTransparency = 1,
         BorderSizePixel = 0, ZIndex = 4,
     }, view.Window)
-    local navHeight = M.Nav - 14
-    view.TabRow = create("Frame", {
-        Position = UDim2.new(0, M.Pad, 0, 4), Size = UDim2.new(1, -M.Pad * 2, 0, navHeight),
-        BackgroundTransparency = 1, ZIndex = 4,
+    view.Dock = create("Frame", {
+        Position = UDim2.new(0, M.Pad, 0, 0), Size = UDim2.new(1, -M.Pad * 2, 0, M.Nav - 12), BackgroundColor3 = Role.field,
+        BackgroundTransparency = 0.3, BorderSizePixel = 0, ZIndex = 4,
     }, view.Nav)
-    create("UIListLayout", {
-        FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder,
-        VerticalAlignment = Enum.VerticalAlignment.Center,
-    }, view.TabRow)
+    corner(view.Dock, UDim.new(0, 15))
+    stroke(view.Dock, "stroke")
+    view.TabRow = view.Dock
+    view.TabHighlight = create("Frame", {
+        Position = UDim2.new(0, 4, 0, 4), Size = UDim2.new(0, 40, 1, -8), BackgroundColor3 = Role.light, BackgroundTransparency = 0.66,
+        BorderSizePixel = 0, ZIndex = 5,
+    }, view.Dock)
+    corner(view.TabHighlight, UDim.new(0, 11))
+    themedGradient(view.TabHighlight, { "fillTop", "fillBottom" }, { Rotation = 90 })
+    stroke(view.TabHighlight, "accent", 1, 0.55)
+    shadow(view.TabHighlight, { Role = "fillBottom", Blur = 16, Y = 3, Spread = -2, Transparency = 0.6 })
 
     view.Content = create("Frame", {
         Position = UDim2.new(0, 0, 0, M.Header + M.Nav), Size = UDim2.new(1, 0, 1, -(M.Header + M.Nav)),
         BackgroundTransparency = 1, ClipsDescendants = true, ZIndex = 3,
     }, view.Window)
+    view.PageCover = create("Frame", {
+        Name = "PageCover", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Role.bg, BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 20,
+    }, view.Content)
+    view.FadeTop = create("Frame", {
+        Name = "FadeTop", Size = UDim2.new(1, -8, 0, 20), BackgroundColor3 = Role.bg, BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 21,
+    }, view.Content)
+    create("UIGradient", { Rotation = 90, Transparency = NumberSequence.new(0.1, 1) }, view.FadeTop)
+    view.FadeBottom = create("Frame", {
+        Name = "FadeBottom", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 0, 1, 0), Size = UDim2.new(1, 0, 0, 58),
+        BackgroundColor3 = Role.bg, BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 21,
+    }, view.Window)
+    corner(view.FadeBottom, UDim.new(0, WindowRadius))
+    create("UIGradient", {
+        Rotation = 90,
+        Transparency = NumberSequence.new({
+            NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.45, 0.55), NumberSequenceKeypoint.new(1, 0.02),
+        }),
+    }, view.FadeBottom)
 
     view.Tooltip = create("Frame", {
-        AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.new(0, 0, 0, 24), AutomaticSize = Enum.AutomaticSize.X,
+        AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.new(0, 0, 0, 26), AutomaticSize = Enum.AutomaticSize.X,
         BackgroundColor3 = Role.raised, BorderSizePixel = 0, Visible = false, ZIndex = 200,
     }, view.Gui)
     view.TooltipScale = create("UIScale", { Scale = 1 }, view.Tooltip)
-    corner(view.Tooltip, UDim.new(0, 7))
+    corner(view.Tooltip, UDim.new(0, 8))
     stroke(view.Tooltip, "strokeStrong")
-    padding(view.Tooltip, 9, 9, 0, 0)
+    shadow(view.Tooltip, { Blur = 14, Y = 5, Transparency = 0.5 })
+    padding(view.Tooltip, 10, 10, 0, 0)
     view.TooltipText = label(view.Tooltip, "", {
         Size = UDim2.new(0, 0, 1, 0), AutomaticSize = Enum.AutomaticSize.X, Position = UDim2.new(), FontFace = Fonts.SemiBold,
-        TextSize = 12, TextColor3 = Role.text, ZIndex = 61,
+        TextSize = 13, TextColor3 = Role.text, ZIndex = 61,
     })
 
     if window.CanScale then buildResizeGrip(window) end
 
     view.Reopen = create("TextButton", {
-        AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, math.max(26, math.floor(topInset() / 2))), Size = UDim2.new(0, 0, 0, 38),
+        AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, math.max(26, math.floor(topInset() / 2))), Size = UDim2.new(0, 0, 0, 40),
         AutomaticSize = Enum.AutomaticSize.X, BackgroundColor3 = Role.surface, BorderSizePixel = 0, AutoButtonColor = false,
         Text = "", Visible = false, ZIndex = 20,
     }, view.Gui)
     corner(view.Reopen, UDim.new(1, 0))
-    stroke(view.Reopen, "strokeStrong")
-    padding(view.Reopen, 12, 15, 0, 0)
+    edge(view.Reopen, "strokeStrong", "stroke")
+    shadow(view.Reopen, { Blur = 24, Y = 8, Transparency = 0.45, ZIndex = -2 })
+    shadow(view.Reopen, { Role = "fillBottom", Blur = 22, Y = 2, Spread = -4, Transparency = 0.6, ZIndex = -3 })
+    padding(view.Reopen, 7, 17, 0, 0)
     create("UIListLayout", {
-        FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder,
+        FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 9), SortOrder = Enum.SortOrder.LayoutOrder,
         VerticalAlignment = Enum.VerticalAlignment.Center,
     }, view.Reopen)
-    iconObject(view.Reopen, options.ReopenIcon or "layout-grid", { Size = UDim2.fromOffset(16, 16), Color = Role.accent, LayoutOrder = 1, ZIndex = 21 })
-    label(view.Reopen, tostring(options.Title or Library.Name), {
+    local badge = create("Frame", {
+        Size = UDim2.fromOffset(26, 26), BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0, LayoutOrder = 1, ZIndex = 21,
+    }, view.Reopen)
+    corner(badge, UDim.new(1, 0))
+    themedGradient(badge, { "fillTop", "fillBottom" }, { Rotation = 90 })
+    iconObject(badge, options.ReopenIcon or "layout-grid", {
+        AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(14, 14), Color = Role.onAccent, ZIndex = 22,
+    })
+    label(view.Reopen, tostring(options.ReopenText or options.Title or Library.Name), {
         Size = UDim2.new(0, 0, 1, 0), AutomaticSize = Enum.AutomaticSize.X, Position = UDim2.new(), FontFace = Fonts.Bold,
-        TextSize = 13, LayoutOrder = 2, ZIndex = 21,
+        TextSize = 14, LayoutOrder = 2, ZIndex = 21,
     })
 
     local player = Players.LocalPlayer
@@ -4060,9 +5132,8 @@ local function wireWindow(window)
         closeArmed = false
         view.CloseButton:SetAttribute("Armed", false)
         setRole(view.CloseIcon, iconColorProperty(view.CloseIcon), "muted")
-        setRole(view.CloseStroke, "Color", "stroke")
-        setRole(view.CloseButton, "BackgroundColor3", "field")
-        tween(view.CloseButton, Theme.tweenFast, { BackgroundTransparency = 0 })
+        setRole(view.CloseButton, "BackgroundColor3", "raised")
+        tween(view.CloseButton, Theme.tweenFast, { BackgroundTransparency = 1 })
     end
     connect(window, view.CloseButton.Activated, function()
         if not closeArmed then
@@ -4071,9 +5142,8 @@ local function wireWindow(window)
             local token = armToken
             view.CloseButton:SetAttribute("Armed", true)
             setRole(view.CloseIcon, iconColorProperty(view.CloseIcon), "danger")
-            setRole(view.CloseStroke, "Color", "danger")
-            setRole(view.CloseButton, "BackgroundColor3", "danger")
-            tween(view.CloseButton, Theme.tweenFast, { BackgroundTransparency = 0.82 })
+            setRole(view.CloseButton, "BackgroundColor3", "danger", true)
+            tween(view.CloseButton, Theme.tweenFast, { BackgroundTransparency = 0.8 })
             window:_showTooltip(view.CloseButton, "Click again to close")
             task.delay(2.5, function()
                 if not window.Destroyed and closeArmed and armToken == token then
@@ -4158,13 +5228,19 @@ local function wireWindow(window)
     local dotElapsed = 0
     connect(window, RunService.Heartbeat, function(delta)
         if not view.Gui.Enabled or not view.Window.Visible then return end
-        local now = os.clock()
-        view.StatusDot.BackgroundTransparency = 0.36 * (0.5 + 0.5 * math.sin(now * 3.2))
-        if not view.DotMatrix or not view.DotMatrix.Visible then return end
         dotElapsed = dotElapsed + delta
         if dotElapsed < 1 / 30 then return end
         dotElapsed = 0
-        animateDots(view.DotGroups, now)
+        local now = os.clock()
+        local beat = (now % 2.4) / 2.4
+        local spread = math.min(1, beat / 0.55)
+        view.StatusPing.Size = UDim2.fromScale(1 + spread * 1.1, 1 + spread * 1.1)
+        view.StatusPing.BackgroundTransparency = 0.45 + 0.55 * spread
+        for _, spot in ipairs(view.Lights) do
+            spot.Gradient.Offset = spot.Base + Vector2.new(math.sin(now * 0.32 + spot.Phase) * 0.1, math.cos(now * 0.27 + spot.Phase) * 0.06)
+        end
+        if view.DotMatrix and view.DotMatrix.Visible then animateDots(view.DotGroups, now) end
+        for _, tick in ipairs(window.Tickers) do safeCall(tick, now) end
     end)
 end
 
@@ -4204,12 +5280,19 @@ function Library.CreateWindow(options)
     local compact = options.Compact == true or (options.Compact ~= false and (Library.IsTouch or math.min(screen.X, screen.Y) < 560))
     local window = setmetatable({
         Options = options, Connections = {}, Tabs = {}, Dropdowns = {}, Searchable = {}, Cards = {}, ThemeHooks = {},
-        Notifications = {}, NotificationKeys = {}, NotificationOrder = 0, CardTransparency = Theme.cardTransparency,
+        Notifications = {}, NotificationKeys = {}, NotificationOrder = 0, Tickers = {}, Fitters = {}, CardTransparency = Theme.cardTransparency,
         View = {}, Minimized = false, Visible = true, Destroyed = false, SearchQuery = "", StatusText = "Online",
         M = compact and Library.Profiles.Touch or Library.Profiles.Desktop, CanScale = not compact,
     }, Window)
     Library.Active = window
+    local fontReady = false
+    task.spawn(function()
+        prepareFont()
+        fontReady = true
+    end)
     loadIconSheet()
+    local fontLimit = os.clock() + 2.5
+    while not fontReady and os.clock() < fontLimit do task.wait(0.03) end
     buildWindow(window)
     wireWindow(window)
     if window.CanScale and tonumber(options.Scale) then
