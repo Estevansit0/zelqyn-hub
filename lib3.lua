@@ -1,4 +1,3 @@
---TEST
 local cloneref = cloneref or function(object) return object end
 local getService = setmetatable({}, {
     __index = function(self, serviceName)
@@ -85,7 +84,7 @@ loadThemeValues(Themes.Lavender)
 
 local Library = {
     Name = "Zelqyn Hub",
-    Version = "50",
+    Version = "51",
     IsTouch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled,
     Active = nil,
     Theme = Theme,
@@ -886,6 +885,7 @@ function Window:SetVisible(visible)
     self.View.Window.Visible = self.Visible
     if self.View.Shadow then self.View.Shadow.Visible = self.Visible end
     self.View.Reopen.Visible = not self.Visible
+    if self.TradePanel then self.TradePanel.Gui.Enabled = self.Visible end
     self:_hideTooltip()
     if self.Visible and shown == false and self.ScaleValue then
         self.View.Scale.Scale = self.ScaleValue * 0.95
@@ -1467,6 +1467,7 @@ end
 function Window:Destroy()
     if self.Destroyed then return end
     self.Destroyed = true
+    if self.TradePanel then self.TradePanel:Close(true) end
     while #self.Notifications > 0 do self:DismissNotification(self.Notifications[1]) end
     for index = #self.Connections, 1, -1 do
         local connection = self.Connections[index]
@@ -1592,6 +1593,11 @@ function Tab:Section(options)
     section:SetCollapsed(options.Opened == false and collapsible, true)
     table.insert(self.Sections, section)
     return section
+end
+
+function Section:SetVisible(visible)
+    self.Frame.Visible = visible ~= false
+    self.Window:_queueResize()
 end
 
 function Section:_nextOrder()
@@ -3815,10 +3821,48 @@ do
         return control
     end
 
+    local function searchBar(window, card, options, y)
+        local room = 0
+        if type(options.Button) == "table" then
+            room = math.ceil(measureText(window, tostring(options.Button.Title or ""), Fonts.SemiBold, 12)) + 28
+            buttonCard(window, card, {
+                Title = options.Button.Title, Variant = options.Button.Variant, TextSize = 12, ZIndex = 5, Callback = options.Button.Callback,
+                Size = UDim2.fromOffset(room, 34), Position = UDim2.new(1, -10 - room, 0, y),
+            })
+            room = room + 7
+        end
+        local field, box = inputField(window, card, { Placeholder = options.Placeholder or "Search", TextSize = 13 }, UDim2.new(0, 10, 0, y), UDim2.new(1, -20 - room, 0, 34))
+        box.Position, box.Size = UDim2.new(0, 35, 0, 0), UDim2.new(1, -66, 1, 0)
+        iconObject(field, "search", {
+            AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 12, 0.5, 0), Size = UDim2.fromOffset(14, 14), Color = Role.dim, ZIndex = 7,
+        })
+        local clear = create("TextButton", {
+            AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -5, 0.5, 0), Size = UDim2.fromOffset(24, 24), BackgroundColor3 = Role.raised, BackgroundTransparency = 1,
+            BorderSizePixel = 0, AutoButtonColor = false, Text = "", Visible = false, ZIndex = 8,
+        }, field)
+        corner(clear, UDim.new(1, 0))
+        iconObject(clear, "x", {
+            AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(12, 12), Color = Role.muted, ZIndex = 9,
+        })
+        local control = { Box = box, Query = "" }
+        connect(window, box:GetPropertyChangedSignal("Text"), function()
+            clear.Visible = box.Text ~= ""
+            local query = string.lower((string.gsub(string.gsub(box.Text, "^%s+", ""), "%s+$", "")))
+            if query == control.Query then return end
+            control.Query = query
+            safeCall(options.OnChanged, query)
+        end)
+        connect(window, clear.Activated, function() box.Text = "" end)
+        connect(window, clear.MouseEnter, function() tween(clear, Theme.tweenFast, { BackgroundTransparency = 0 }) end)
+        connect(window, clear.MouseLeave, function() tween(clear, Theme.tweenFast, { BackgroundTransparency = 1 }) end)
+        return control
+    end
+
     local function listCard(section, options)
         local window = section.Window
         local filter = type(options.Filter) == "table" and type(options.Filter.Options) == "table" and options.Filter or nil
-        local top = filter and 51 or 39
+        local search = type(options.Search) == "table" and options.Search or nil
+        local top = (filter and 51 or 39) + (search and 42 or 0)
         local fills = options.Height == "fill"
         local height = fills and math.max(160, window:GetContentHeight() - top - 5) or options.Height
         local card = section:_card(height + top + 5)
@@ -3851,11 +3895,12 @@ do
             end
         end
         base.Scroll = scrollPanel(window, card, top, height)
+        if search then base.Search = searchBar(window, card, search, top - 43) end
         base.SetEmpty = emptyState(window, section, card, top, options.Icon, options.Scanning)
         if fills then
             table.insert(window.Fitters, function()
                 local measured = card.AbsoluteSize.Y
-                if measured <= 0 then return end
+                if measured <= 0 or not section.Frame.Visible then return end
                 local others = (section.Tab.Layout.AbsoluteContentSize.Y - measured) / math.max(window.View.Scale.Scale, 0.01)
                 local fit = math.max(top + 165, math.floor(window:GetContentHeight() - others - 0.5))
                 if math.abs(fit - card.Size.Y.Offset) < 2 then return end
@@ -4467,9 +4512,13 @@ do
         local M = window.M
         local columns = math.max(1, math.floor(tonumber(options.Columns) or 3))
         local tileHeight = options.TileHeight or 136
+        local control
+        local hide = options.Hide == true
         local base = listCard(self, {
             Title = options.Title or "Items", Height = options.Height or (M.Compact and 300 or 372), Icon = options.Icon or "layout-grid",
-            Buttons = options.Buttons,
+            Buttons = options.Buttons, Filter = options.Filter, Search = type(options.Search) == "table" and {
+                Placeholder = options.Search.Placeholder, Button = options.Search.Button, OnChanged = function(query) control:Find(query) end,
+            } or nil,
         })
         local scroll = base.Scroll
         create("UIGridLayout", {
@@ -4478,8 +4527,8 @@ do
         }, scroll)
         padding(scroll, 6, 8, 8, 8)
         local entry = window:_register(self, base.Card, options.Title or "Items")
-        local control = elementBase(entry, base.Card)
-        control.Tiles = {}
+        control = elementBase(entry, base.Card)
+        control.Tiles, control.Query, control.Filter, control.SearchBox = {}, "", base.Filter, base.Search and base.Search.Box or nil
         local emptyTitle = tostring(options.EmptyTitle or "Nothing to show")
         local emptyHint = tostring(options.EmptyHint or "")
         local pending, refreshQueued, summary = {}, false, nil
@@ -4488,10 +4537,11 @@ do
             if window.Destroyed then return end
             local shown = 0
             for tile in pairs(control.Tiles) do
-                if tile.Shown then shown = shown + 1 end
+                if tile.Frame.Visible then shown = shown + 1 end
             end
             base:SetCount(summary or (shown .. " shown"), shown > 0 and "text" or "muted")
-            base.SetEmpty(shown == 0, emptyTitle, emptyHint)
+            local missing = shown == 0 and control.Query ~= ""
+            base.SetEmpty(shown == 0, missing and "Nothing matches that search" or emptyTitle, missing and "Try with fewer letters" or emptyHint)
         end
         local function queueRefresh()
             if refreshQueued then return end
@@ -4503,7 +4553,10 @@ do
             data = type(data) == "table" and data or {}
             local scope = ownerScope(window)
             local role, color = toneOf({ Color = data.Tint, Tone = data.TagTone })
-            local tile = { Key = data.Key, Built = false, Destroyed = false, Shown = true, Selected = false, OnVisible = options.OnVisible }
+            local tile = {
+                Key = data.Key, Built = false, Destroyed = false, Shown = true, Selected = false, OnVisible = options.OnVisible,
+                SearchText = string.lower(tostring(data.Name or data.Key or "")),
+            }
             local frame = create("TextButton", {
                 BackgroundColor3 = Role.surfaceHover, BorderSizePixel = 0, AutoButtonColor = false, Text = "",
                 LayoutOrder = math.floor(tonumber(data.Order) or 0), ZIndex = 6,
@@ -4515,7 +4568,7 @@ do
                 self.Built = true
                 self.Outline = stroke(frame, "stroke")
                 self.Wash = create("Frame", {
-                    Size = UDim2.fromScale(1, 1), BackgroundColor3 = Role.accent, BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 6,
+                    Size = UDim2.fromScale(1, 1), BackgroundColor3 = Role[hide and "danger" or "accent"], BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 6,
                 }, frame)
                 corner(self.Wash, UDim.new(0, 12))
                 local holder, viewport, setModelState = stage(frame, {
@@ -4531,12 +4584,16 @@ do
                     BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0, Visible = false, ZIndex = 13,
                 }, frame)
                 corner(self.Check, UDim.new(1, 0))
-                themedGradient(self.Check, { "fillTop", "fillBottom" }, { Rotation = 90 })
-                shadow(self.Check, { Role = "fillBottom", Blur = 8, Y = 2, Transparency = 0.5 })
+                if hide then
+                    setRole(self.Check, "BackgroundColor3", "danger", true)
+                else
+                    themedGradient(self.Check, { "fillTop", "fillBottom" }, { Rotation = 90 })
+                end
+                shadow(self.Check, { Role = hide and "danger" or "fillBottom", Blur = 8, Y = 2, Transparency = 0.5 })
                 self.CheckScale = create("UIScale", { Scale = 1 }, self.Check)
-                iconObject(self.Check, "check", {
+                iconObject(self.Check, hide and "eye-off" or "check", {
                     AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(12, 12),
-                    Color = Role.onAccent, ZIndex = 14,
+                    Color = Role[hide and "light" or "onAccent"], ZIndex = 14,
                 })
                 self.NameLabel = label(frame, tostring(data.Name or data.Key or ""), {
                     Position = UDim2.new(0, 8, 0, tileHeight - 50), Size = UDim2.new(1, -14, 0, 27), FontFace = Fonts.SemiBold, TextSize = 12,
@@ -4558,14 +4615,14 @@ do
                 if self.Destroyed or not self.Built then return end
                 local on = self.Selected
                 self.Outline.Thickness = on and 1.5 or 1
-                setRole(self.Outline, "Color", on and "accent" or "stroke", instant)
-                setRole(self.NameLabel, "TextColor3", on and "text" or "textSoft", instant)
+                setRole(self.Outline, "Color", on and (hide and "danger" or "accent") or "stroke", instant)
+                setRole(self.NameLabel, "TextColor3", on ~= hide and "text" or "textSoft", instant)
                 self.Check.Visible = on
                 if on and not instant then
                     self.CheckScale.Scale = 0.4
                     tween(self.CheckScale, Theme.tweenSpring, { Scale = 1 })
                 end
-                local wash, veil = on and 0.9 or 1, on and 1 or 0.52
+                local wash, veil = on and (hide and 0.93 or 0.9) or 1, on ~= hide and 1 or 0.52
                 if instant then
                     self.Wash.BackgroundTransparency, self.Veil.BackgroundTransparency = wash, veil
                 else
@@ -4575,11 +4632,11 @@ do
             end
             connect(scope, frame.MouseEnter, function()
                 setRole(frame, "BackgroundColor3", "raised")
-                if tile.Built and not tile.Selected then tween(tile.Veil, Theme.tweenFast, { BackgroundTransparency = 0.8 }) end
+                if tile.Built and tile.Selected == hide then tween(tile.Veil, Theme.tweenFast, { BackgroundTransparency = 0.8 }) end
             end)
             connect(scope, frame.MouseLeave, function()
                 setRole(frame, "BackgroundColor3", "surfaceHover")
-                if tile.Built and not tile.Selected then tween(tile.Veil, Theme.tweenFast, { BackgroundTransparency = 0.52 }) end
+                if tile.Built and tile.Selected == hide then tween(tile.Veil, Theme.tweenFast, { BackgroundTransparency = 0.52 }) end
             end)
             connect(scope, frame.Activated, function() safeCall(options.OnPressed, tile) end)
             function tile:SetSelected(selected)
@@ -4592,7 +4649,11 @@ do
                 shown = shown ~= false
                 if self.Destroyed or self.Shown == shown then return end
                 self.Shown = shown
-                frame.Visible = shown
+                self:Match()
+            end
+            function tile:Match()
+                if self.Destroyed then return end
+                frame.Visible = self.Shown and (control.Query == "" or string.find(self.SearchText, control.Query, 1, true) ~= nil)
                 queueRefresh()
             end
             function tile:SetModelState(state)
@@ -4609,8 +4670,14 @@ do
             end
             control.Tiles[tile] = true
             table.insert(pending, tile)
+            if control.Query ~= "" then tile:Match() end
             queueRefresh()
             return tile
+        end
+        function control:Find(query)
+            self.Query = string.lower(tostring(query or ""))
+            for tile in pairs(self.Tiles) do tile:Match() end
+            scroll.CanvasPosition = Vector2.zero
         end
         function control:SetSummary(text)
             summary = text ~= nil and tostring(text) or nil
@@ -4628,13 +4695,14 @@ do
         local M = window.M
         local base = listCard(self, {
             Title = options.Title or "Players", Height = options.Height or (M.Compact and 300 or 400), Icon = options.Icon or "shield-check",
+            Filter = options.Filter,
         })
         local scroll = base.Scroll
         create("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder }, scroll)
         padding(scroll, 6, 8, 5, 8)
         local entry = window:_register(self, base.Card, options.Title or "Players")
         local control = elementBase(entry, base.Card)
-        control.Rows = {}
+        control.Rows, control.Filter = {}, base.Filter
         local unit = tostring(options.Unit or "player")
         local buttonText = tostring(options.Button or "Remove")
         local scope = ownerScope(window)
@@ -4704,6 +4772,1019 @@ do
         function control:Count() return #self.Rows end
         control:Set(options.Users)
         return control
+    end
+
+    local function itemSlot(parent, data, properties, radius, fill, lift)
+        local role, color = toneOf({ Color = data.Tint, Tone = data.TintTone })
+        local holder, viewport, setModelState = stage(parent, properties, radius, role, color, fill or 0.9, lift or 0)
+        local slot = { Frame = holder, Viewport = viewport, Data = data, Key = data.Key, Built = true, Shown = true, Destroyed = false }
+        if type(data.Image) == "string" and data.Image ~= "" then
+            slot.ModelRequested = true
+            create("ImageLabel", {
+                AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(0.74, 0.74), BackgroundTransparency = 1,
+                BorderSizePixel = 0, Image = data.Image, ScaleType = Enum.ScaleType.Fit, ZIndex = (properties.ZIndex or 7) + 3,
+            }, holder)
+        end
+        function slot:SetModelState(state)
+            if not self.Destroyed then setModelState(state) end
+        end
+        function slot:Destroy()
+            if self.Destroyed then return end
+            self.Destroyed = true
+            safeCall(self.OnClosed, self)
+            if holder.Parent then holder:Destroy() end
+        end
+        return slot
+    end
+
+    local function facePicture(parent, position, size, zIndex)
+        local holder = create("Frame", {
+            Position = position, Size = UDim2.fromOffset(size, size), BackgroundColor3 = Role.raised, BorderSizePixel = 0, ZIndex = zIndex,
+        }, parent)
+        corner(holder, UDim.new(1, 0))
+        local face = { Holder = holder, Ring = stroke(holder, "strokeStrong", 1, 0) }
+        face.Glyph = iconObject(holder, "user", {
+            AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(math.floor(size * 0.56), math.floor(size * 0.56)),
+            Color = Role.muted, ZIndex = zIndex + 1,
+        })
+        face.Image = create("ImageLabel", {
+            Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, Image = "", ScaleType = Enum.ScaleType.Crop, ZIndex = zIndex + 2,
+        }, holder)
+        corner(face.Image, UDim.new(1, 0))
+        function face:Set(userId, hidden)
+            userId = tonumber(userId)
+            self.Image.Image = userId and string.format("rbxthumb://type=AvatarHeadShot&id=%d&w=100&h=100", math.floor(userId)) or ""
+            self.Glyph.Visible = userId == nil
+            setIcon(self.Glyph, hidden and "ghost" or "user")
+        end
+        return face
+    end
+
+    local function sideState(side)
+        if side.Confirmed then return "Confirmed", "success" end
+        if side.Ready then return "Ready", "success" end
+        return "Choosing", "muted"
+    end
+
+    local function livePill(parent, position, zIndex)
+        local pill = create("Frame", {
+            Position = position, Size = UDim2.new(0, 0, 0, 20), AutomaticSize = Enum.AutomaticSize.X, BackgroundColor3 = Role.danger, BackgroundTransparency = 0.86,
+            BorderSizePixel = 0, ZIndex = zIndex,
+        }, parent)
+        corner(pill, UDim.new(1, 0))
+        padding(pill, 8, 9, 0, 0)
+        create("UIListLayout", {
+            FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 5), SortOrder = Enum.SortOrder.LayoutOrder, VerticalAlignment = Enum.VerticalAlignment.Center,
+        }, pill)
+        local dot = create("Frame", { Size = UDim2.fromOffset(6, 6), BackgroundColor3 = Role.danger, BorderSizePixel = 0, LayoutOrder = 1, ZIndex = zIndex + 1 }, pill)
+        corner(dot, UDim.new(1, 0))
+        local text = label(pill, "LIVE", {
+            Size = UDim2.new(0, 0, 1, 0), AutomaticSize = Enum.AutomaticSize.X, Position = UDim2.new(), FontFace = Fonts.Bold, TextSize = 11, TextColor3 = Role.danger,
+            LayoutOrder = 2, ZIndex = zIndex + 1,
+        })
+        return {
+            Frame = pill, Dot = dot,
+            Set = function(_, live)
+                local role = live and "danger" or "success"
+                text.Text = live and "LIVE" or "DONE"
+                setRole(pill, "BackgroundColor3", role, true)
+                setRole(dot, "BackgroundColor3", role, true)
+                setRole(text, "TextColor3", role, true)
+                dot.BackgroundTransparency = 0
+            end,
+        }
+    end
+
+    local function tradeSide(card, x, width, options)
+        local box = create("Frame", {
+            Position = UDim2.new(0, x, 0, 9), Size = UDim2.fromOffset(width, 86), BackgroundColor3 = Role.field, BackgroundTransparency = 0.25, BorderSizePixel = 0, ZIndex = 7,
+        }, card.Frame)
+        corner(box, UDim.new(0, 10))
+        local side = { Box = box, Outline = stroke(box, "stroke") }
+        side.Face = facePicture(box, UDim2.fromOffset(8, 7), 18, 8)
+        side.Name = label(box, "", {
+            Position = UDim2.fromOffset(32, 7), Size = UDim2.new(1, -54, 0, 18), FontFace = Fonts.SemiBold, TextSize = 12, TextColor3 = Role.textSoft,
+            TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 8,
+        })
+        side.Check = iconObject(box, "circle-check", {
+            AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -7, 0, 9), Size = UDim2.fromOffset(14, 14), Color = Role.success, ZIndex = 8,
+        })
+        side.Item = label(box, "", {
+            Position = UDim2.fromOffset(63, 32), Size = UDim2.new(1, -69, 0, 28), FontFace = Fonts.SemiBold, TextSize = 12, TextColor3 = Role.text, TextWrapped = true,
+            TextYAlignment = Enum.TextYAlignment.Top, TextTruncate = Enum.TextTruncate.AtEnd, LineHeight = 0.98, ZIndex = 8,
+        })
+        side.Total = label(box, "", {
+            Position = UDim2.fromOffset(63, 62), Size = UDim2.new(1, -69, 0, 16), FontFace = Fonts.Bold, TextSize = 12, TextColor3 = Role.success,
+            TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 8,
+        })
+        side.Empty = label(box, "Nothing added yet", {
+            Position = UDim2.fromOffset(8, 32), Size = UDim2.new(1, -16, 0, 44), FontFace = Fonts.Medium, TextSize = 12, TextColor3 = Role.dim,
+            TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 8,
+        })
+        function side:Paint(data)
+            data = type(data) == "table" and data or {}
+            local item = type(data.Item) == "table" and data.Item or nil
+            self.Face:Set(data.UserId, data.Hidden)
+            self.Name.Text = tostring(data.Name or "Player")
+            self.Check.Visible = data.Ready == true or data.Confirmed == true
+            setRole(self.Outline, "Color", (data.Ready or data.Confirmed) and "success" or "stroke", true)
+            self.Outline.Transparency = (data.Ready or data.Confirmed) and 0.55 or 0
+            self.Empty.Visible = item == nil
+            self.Item.Visible, self.Total.Visible = item ~= nil, item ~= nil
+            local mark = item and table.concat({ tostring(item.Key), tostring(item.Mutation), tostring(item.Image) }, "|") or nil
+            if self.Mark ~= mark then
+                self.Mark = mark
+                if self.Slot then self.Slot:Destroy() end
+                self.Slot, self.More = nil, nil
+                if item then
+                    self.Slot = itemSlot(box, item, { Position = UDim2.fromOffset(7, 31), Size = UDim2.fromOffset(49, 48), ZIndex = 8 }, 8, 0.92)
+                    self.Slot.OnClosed, self.Slot.OnVisible = options.OnItemClosed, options.OnItemVisible
+                    self.Slot.Shown = card.Shown
+                    card:Watch(self.Slot)
+                end
+            end
+            if not item then return end
+            self.Item.Text = tostring(item.Name or item.Key or "")
+            self.Total.Text = tostring(data.Total or "")
+            local more = (tonumber(data.Count) or 1) - 1
+            if more > 0 and not self.More then
+                self.More = overlay(self.Slot.Frame, "", { Anchor = Vector2.new(1, 1), Position = UDim2.new(1, -3, 1, -3), ZIndex = 13, Inset = 5 })
+                self.More.Size = UDim2.fromOffset(0, 15)
+                self.More.TextSize = 10
+            end
+            if self.More then
+                self.More.Text = "+" .. more
+                self.More.Visible = more > 0
+            end
+        end
+        return side
+    end
+
+    function Section:Trades(options)
+        options = type(options) == "table" and options or {}
+        local window = self.Window
+        local M = window.M
+        local base = listCard(self, {
+            Title = options.Title or "Trades", Height = options.Height or (M.Compact and 320 or 430), Icon = options.Icon or "eye", Scanning = true,
+            Filter = options.Filter,
+        })
+        local scroll = base.Scroll
+        create("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }, scroll)
+        padding(scroll, 6, 8, 8, 8)
+        local entry = window:_register(self, base.Card, options.Title or "Trades")
+        local control = elementBase(entry, base.Card)
+        control.Cards, control.Total, control.Filter = {}, 0, base.Filter
+        local emptyTitle, emptyHint = tostring(options.EmptyTitle or "Nothing here yet"), tostring(options.EmptyHint or "")
+        local filteredTitle = tostring(options.FilteredTitle or "Nothing matches this filter")
+        local pending, refreshQueued = {}, false
+        local cardWidth = M.Width - M.Pad * 2 - 8 - 14
+        local sideWidth = math.floor((cardWidth - 18 - 8) / 2)
+        local function refresh()
+            refreshQueued = false
+            if window.Destroyed then return end
+            local shown = 0
+            for card in pairs(control.Cards) do
+                if card.Shown then shown = shown + 1 end
+            end
+            base:SetCount(tostring(shown), shown > 0 and "text" or "muted")
+            base.SetEmpty(shown == 0, control.Total == 0 and emptyTitle or filteredTitle, control.Total == 0 and emptyHint or "")
+        end
+        local function queueRefresh()
+            if refreshQueued then return end
+            refreshQueued = true
+            task.defer(refresh)
+        end
+        function control:Add(data)
+            if window.Destroyed then return nil end
+            local scope = ownerScope(window)
+            local card = { Built = false, Destroyed = false, Shown = true, Data = data, Time = "" }
+            local frame = create("TextButton", {
+                Size = UDim2.new(1, 0, 0, 138), BackgroundColor3 = Role.surfaceHover, BorderSizePixel = 0, AutoButtonColor = false, Text = "", LayoutOrder = math.floor(tonumber(data.Order) or 0),
+                ZIndex = 6,
+            }, scroll)
+            corner(frame, UDim.new(0, 13))
+            card.Frame = frame
+            card.Outline = edge(frame, "strokeStrong", "stroke")
+            local function open()
+                if not card.Destroyed then safeCall(options.OnOpen, card) end
+            end
+            function card:Watch(slot)
+                table.insert(pending, slot)
+            end
+            function card:Build()
+                if self.Built or self.Destroyed then return end
+                self.Built = true
+                self.Left = tradeSide(self, 9, sideWidth, options)
+                self.Right = tradeSide(self, cardWidth - 9 - sideWidth, sideWidth, options)
+                local swap = create("Frame", {
+                    AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0, math.floor(cardWidth / 2), 0, 52), Size = UDim2.fromOffset(24, 24), BackgroundColor3 = Role.raised,
+                    BorderSizePixel = 0, ZIndex = 16,
+                }, frame)
+                corner(swap, UDim.new(1, 0))
+                stroke(swap, "surfaceHover", 3)
+                iconObject(swap, "repeat", {
+                    AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(12, 12), Color = Role.accentText, ZIndex = 17,
+                })
+                self.Pill = livePill(frame, UDim2.fromOffset(10, 107), 8)
+                self.TimeLabel = label(frame, "", {
+                    Position = UDim2.fromOffset(74, 107), Size = UDim2.fromOffset(62, 20), FontFace = Fonts.Medium, TextSize = 12, TextColor3 = Role.muted, ZIndex = 8,
+                })
+                self.Eye = iconObject(frame, "eye", { Position = UDim2.fromOffset(140, 110), Size = UDim2.fromOffset(14, 14), Color = Role.muted, ZIndex = 8 })
+                self.CountLabel = label(frame, "", {
+                    Position = UDim2.fromOffset(158, 107), Size = UDim2.fromOffset(34, 20), FontFace = Fonts.SemiBold, TextSize = 12, TextColor3 = Role.textSoft, ZIndex = 8,
+                })
+                self.Shield = iconObject(frame, "shield-check", { Position = UDim2.fromOffset(200, 110), Size = UDim2.fromOffset(15, 15), Color = Role.success, ZIndex = 8 })
+                self.Button = buttonCard(scope, frame, {
+                    Title = "Watch", Variant = "primary", TextSize = 12, Radius = UDim.new(0, 10), ZIndex = 8, Callback = open,
+                    Size = UDim2.fromOffset(92, 28), Position = UDim2.new(1, -101, 0, 103),
+                })
+                self.Quiet = buttonCard(scope, frame, {
+                    Title = "View", TextSize = 12, Radius = UDim.new(0, 10), ZIndex = 8, Callback = open,
+                    Size = UDim2.fromOffset(92, 28), Position = UDim2.new(1, -101, 0, 103),
+                })
+                self:Paint()
+            end
+            function card:Paint()
+                if not self.Built or self.Destroyed then return end
+                local now = self.Data
+                local live = now.Live == true
+                self.Left:Paint(now.Left)
+                self.Right:Paint(now.Right)
+                self.Pill:Set(live)
+                self.TimeLabel.Text = self.Time
+                local watching = live and (tonumber(now.Watching) or 0) or 0
+                self.Eye.Visible, self.CountLabel.Visible = watching > 0, watching > 0
+                self.CountLabel.Text = tostring(watching)
+                self.Shield.Visible = now.Verified == true
+                self.Shield.Position = UDim2.fromOffset(watching > 0 and 162 + math.ceil(measureText(window, tostring(watching), Fonts.SemiBold, 12)) + 8 or 140, 110)
+                self.Button.Frame.Visible, self.Quiet.Frame.Visible = live, not live
+            end
+            function card:Update(fresh)
+                if self.Destroyed then return end
+                self.Data = fresh
+                frame.LayoutOrder = math.floor(tonumber(fresh.Order) or 0)
+                self:Paint()
+            end
+            function card:SetTime(text)
+                self.Time = tostring(text or "")
+                if self.Built and not self.Destroyed then self.TimeLabel.Text = self.Time end
+            end
+            function card:SetShown(shown)
+                shown = shown ~= false
+                if self.Destroyed or self.Shown == shown then return end
+                self.Shown = shown
+                frame.Visible = shown
+                for _, side in ipairs({ self.Left, self.Right }) do
+                    if side.Slot then side.Slot.Shown = shown end
+                end
+                queueRefresh()
+            end
+            function card:Destroy()
+                if self.Destroyed then return end
+                self.Destroyed = true
+                closeScope(scope)
+                for _, side in ipairs({ self.Left, self.Right }) do
+                    if side.Slot then side.Slot:Destroy() end
+                end
+                if frame.Parent then frame:Destroy() end
+                if control.Cards[self] then
+                    control.Cards[self] = nil
+                    control.Total = control.Total - 1
+                    queueRefresh()
+                end
+            end
+            connect(scope, frame.Activated, open)
+            connect(scope, frame.MouseEnter, function() setRole(frame, "BackgroundColor3", "raised") end)
+            connect(scope, frame.MouseLeave, function() setRole(frame, "BackgroundColor3", "surfaceHover") end)
+            control.Cards[card] = true
+            control.Total = control.Total + 1
+            table.insert(pending, card)
+            queueRefresh()
+            if onScreen(window, self.Section) then
+                local pop = create("UIScale", { Scale = 0.96 }, frame)
+                tween(pop, Theme.tweenSpring, { Scale = 1 })
+            end
+            return card
+        end
+        function control:Clear()
+            local cards = {}
+            for card in pairs(self.Cards) do cards[#cards + 1] = card end
+            for _, card in ipairs(cards) do card:Destroy() end
+        end
+        function control:Count() return self.Total end
+        function control:SetIdle(title, hint)
+            emptyTitle = tostring(title or options.EmptyTitle or "")
+            emptyHint = tostring(hint or options.EmptyHint or "")
+            queueRefresh()
+        end
+        control.Section = self
+        table.insert(window.Tickers, function(now)
+            if not onScreen(window, self) then return end
+            local fade = 0.35 + 0.35 * math.sin(now * 5)
+            for card in pairs(control.Cards) do
+                if card.Built and card.Shown and card.Data.Live then card.Pill.Dot.BackgroundTransparency = fade end
+            end
+        end)
+        watchItems(window, self, scroll, pending, options.Burst or 4)
+        refresh()
+        return control
+    end
+
+    local function viewSide(panel, parent, x, width)
+        local box = create("Frame", {
+            Position = UDim2.fromOffset(x, 0), Size = UDim2.new(0, width, 1, 0), BackgroundColor3 = Role.field, BackgroundTransparency = 0.15, BorderSizePixel = 0, ZIndex = 4,
+        }, parent)
+        corner(box, UDim.new(0, 13))
+        local side = { Box = box, Tiles = {}, Outline = stroke(box, "stroke") }
+        side.Glow = light(box, { Role = "success", Corner = 13, Strength = 0.22, Offset = Vector2.new(0, -0.55), Scale = 1.1, ZIndex = 4 })
+        side.Glow.Visible = false
+        side.Face = facePicture(box, UDim2.fromOffset(12, 9), 28, 5)
+        side.Name = label(box, "", {
+            Position = UDim2.fromOffset(48, 7), Size = UDim2.new(1, -62, 0, 17), FontFace = Fonts.SemiBold, TextSize = 13, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 5,
+        })
+        side.State = label(box, "", {
+            Position = UDim2.fromOffset(48, 24), Size = UDim2.new(1, -62, 0, 14), FontFace = Fonts.SemiBold, TextSize = 12, TextColor3 = Role.muted, ZIndex = 5,
+        })
+        create("Frame", {
+            Position = UDim2.fromOffset(9, 45), Size = UDim2.new(1, -18, 0, 1), BackgroundColor3 = Role.stroke, BorderSizePixel = 0, ZIndex = 5,
+        }, box)
+        side.Scroll = create("ScrollingFrame", {
+            Position = UDim2.fromOffset(2, 46), Size = UDim2.new(1, -4, 1, -74), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 3,
+            ScrollBarImageColor3 = Role.strokeStrong, ScrollBarImageTransparency = 0.1, AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(),
+            ScrollingDirection = Enum.ScrollingDirection.Y, ClipsDescendants = true, ZIndex = 5,
+        }, box)
+        create("UIGridLayout", {
+            CellSize = UDim2.new(0.5, -3, 0, 102), CellPadding = UDim2.fromOffset(6, 6), SortOrder = Enum.SortOrder.LayoutOrder,
+        }, side.Scroll)
+        padding(side.Scroll, 6, 7, 7, 7)
+        side.Empty = label(box, "Nothing added yet", {
+            Position = UDim2.fromOffset(8, 46), Size = UDim2.new(1, -16, 1, -74), FontFace = Fonts.Medium, TextSize = 13, TextColor3 = Role.dim,
+            TextXAlignment = Enum.TextXAlignment.Center, TextWrapped = true, ZIndex = 6,
+        })
+        side.Count = label(box, "", {
+            Position = UDim2.new(0, 11, 1, -25), Size = UDim2.new(0.5, -11, 0, 18), FontFace = Fonts.Medium, TextSize = 12, TextColor3 = Role.muted, ZIndex = 5,
+        })
+        side.Total = label(box, "", {
+            Position = UDim2.new(0.4, 0, 1, -25), Size = UDim2.new(0.6, -11, 0, 18), FontFace = Fonts.Bold, TextSize = 13, TextColor3 = Role.success,
+            TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 5,
+        })
+        local function buildTile(item)
+            local role, color = toneOf({ Color = item.Tint, Tone = item.TintTone })
+            local frame = create("Frame", { BackgroundColor3 = Role.surfaceHover, BorderSizePixel = 0, ZIndex = 6 }, side.Scroll)
+            corner(frame, UDim.new(0, 10))
+            local rim = stroke(frame, "stroke")
+            if role or color then
+                paint(rim, "Color", role, color)
+                rim.Transparency = 0.45
+            end
+            local slot = itemSlot(frame, item, { Position = UDim2.fromOffset(4, 4), Size = UDim2.new(1, -8, 0, 56), ZIndex = 7 }, 8, 0.92)
+            slot.OnClosed = panel.Options.OnItemClosed
+            if type(item.Icon) == "string" and item.Icon ~= "" then
+                iconObject(slot.Frame, item.Icon, { Position = UDim2.fromOffset(4, 4), Size = UDim2.fromOffset(15, 15), Tint = false, ZIndex = 13 })
+            end
+            local traits = type(item.Traits) == "table" and item.Traits or {}
+            for index = 1, math.min(#traits, #traits > 3 and 2 or 3) do
+                iconObject(slot.Frame, traits[index], {
+                    AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -4, 0, 4 + (index - 1) * 14), Size = UDim2.fromOffset(13, 13), Tint = false, ZIndex = 13,
+                })
+            end
+            if #traits > 3 then
+                local rest = overlay(slot.Frame, "+" .. (#traits - 2), { Anchor = Vector2.new(1, 0), Position = UDim2.new(1, -3, 0, 33), ZIndex = 13, Inset = 4 })
+                rest.Size, rest.TextSize = UDim2.fromOffset(0, 13), 9
+            end
+            local mark = item.One and "1/1" or item.Serial and ("#" .. item.Serial) or nil
+            if mark then
+                local tag = overlay(slot.Frame, mark, { Anchor = Vector2.new(0, 1), Position = UDim2.new(0, 3, 1, -3), ZIndex = 13, Inset = 5 })
+                tag.Size, tag.TextSize = UDim2.fromOffset(0, 15), 10
+                setRole(tag, "TextColor3", item.One and "danger" or "warning", true)
+            end
+            label(frame, tostring(item.Name or item.Key or ""), {
+                Position = UDim2.fromOffset(6, 62), Size = UDim2.new(1, -10, 0, 23), FontFace = Fonts.SemiBold, TextSize = 11, TextWrapped = true, LineHeight = 0.96,
+                TextYAlignment = Enum.TextYAlignment.Top, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 7,
+            })
+            label(frame, tostring(item.Value or ""), {
+                Position = UDim2.fromOffset(6, 86), Size = UDim2.new(1, -10, 0, 12), FontFace = Fonts.SemiBold, TextSize = 11,
+                TextColor3 = item.Plain and Role.muted or Role.success, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 7,
+            })
+            local tile = { Frame = frame, Slot = slot, Mark = item.Mark }
+            if panel.Settled then
+                local pop = create("UIScale", { Scale = 0.8 }, frame)
+                tween(pop, Theme.tweenSpring, { Scale = 1 })
+            end
+            table.insert(panel.Pending, { Slot = slot, Frame = frame, Scroll = side.Scroll })
+            return tile
+        end
+        function side:Paint(data)
+            local items = type(data.Items) == "table" and data.Items or {}
+            local text, role = sideState(data)
+            self.Face:Set(data.UserId, data.Hidden)
+            self.Name.Text = tostring(data.Name or "Player")
+            self.State.Text = data.Failed and "Not traded" or data.Done and "Gave" or text
+            setRole(self.State, "TextColor3", data.Failed and "muted" or data.Done and "success" or role, true)
+            local ready = not data.Failed and (data.Ready == true or data.Confirmed == true or data.Done == true)
+            setRole(self.Outline, "Color", ready and "success" or "stroke", true)
+            self.Outline.Transparency = ready and 0.5 or 0
+            self.Glow.Visible = ready
+            local kept, spare = {}, self.Tiles
+            for index, item in ipairs(items) do
+                local found
+                for place, tile in ipairs(spare) do
+                    if tile.Mark == item.Mark then
+                        found = table.remove(spare, place)
+                        break
+                    end
+                end
+                kept[index] = found or buildTile(item)
+                kept[index].Frame.LayoutOrder = index
+            end
+            for _, tile in ipairs(spare) do
+                tile.Slot:Destroy()
+                tile.Frame:Destroy()
+            end
+            self.Tiles = kept
+            self.Empty.Visible = #items == 0
+            self.Empty.Text = data.Done and "Nothing" or "Nothing added yet"
+            self.Count.Text = #items == 1 and "1 item" or #items .. " items"
+            self.Total.Text = tostring(data.Total or "")
+        end
+        function side:Clear()
+            for _, tile in ipairs(self.Tiles) do tile.Slot:Destroy() end
+            self.Tiles = {}
+        end
+        return side
+    end
+
+    function Window:OpenTrade(options)
+        options = type(options) == "table" and options or {}
+        if self.Destroyed then return nil end
+        if self.TradePanel then self.TradePanel:Close(true) end
+        local window = self
+        local M = self.M
+        local own = options.Own == true
+        local width, height = own and 300 or M.Compact and 356 or 400, own and 326 or M.Compact and 512 or 640
+        local link = ownerScope(window)
+        local panel = { Options = options, Closed = false, Own = own, Lines = {}, Settled = false, Live = true, Open = true, Watching = 0, ReactUntil = 0, SayUntil = 0, Pending = {}, Mini = own and options.Mini == true }
+        local name = self.View.Gui.Name .. "Trade"
+        local parent = self.View.Gui.Parent
+        local old = parent and parent:FindFirstChild(name)
+        if old then old:Destroy() end
+        local gui = create("ScreenGui", {
+            Name = name, ResetOnSpawn = false, ZIndexBehavior = Enum.ZIndexBehavior.Sibling, IgnoreGuiInset = true, DisplayOrder = self.View.Gui.DisplayOrder + 1,
+            Enabled = self.Visible ~= false,
+        }, parent)
+        local scale = math.max(self.View.Scale.Scale, 0.01)
+        local screen = viewportSize()
+        local base, size = self.View.Window.AbsolutePosition, self.View.Window.AbsoluteSize
+        local x = base.X + size.X + 12
+        if x + width * scale > screen.X - 8 then x = base.X - width * scale - 12 end
+        if x < 8 then x = math.max(8, (screen.X - width * scale) / 2) end
+        local y = base.Y + topInset()
+        if typeof(options.Position) == "Vector2" then x, y = options.Position.X, options.Position.Y end
+        x = math.clamp(x, 8, math.max(8, screen.X - width * scale - 8))
+        y = math.clamp(y, 8, math.max(8, screen.Y - height * scale - 8))
+        local frame = create("Frame", {
+            Name = "TradePanel", Position = UDim2.fromOffset(math.floor(x), math.floor(y)), Size = UDim2.fromOffset(width, panel.Mini and 54 or height), BackgroundColor3 = Color3.new(1, 1, 1),
+            BorderSizePixel = 0, Active = true, ClipsDescendants = true, ZIndex = 1,
+        }, gui)
+        local panelScale = create("UIScale", { Scale = scale * 0.96 }, frame)
+        tween(panelScale, Theme.tweenSpring, { Scale = scale })
+        corner(frame, UDim.new(0, 18))
+        themedGradient(frame, { "bgTop", "bg", "bg" }, { Rotation = 90 })
+        edge(frame, "strokeStrong", "stroke")
+        shadow(frame, { Blur = 50, Y = 18, Spread = -8, Transparency = 0.38, ZIndex = -2 })
+        shadow(frame, { Blur = 12, Y = 3, Transparency = 0.58 })
+        light(frame, { Role = "accent", Size = UDim2.new(1, 0, 0, 190), Corner = 18, Strength = 0.16, Offset = Vector2.new(-0.45, -0.5), Scale = 1.5, ZIndex = 1 })
+        panel.Gui, panel.Frame = gui, frame
+
+        local header = create("Frame", { Size = UDim2.new(1, 0, 0, 54), BackgroundTransparency = 1, Active = true, ZIndex = 2 }, frame)
+        local mark = create("Frame", {
+            AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 12, 0.5, 0), Size = UDim2.fromOffset(32, 32), BackgroundColor3 = Role.danger, BackgroundTransparency = 0.86,
+            BorderSizePixel = 0, ZIndex = 3,
+        }, header)
+        corner(mark, UDim.new(0, 10))
+        local markStroke = stroke(mark, "danger", 1, 0.7)
+        local markIcon = iconObject(mark, "eye", {
+            AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(16, 16), Color = Role.danger, ZIndex = 4,
+        })
+        local pulse = create("Frame", {
+            AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, -2, 0, 2), Size = UDim2.fromOffset(9, 9), BackgroundColor3 = Role.danger, BorderSizePixel = 0, ZIndex = 5,
+        }, mark)
+        corner(pulse, UDim.new(1, 0))
+        stroke(pulse, "bgTop", 2)
+        local title = label(header, tostring(options.Title or "Live View"), {
+            Position = UDim2.fromOffset(54, 9), Size = UDim2.new(1, own and -190 or -164, 0, 19), FontFace = Fonts.Bold, TextSize = own and 15 or 16, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 3,
+        })
+        local subtitle = label(header, tostring(options.Subtitle or ""), {
+            Position = UDim2.fromOffset(54, 28), Size = UDim2.new(1, own and -190 or -164, 0, 15), FontFace = Fonts.Medium, TextSize = 12, TextColor3 = Role.muted,
+            TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 3,
+        })
+        local closeButton = create("TextButton", {
+            AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -12, 0.5, 0), Size = UDim2.fromOffset(28, 28), BackgroundColor3 = Role.raised, BackgroundTransparency = 0.4,
+            BorderSizePixel = 0, AutoButtonColor = false, Text = "", ZIndex = 3,
+        }, header)
+        corner(closeButton, UDim.new(1, 0))
+        iconObject(closeButton, "x", {
+            AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(13, 13), Color = Role.muted, ZIndex = 4,
+        })
+        local foldButton, foldIcon
+        if own then
+            foldButton = create("TextButton", {
+                AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -45, 0.5, 0), Size = UDim2.fromOffset(28, 28), BackgroundColor3 = Role.raised, BackgroundTransparency = 0.4,
+                BorderSizePixel = 0, AutoButtonColor = false, Text = "", ZIndex = 3,
+            }, header)
+            corner(foldButton, UDim.new(1, 0))
+            foldIcon = iconObject(foldButton, panel.Mini and "plus" or "minus", {
+                AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(13, 13), Color = Role.muted, ZIndex = 4,
+            })
+        end
+        local whoButton = create("TextButton", {
+            AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, own and -78 or -47, 0.5, 0), Size = UDim2.fromOffset(0, 28), AutomaticSize = Enum.AutomaticSize.X, BackgroundColor3 = Role.raised,
+            BackgroundTransparency = 0.4, BorderSizePixel = 0, AutoButtonColor = false, Text = "", ZIndex = 3,
+        }, header)
+        corner(whoButton, UDim.new(1, 0))
+        padding(whoButton, 10, 11, 0, 0)
+        create("UIListLayout", {
+            FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder, VerticalAlignment = Enum.VerticalAlignment.Center,
+        }, whoButton)
+        local whoIcon = iconObject(whoButton, "eye", { Size = UDim2.fromOffset(14, 14), Color = Role.muted, LayoutOrder = 1, ZIndex = 4 })
+        local whoCount = label(whoButton, "0", {
+            Size = UDim2.new(0, 0, 1, 0), AutomaticSize = Enum.AutomaticSize.X, Position = UDim2.new(), FontFace = Fonts.Bold, TextSize = 13, TextColor3 = Role.text, LayoutOrder = 2, ZIndex = 4,
+        })
+
+        local sides, strip, stripText, stripIcon, stripRight, stripFill, stripShield
+        if not own then
+            sides = create("Frame", { Position = UDim2.fromOffset(12, 58), Size = UDim2.new(1, -24, 0, 200), BackgroundTransparency = 1, ZIndex = 3 }, frame)
+            local half = math.floor((width - 24 - 8) / 2)
+            panel.Left = viewSide(panel, sides, 0, half)
+            panel.Right = viewSide(panel, sides, width - 24 - half, half)
+            local swap = create("Frame", {
+                AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 23), Size = UDim2.fromOffset(22, 22), BackgroundColor3 = Role.raised, BorderSizePixel = 0, ZIndex = 9,
+            }, sides)
+            corner(swap, UDim.new(1, 0))
+            stroke(swap, "bg", 3)
+            iconObject(swap, "repeat", {
+                AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(12, 12), Color = Role.accentText, ZIndex = 10,
+            })
+            strip = create("Frame", {
+                Position = UDim2.fromOffset(12, 266), Size = UDim2.new(1, -24, 0, 34), BackgroundColor3 = Role.surfaceHover, BorderSizePixel = 0, ClipsDescendants = true, ZIndex = 3,
+            }, frame)
+            corner(strip, UDim.new(0, 10))
+            stroke(strip, "stroke")
+            stripIcon = iconObject(strip, "hourglass", {
+                AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 11, 0.5, 0), Size = UDim2.fromOffset(15, 15), Color = Role.muted, ZIndex = 5,
+            })
+            stripText = label(strip, "", {
+                Position = UDim2.fromOffset(34, 0), Size = UDim2.new(1, -120, 1, 0), FontFace = Fonts.SemiBold, TextSize = 13, TextColor3 = Role.textSoft,
+                TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 5,
+            })
+            stripRight = label(strip, "", {
+                AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -11, 0, 0), Size = UDim2.new(0, 70, 1, 0), FontFace = Fonts.Bold, TextSize = 13, TextColor3 = Role.accentText,
+                TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 5,
+            })
+            stripShield = iconObject(strip, "shield-check", {
+                AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -11, 0.5, 0), Size = UDim2.fromOffset(16, 16), Color = Role.success, ZIndex = 5,
+            })
+            stripFill = create("Frame", {
+                AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(0, 0, 0, 2), BackgroundColor3 = Role.light, BorderSizePixel = 0, ZIndex = 5,
+            }, strip)
+            themedGradient(stripFill, { "fillBottom", "accent" }, {})
+        end
+
+        local talk = create("Frame", { BackgroundColor3 = Role.field, BackgroundTransparency = 0.15, BorderSizePixel = 0, ZIndex = 3 }, frame)
+        corner(talk, UDim.new(0, 12))
+        stroke(talk, "stroke")
+        local scroll = create("ScrollingFrame", {
+            Position = UDim2.fromOffset(2, 2), Size = UDim2.new(1, -4, 1, -4), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 3,
+            ScrollBarImageColor3 = Role.strokeStrong, ScrollBarImageTransparency = 0.1, AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(),
+            ScrollingDirection = Enum.ScrollingDirection.Y, ClipsDescendants = true, ZIndex = 4,
+        }, talk)
+        create("UIListLayout", { Padding = UDim.new(0, 5), SortOrder = Enum.SortOrder.LayoutOrder }, scroll)
+        padding(scroll, 10, 10, 9, 9)
+        local talkEmpty = label(talk, "", {
+            Size = UDim2.new(1, -24, 1, 0), FontFace = Fonts.Medium, TextSize = 13, TextColor3 = Role.dim, TextXAlignment = Enum.TextXAlignment.Center, TextWrapped = true, ZIndex = 5,
+        })
+        local notice = label(frame, "", {
+            AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(0, 24), AutomaticSize = Enum.AutomaticSize.X, BackgroundColor3 = Role.raised, BackgroundTransparency = 0,
+            FontFace = Fonts.SemiBold, TextSize = 12, TextColor3 = Role.warning, TextXAlignment = Enum.TextXAlignment.Center, Visible = false, ZIndex = 20,
+        })
+        corner(notice, UDim.new(1, 0))
+        padding(notice, 12, 12, 0, 0)
+        stroke(notice, "strokeStrong")
+
+        local reactions = type(options.Reactions) == "table" and options.Reactions or {}
+        local reactRow = create("Frame", { Size = UDim2.new(1, -24, 0, 34), BackgroundTransparency = 1, ZIndex = 3 }, frame)
+        local reactButtons, gap = {}, own and 3 or 5
+        for index, reaction in ipairs(reactions) do
+            local button = create("TextButton", {
+                Position = UDim2.new((index - 1) / #reactions, math.floor((index - 1) * gap / #reactions), 0, 0), Size = UDim2.new(1 / #reactions, -math.ceil(gap * (#reactions - 1) / #reactions), 1, 0),
+                BackgroundColor3 = Role.surfaceHover, BorderSizePixel = 0, AutoButtonColor = false, FontFace = reaction.Tone and Fonts.Bold or Fonts.Regular, TextSize = reaction.Tone and 16 or 18,
+                Text = tostring(reaction.Text or "?"), TextColor3 = Role.text, ZIndex = 4,
+            }, reactRow)
+            corner(button, UDim.new(0, 10))
+            stroke(button, "stroke")
+            if reaction.Tone then applyTone(button, "TextColor3", reaction.Tone, "text", true) end
+            local bounce = create("UIScale", { Scale = 1 }, button)
+            connect(link, button.MouseEnter, function() setRole(button, "BackgroundColor3", "raised") end)
+            connect(link, button.MouseLeave, function() setRole(button, "BackgroundColor3", "surfaceHover") end)
+            connect(link, button.Activated, function()
+                if panel.Closed or not panel.Open or os.clock() < panel.ReactUntil then return end
+                bounce.Scale = 0.8
+                tween(bounce, Theme.tweenSpring, { Scale = 1 })
+                safeCall(options.OnReact, index)
+            end)
+            reactButtons[index] = button
+        end
+        local composer = create("Frame", { Size = UDim2.new(1, -24, 0, 38), BackgroundTransparency = 1, ZIndex = 3 }, frame)
+        local field, box = inputField(link, composer, { Placeholder = options.Placeholder or "Say something...", TextSize = 14 }, UDim2.new(), UDim2.new(1, -46, 1, 0))
+        local sendButton = create("TextButton", {
+            AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, 0), Size = UDim2.fromOffset(38, 38), BackgroundColor3 = Role.light, BorderSizePixel = 0, AutoButtonColor = false,
+            FontFace = Fonts.Bold, TextSize = 13, TextColor3 = Role.onAccent, Text = "", ZIndex = 4,
+        }, composer)
+        corner(sendButton, UDim.new(0, 10))
+        themedGradient(sendButton, { "fillTop", "fillBottom" }, { Rotation = 90 })
+        local sendIcon = iconObject(sendButton, "send", {
+            AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(16, 16), Color = Role.onAccent, ZIndex = 5,
+        })
+        local off = create("Frame", { Size = UDim2.new(1, -24, 0, 38), BackgroundColor3 = Role.surfaceHover, BorderSizePixel = 0, Visible = false, ZIndex = 3 }, frame)
+        corner(off, UDim.new(0, 10))
+        iconObject(off, "bell-off", { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 12, 0.5, 0), Size = UDim2.fromOffset(15, 15), Color = Role.dim, ZIndex = 4 })
+        label(off, "Reactions and messages are off here", {
+            Position = UDim2.fromOffset(35, 0), Size = UDim2.new(1, -45, 1, 0), FontFace = Fonts.Medium, TextSize = 13, TextColor3 = Role.muted, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 4,
+        })
+
+        local floats = create("Frame", { Name = "Floats", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 30 }, frame)
+        local sheet = create("TextButton", {
+            Position = UDim2.fromOffset(0, 54), Size = UDim2.new(1, 0, 1, -54), BackgroundColor3 = Role.bg, BorderSizePixel = 0, AutoButtonColor = false, Text = "",
+            Visible = false, ZIndex = 40,
+        }, frame)
+        corner(sheet, UDim.new(0, 18))
+        local sheetTitle = sectionLabel(sheet, "Watching now", { Position = UDim2.fromOffset(18, 8), Size = UDim2.new(1, -36, 0, 22), TextSize = 12, ZIndex = 41 })
+        local sheetScroll = create("ScrollingFrame", {
+            Position = UDim2.fromOffset(6, 34), Size = UDim2.new(1, -10, 1, -44), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 3,
+            ScrollBarImageColor3 = Role.strokeStrong, AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(), ScrollingDirection = Enum.ScrollingDirection.Y, ZIndex = 41,
+        }, sheet)
+        create("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder }, sheetScroll)
+        padding(sheetScroll, 8, 10, 2, 8)
+
+        local function arrange(instant)
+            local bottom = height - 12
+            local open = panel.Live and panel.Open
+            local function put(object, goal)
+                if instant then
+                    for property, value in pairs(goal) do object[property] = value end
+                else
+                    tween(object, Theme.tweenMed, goal)
+                end
+            end
+            composer.Visible, reactRow.Visible = open, open and #reactions > 0
+            off.Visible = panel.Live and not panel.Open
+            if open then
+                bottom = bottom - 38
+                composer.Position = UDim2.fromOffset(12, bottom)
+                bottom = bottom - 8
+                if #reactions > 0 then
+                    bottom = bottom - 34
+                    reactRow.Position = UDim2.fromOffset(12, bottom)
+                    bottom = bottom - 8
+                end
+            elseif panel.Live then
+                bottom = bottom - 38
+                off.Position = UDim2.fromOffset(12, bottom)
+                bottom = bottom - 8
+            end
+            local talking = open or #panel.Lines > 0
+            talk.Visible = talking
+            if own then
+                put(talk, { Position = UDim2.fromOffset(12, 58), Size = UDim2.new(1, -24, 0, math.max(40, bottom - 58)) })
+            else
+                if talking then
+                    local room = M.Compact and 84 or 108
+                    bottom = bottom - room
+                    put(talk, { Position = UDim2.fromOffset(12, bottom), Size = UDim2.new(1, -24, 0, room) })
+                    bottom = bottom - 8
+                end
+                bottom = bottom - 34
+                put(strip, { Position = UDim2.fromOffset(12, bottom) })
+                bottom = bottom - 8
+                put(sides, { Size = UDim2.new(1, -24, 0, math.max(120, bottom - 58)) })
+            end
+            notice.Position = UDim2.new(0.5, 0, 0, height - (open and (#reactions > 0 and 102 or 60) or 60))
+            talkEmpty.Visible = #panel.Lines == 0
+            talkEmpty.Text = own and "Messages from the people watching show up here" or "Nobody has said anything yet"
+        end
+
+        local function toBottom()
+            if scroll.Parent then scroll.CanvasPosition = Vector2.new(0, math.max(0, scroll.AbsoluteCanvasSize.Y - scroll.AbsoluteWindowSize.Y)) end
+        end
+        connect(link, scroll:GetPropertyChangedSignal("AbsoluteCanvasSize"), toBottom)
+
+        function panel:SetTitle(text, detail)
+            title.Text = tostring(text or "")
+            if detail ~= nil then subtitle.Text = tostring(detail) end
+        end
+        function panel:Set(data)
+            if self.Closed then return end
+            local live = data.Live == true
+            local open = data.Open == true
+            local moved = self.Live ~= live or self.Open ~= open or not self.Settled
+            self.Live, self.Open, self.Data = live, open, data
+            local role = (live or data.Failed) and "danger" or "success"
+            setRole(mark, "BackgroundColor3", role)
+            setRole(markStroke, "Color", role)
+            setRole(markIcon, iconColorProperty(markIcon), role)
+            setIcon(markIcon, live and "eye" or data.Failed and "circle-x" or "circle-check")
+            pulse.Visible = live
+            whoButton.Visible = live
+            if self.Left then
+                self.Left:Paint(data.Left or {})
+                self.Right:Paint(data.Right or {})
+                stripShield.Visible = data.Verified == true
+                stripRight.Position = UDim2.new(1, data.Verified and -34 or -11, 0, 0)
+            end
+            if not live then sheet.Visible = false end
+            if moved then arrange(not self.Settled) end
+            self.Settled = true
+        end
+        function panel:SetStatus(text, tone, icon, share, detail)
+            if self.Closed or not strip then return end
+            text, detail = tostring(text or ""), tostring(detail or "")
+            if stripText.Text ~= text then stripText.Text = text end
+            if stripRight.Text ~= detail then stripRight.Text = detail end
+            if self.StatusTone ~= tone or self.StatusIcon ~= icon then
+                self.StatusTone, self.StatusIcon = tone, icon
+                applyTone(stripText, "TextColor3", tone, "textSoft", true)
+                applyTone(stripIcon, iconColorProperty(stripIcon), tone, "muted", true)
+                setIcon(stripIcon, icon or "hourglass")
+            end
+            self.Spinning = icon == "loader-circle"
+            if not self.Spinning then stripIcon.Rotation = 0 end
+            stripFill.Size = UDim2.new(math.clamp(tonumber(share) or 0, 0, 1), 0, 0, 2)
+        end
+        function panel:SetWatching(count)
+            if self.Closed then return end
+            count = math.max(0, math.floor(tonumber(count) or 0))
+            local changed = self.Watching ~= count
+            self.Watching = count
+            whoCount.Text = tostring(count)
+            setRole(whoIcon, iconColorProperty(whoIcon), count > 0 and "accentText" or "muted", true)
+            self:Whisper()
+            if changed and sheet.Visible then safeCall(options.OnWho) end
+        end
+        function panel:Whisper(text)
+            if not own then return end
+            self.WhisperToken = (self.WhisperToken or 0) + 1
+            local token, count = self.WhisperToken, self.Watching
+            local resting = count == 0 and "Nobody is watching" or count == 1 and "1 person is watching" or count .. " people are watching"
+            subtitle.Text = text or resting
+            setRole(subtitle, "TextColor3", text and "accentText" or "muted", true)
+            if not text then return end
+            task.delay(5, function()
+                if self.WhisperToken == token and not self.Closed then self:Whisper() end
+            end)
+        end
+        function panel:SetMini(mini)
+            if not own or self.Mini == mini or self.Closed then return end
+            self.Mini = mini
+            sheet.Visible = false
+            setIcon(foldIcon, mini and "plus" or "minus")
+            tween(frame, Theme.tweenMed, { Size = UDim2.fromOffset(width, mini and 54 or height) })
+        end
+        function panel:SetPeople(people, hidden, total)
+            if self.Closed then return end
+            for _, child in ipairs(sheetScroll:GetChildren()) do
+                if child:IsA("GuiObject") then child:Destroy() end
+            end
+            people, hidden = type(people) == "table" and people or {}, math.max(0, math.floor(tonumber(hidden) or 0))
+            total = math.max(#people + hidden, math.floor(tonumber(total) or 0))
+            sheetTitle.Text = total > 0 and "WATCHING NOW  ·  " .. total or "WATCHING NOW"
+            local function row(order, text, userId, ghost, dim)
+                local line = create("Frame", { Size = UDim2.new(1, 0, 0, 40), BackgroundTransparency = 1, LayoutOrder = order, ZIndex = 42 }, sheetScroll)
+                local face = facePicture(line, UDim2.new(0, 2, 0.5, -14), 28, 43)
+                face:Set(userId, ghost)
+                label(line, text, {
+                    Position = UDim2.fromOffset(40, 0), Size = UDim2.new(1, -46, 1, 0), FontFace = Fonts.SemiBold, TextSize = 14, TextColor3 = dim and Role.muted or Role.text,
+                    TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 43,
+                })
+            end
+            for index, person in ipairs(people) do row(index, tostring(person.Name or "Player"), person.UserId, false, false) end
+            if hidden > 0 then row(100000, hidden == 1 and "1 anonymous person" or hidden .. " anonymous people", nil, true, true) end
+            local rest = total - #people - hidden
+            if rest > 0 then row(100001, "and " .. rest .. " more", nil, false, true) end
+            if total == 0 then row(1, "Nobody is watching right now", nil, true, true) end
+        end
+        function panel:Problem(text)
+            if self.Closed then return end
+            self.NoticeToken = (self.NoticeToken or 0) + 1
+            local token = self.NoticeToken
+            notice.Text = tostring(text or "")
+            notice.Visible = notice.Text ~= ""
+            task.delay(2.6, function()
+                if self.NoticeToken == token and notice.Parent then notice.Visible = false end
+            end)
+        end
+        function panel:SetDraft(text)
+            if not self.Closed and box.Text == "" then box.Text = tostring(text or "") end
+        end
+        function panel:SetCooldown(kind, seconds)
+            local untilAt = os.clock() + math.max(0, tonumber(seconds) or 0)
+            if kind == "react" then self.ReactUntil = untilAt else self.SayUntil = untilAt end
+        end
+        function panel:AddMessage(message)
+            if self.Closed or type(message) ~= "table" then return end
+            self.LineOrder = (self.LineOrder or 0) + 1
+            local role = message.Host and "warning" or message.Mine and "accentText" or "textSoft"
+            local row = create("Frame", {
+                Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, LayoutOrder = self.LineOrder, ZIndex = 5,
+            }, scroll)
+            local text = label(row, string.format('<font color="#%s"><b>%s</b></font>  %s', colorHex(Theme[role]), escapeRichText(message.Name or "Player"), escapeRichText(message.Text or "")), {
+                Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, Position = UDim2.new(), FontFace = Fonts.Medium, TextSize = 13, TextColor3 = Role.text,
+                TextWrapped = true, RichText = true, TextYAlignment = Enum.TextYAlignment.Top, LineHeight = 1.05, ZIndex = 6,
+            })
+            local line = { Frame = row, Key = message.Key }
+            if type(options.OnMute) == "function" and not message.Mine and not message.Host then
+                local hit = create("TextButton", {
+                    Size = UDim2.fromScale(1, 1), BackgroundColor3 = Role.danger, BackgroundTransparency = 1, BorderSizePixel = 0, AutoButtonColor = false, Text = "", ZIndex = 7,
+                }, row)
+                corner(hit, UDim.new(0, 6))
+                local ask = overlay(hit, "Mute?", { Anchor = Vector2.new(1, 0.5), Position = UDim2.new(1, 0, 0.5, 0), ZIndex = 8, Inset = 8 })
+                setRole(ask, "TextColor3", "danger", true)
+                ask.BackgroundTransparency, ask.Visible = 0, false
+                local token = 0
+                hit.Activated:Connect(function()
+                    if ask.Visible then
+                        ask.Visible = false
+                        safeCall(options.OnMute, message.Key, message.Name)
+                        return
+                    end
+                    token = token + 1
+                    local current = token
+                    ask.Visible = true
+                    task.delay(3, function()
+                        if token == current and ask.Parent then ask.Visible = false end
+                    end)
+                end)
+            end
+            if self.Mini and message.Fresh then self:Whisper(tostring(message.Name or "Player") .. ": " .. tostring(message.Text or "")) end
+            table.insert(self.Lines, line)
+            if #self.Lines > 40 then table.remove(self.Lines, 1).Frame:Destroy() end
+            if #self.Lines == 1 then arrange(true) end
+            return text
+        end
+        function panel:SetMessages(messages)
+            for _, line in ipairs(self.Lines) do line.Frame:Destroy() end
+            self.Lines = {}
+            for _, message in ipairs(type(messages) == "table" and messages or {}) do self:AddMessage(message) end
+            arrange(true)
+        end
+        function panel:RemoveMessages(key)
+            for index = #self.Lines, 1, -1 do
+                if self.Lines[index].Key == key then table.remove(self.Lines, index).Frame:Destroy() end
+            end
+            arrange(true)
+        end
+        function panel:React(index, from)
+            local reaction = reactions[index]
+            if self.Closed or not reaction then return end
+            if self.Mini then
+                self:Whisper(tostring(from or "") .. " " .. tostring(reaction.Text or ""))
+                return
+            end
+            if #floats:GetChildren() >= 14 then return end
+            local place = math.clamp((index - 0.5) / #reactions + (math.random() - 0.5) * 0.1, 0.1, 0.9)
+            local start = own and 0.62 or 0.5
+            local holder = create("Frame", {
+                AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(place, start), Size = UDim2.fromOffset(92, 54), BackgroundTransparency = 1, ZIndex = 30,
+            }, floats)
+            local sign = label(holder, tostring(reaction.Text or ""), {
+                AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0), Size = UDim2.fromOffset(40, 36), FontFace = reaction.Tone and Fonts.Bold or Fonts.Regular, TextSize = 30,
+                TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 31,
+            })
+            if reaction.Tone then applyTone(sign, "TextColor3", reaction.Tone, "text", true) end
+            local by = overlay(holder, tostring(from or ""), { Anchor = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 37), ZIndex = 31, Inset = 6 })
+            by.Size, by.TextSize, by.Visible = UDim2.fromOffset(0, 15), 10, tostring(from or "") ~= ""
+            local pop = create("UIScale", { Scale = 0.3 }, holder)
+            tween(pop, Theme.tweenSpring, { Scale = 1 })
+            tween(holder, TweenInfo.new(2.4, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Position = UDim2.new(place, math.random(-16, 16), start, -150) })
+            task.delay(1.5, function()
+                if not holder.Parent then return end
+                tween(sign, TweenInfo.new(0.85), { TextTransparency = 1 })
+                tween(by, TweenInfo.new(0.85), { TextTransparency = 1, BackgroundTransparency = 1 })
+            end)
+            task.delay(2.45, function() holder:Destroy() end)
+        end
+        function panel:Close(silent)
+            if self.Closed then return end
+            self.Closed = true
+            closeScope(link)
+            if self.Left then
+                self.Left:Clear()
+                self.Right:Clear()
+            end
+            if window.TradePanel == self then window.TradePanel = nil end
+            if gui.Parent then gui:Destroy() end
+            if silent ~= true then safeCall(options.OnClose, self) end
+        end
+
+        local function submit()
+            if panel.Closed or not panel.Open or os.clock() < panel.SayUntil then return end
+            local text = box.Text
+            if not text:match("%S") then return end
+            if safeCall(options.OnSay, text) ~= false then box.Text = "" end
+        end
+        connect(link, box.FocusLost, function(enterPressed)
+            if enterPressed then submit() end
+        end)
+        connect(link, box:GetPropertyChangedSignal("Text"), function()
+            local limit = tonumber(options.MaxLength) or 90
+            local length = utf8.len(box.Text)
+            if length and length > limit then box.Text = string.sub(box.Text, 1, utf8.offset(box.Text, limit + 1) - 1) end
+        end)
+        connect(link, sendButton.Activated, submit)
+        connect(link, closeButton.Activated, function() panel:Close() end)
+        for _, button in ipairs({ closeButton, whoButton, foldButton }) do
+            connect(link, button.MouseEnter, function() tween(button, Theme.tweenFast, { BackgroundTransparency = 0 }) end)
+            connect(link, button.MouseLeave, function() tween(button, Theme.tweenFast, { BackgroundTransparency = 0.4 }) end)
+        end
+        if foldButton then
+            connect(link, foldButton.Activated, function()
+                panel:SetMini(not panel.Mini)
+                safeCall(options.OnMini, panel.Mini)
+            end)
+        end
+        connect(link, whoButton.Activated, function()
+            if panel.Mini then panel:SetMini(false) end
+            sheet.Visible = not sheet.Visible
+            if sheet.Visible then
+                panel:SetPeople(nil, 0, panel.Watching)
+                safeCall(options.OnWho)
+            end
+        end)
+        connect(link, sheet.Activated, function() sheet.Visible = false end)
+        connect(link, self.View.Scale:GetPropertyChangedSignal("Scale"), function()
+            panelScale.Scale = math.max(self.View.Scale.Scale, 0.01)
+        end)
+        local dragging, dragInput, dragStart, startPosition = false, nil, nil, nil
+        connect(link, header.InputBegan, function(input)
+            if input.UserInputType ~= Enum.UserInputType.MouseButton1 and input.UserInputType ~= Enum.UserInputType.Touch then return end
+            dragging, dragInput, dragStart, startPosition = true, input, input.Position, frame.Position
+        end)
+        connect(link, UserInputService.InputChanged, function(input)
+            if not dragging or not frame.Parent then return end
+            if input.UserInputType == Enum.UserInputType.Touch then
+                if dragInput and dragInput.UserInputType == Enum.UserInputType.Touch and input ~= dragInput then return end
+            elseif input.UserInputType ~= Enum.UserInputType.MouseMovement then
+                return
+            end
+            local delta = input.Position - dragStart
+            local now = viewportSize()
+            frame.Position = UDim2.fromOffset(
+                math.clamp(startPosition.X.Offset + delta.X, 0, math.max(0, now.X - frame.AbsoluteSize.X)),
+                math.clamp(startPosition.Y.Offset + delta.Y, 0, math.max(0, now.Y - frame.AbsoluteSize.Y)))
+        end)
+        connect(link, UserInputService.InputEnded, function(input)
+            if not dragging or input ~= dragInput and input.UserInputType ~= Enum.UserInputType.MouseButton1 then return end
+            dragging = false
+            safeCall(options.OnMoved, Vector2.new(frame.Position.X.Offset, frame.Position.Y.Offset))
+        end)
+        local elapsed, lookedAt = 0, 0
+        local function loadModels()
+            local loaded, index = 0, 1
+            repeat
+                local item = panel.Pending[index]
+                local done = item == nil or item.Slot.Destroyed
+                if item and not done and loaded < 3 then
+                    local y, top = item.Frame.AbsolutePosition.Y, item.Scroll.AbsolutePosition.Y
+                    if y + item.Frame.AbsoluteSize.Y > top - 60 and y < top + item.Scroll.AbsoluteSize.Y + 60 then
+                        loaded, done = loaded + 1, true
+                        task.spawn(safeCall, options.OnItemVisible, item.Slot)
+                    end
+                end
+                if done and item then table.remove(panel.Pending, index) else index = index + 1 end
+            until index > #panel.Pending
+        end
+        connect(link, RunService.Heartbeat, function(delta)
+            elapsed = elapsed + delta
+            if elapsed < 1 / 30 then return end
+            local step = elapsed
+            elapsed = 0
+            local now = os.clock()
+            if #panel.Pending > 0 and now - lookedAt >= 0.08 then
+                lookedAt = now
+                loadModels()
+            end
+            pulse.BackgroundTransparency = 0.3 + 0.3 * math.sin(now * 5)
+            if panel.Spinning then stripIcon.Rotation = (stripIcon.Rotation + step * 360) % 360 end
+            local left = panel.SayUntil - now
+            sendButton.Text = left > 0 and tostring(math.ceil(left)) or ""
+            sendIcon.Visible = left <= 0
+            sendButton.BackgroundTransparency = left > 0 and 0.45 or 0
+            local faded = now < panel.ReactUntil and 0.6 or 0
+            for _, button in ipairs(reactButtons) do button.TextTransparency = faded end
+        end)
+        self.TradePanel = panel
+        panel:SetWatching(0)
+        arrange(true)
+        return panel
     end
 end
 
