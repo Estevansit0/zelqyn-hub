@@ -1,4 +1,3 @@
---XD
 local cloneref = cloneref or function(object) return object end
 local getService = setmetatable({}, {
     __index = function(self, serviceName)
@@ -85,7 +84,7 @@ loadThemeValues(Themes.Lavender)
 
 local Library = {
     Name = "Zelqyn Hub",
-    Version = "51",
+    Version = "53",
     IsTouch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled,
     Active = nil,
     Theme = Theme,
@@ -4812,13 +4811,21 @@ do
             Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, Image = "", ScaleType = Enum.ScaleType.Crop, ZIndex = zIndex + 2,
         }, holder)
         corner(face.Image, UDim.new(1, 0))
-        function face:Set(userId, hidden)
+        function face:Set(userId, hidden, image)
             userId = tonumber(userId)
-            self.Image.Image = userId and string.format("rbxthumb://type=AvatarHeadShot&id=%d&w=100&h=100", math.floor(userId)) or ""
-            self.Glyph.Visible = userId == nil
+            local picture = type(image) == "string" and image or ""
+            if picture == "" and userId then picture = string.format("rbxthumb://type=AvatarHeadShot&id=%d&w=100&h=100", math.floor(userId)) end
+            self.Image.Image = picture
+            self.Glyph.Visible = picture == ""
             setIcon(self.Glyph, hidden and "ghost" or "user")
         end
         return face
+    end
+
+    local function fitText(window, target, value, room, largest, smallest)
+        local size = largest
+        while size > smallest and measureText(window, value, target.FontFace, size) > room do size = size - 1 end
+        target.Text, target.TextSize = value, size
     end
 
     local function sideState(side)
@@ -4856,7 +4863,7 @@ do
         }
     end
 
-    local function tradeSide(card, x, width, options)
+    local function tradeSide(window, card, x, width, options)
         local box = create("Frame", {
             Position = UDim2.new(0, x, 0, 9), Size = UDim2.fromOffset(width, 86), BackgroundColor3 = Role.field, BackgroundTransparency = 0.25, BorderSizePixel = 0, ZIndex = 7,
         }, card.Frame)
@@ -4885,9 +4892,11 @@ do
         function side:Paint(data)
             data = type(data) == "table" and data or {}
             local item = type(data.Item) == "table" and data.Item or nil
-            self.Face:Set(data.UserId, data.Hidden)
-            self.Name.Text = tostring(data.Name or "Player")
+            self.Face:Set(data.UserId, data.Hidden, data.Image)
             self.Check.Visible = data.Ready == true or data.Confirmed == true
+            local cut = self.Check.Visible and 54 or 40
+            self.Name.Size = UDim2.new(1, -cut, 0, 18)
+            fitText(window, self.Name, tostring(data.Name or "Player"), width - cut, 12, 8)
             setRole(self.Outline, "Color", (data.Ready or data.Confirmed) and "success" or "stroke", true)
             self.Outline.Transparency = (data.Ready or data.Confirmed) and 0.55 or 0
             self.Empty.Visible = item == nil
@@ -4976,8 +4985,8 @@ do
             function card:Build()
                 if self.Built or self.Destroyed then return end
                 self.Built = true
-                self.Left = tradeSide(self, 9, sideWidth, options)
-                self.Right = tradeSide(self, cardWidth - 9 - sideWidth, sideWidth, options)
+                self.Left = tradeSide(window, self, 9, sideWidth, options)
+                self.Right = tradeSide(window, self, cardWidth - 9 - sideWidth, sideWidth, options)
                 local swap = create("Frame", {
                     AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0, math.floor(cardWidth / 2), 0, 52), Size = UDim2.fromOffset(24, 24), BackgroundColor3 = Role.raised,
                     BorderSizePixel = 0, ZIndex = 16,
@@ -5092,7 +5101,7 @@ do
         return control
     end
 
-    local function viewSide(panel, parent, x, width)
+    local function viewSide(window, panel, parent, x, width)
         local box = create("Frame", {
             Position = UDim2.fromOffset(x, 0), Size = UDim2.new(0, width, 1, 0), BackgroundColor3 = Role.field, BackgroundTransparency = 0.15, BorderSizePixel = 0, ZIndex = 4,
         }, parent)
@@ -5179,8 +5188,8 @@ do
         function side:Paint(data)
             local items = type(data.Items) == "table" and data.Items or {}
             local text, role = sideState(data)
-            self.Face:Set(data.UserId, data.Hidden)
-            self.Name.Text = tostring(data.Name or "Player")
+            self.Face:Set(data.UserId, data.Hidden, data.Image)
+            fitText(window, self.Name, tostring(data.Name or "Player"), width - 62, 13, 9)
             self.State.Text = data.Failed and "Not traded" or data.Done and "Gave" or text
             setRole(self.State, "TextColor3", data.Failed and "muted" or data.Done and "success" or role, true)
             local ready = not data.Failed and (data.Ready == true or data.Confirmed == true or data.Done == true)
@@ -5317,8 +5326,8 @@ do
         if not own then
             sides = create("Frame", { Position = UDim2.fromOffset(12, 58), Size = UDim2.new(1, -24, 0, 200), BackgroundTransparency = 1, ZIndex = 3 }, frame)
             local half = math.floor((width - 24 - 8) / 2)
-            panel.Left = viewSide(panel, sides, 0, half)
-            panel.Right = viewSide(panel, sides, width - 24 - half, half)
+            panel.Left = viewSide(window, panel, sides, 0, half)
+            panel.Right = viewSide(window, panel, sides, width - 24 - half, half)
             local swap = create("Frame", {
                 AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 23), Size = UDim2.fromOffset(22, 22), BackgroundColor3 = Role.raised, BorderSizePixel = 0, ZIndex = 9,
             }, sides)
@@ -5482,7 +5491,7 @@ do
 
         function panel:SetTitle(text, detail)
             title.Text = tostring(text or "")
-            if detail ~= nil then subtitle.Text = tostring(detail) end
+            if detail ~= nil then fitText(window, subtitle, tostring(detail), width - (own and 190 or 164), 12, 9) end
         end
         function panel:Set(data)
             if self.Closed then return end
@@ -5559,16 +5568,16 @@ do
             people, hidden = type(people) == "table" and people or {}, math.max(0, math.floor(tonumber(hidden) or 0))
             total = math.max(#people + hidden, math.floor(tonumber(total) or 0))
             sheetTitle.Text = total > 0 and "WATCHING NOW  ·  " .. total or "WATCHING NOW"
-            local function row(order, text, userId, ghost, dim)
+            local function row(order, text, userId, ghost, dim, image)
                 local line = create("Frame", { Size = UDim2.new(1, 0, 0, 40), BackgroundTransparency = 1, LayoutOrder = order, ZIndex = 42 }, sheetScroll)
                 local face = facePicture(line, UDim2.new(0, 2, 0.5, -14), 28, 43)
-                face:Set(userId, ghost)
+                face:Set(userId, ghost, image)
                 label(line, text, {
                     Position = UDim2.fromOffset(40, 0), Size = UDim2.new(1, -46, 1, 0), FontFace = Fonts.SemiBold, TextSize = 14, TextColor3 = dim and Role.muted or Role.text,
                     TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 43,
                 })
             end
-            for index, person in ipairs(people) do row(index, tostring(person.Name or "Player"), person.UserId, false, false) end
+            for index, person in ipairs(people) do row(index, tostring(person.Name or "Player"), person.UserId, false, false, person.Image) end
             if hidden > 0 then row(100000, hidden == 1 and "1 anonymous person" or hidden .. " anonymous people", nil, true, true) end
             local rest = total - #people - hidden
             if rest > 0 then row(100001, "and " .. rest .. " more", nil, false, true) end
