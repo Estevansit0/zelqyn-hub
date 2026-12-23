@@ -1,3 +1,4 @@
+--XD
 local cloneref = cloneref or function(object) return object end
 local getService = setmetatable({}, {
     __index = function(self, serviceName)
@@ -4890,6 +4891,7 @@ do
             setRole(self.Outline, "Color", (data.Ready or data.Confirmed) and "success" or "stroke", true)
             self.Outline.Transparency = (data.Ready or data.Confirmed) and 0.55 or 0
             self.Empty.Visible = item == nil
+            self.Empty.Text = data.Done and "Nothing" or "Nothing added yet"
             self.Item.Visible, self.Total.Visible = item ~= nil, item ~= nil
             local mark = item and table.concat({ tostring(item.Key), tostring(item.Mutation), tostring(item.Image) }, "|") or nil
             if self.Mark ~= mark then
