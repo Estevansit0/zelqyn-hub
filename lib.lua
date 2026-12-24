@@ -1,3 +1,4 @@
+--XD123
 local cloneref = cloneref or function(object) return object end
 local getService = setmetatable({}, {
     __index = function(self, serviceName)
@@ -84,7 +85,7 @@ loadThemeValues(Themes.Lavender)
 
 local Library = {
     Name = "Zelqyn Hub",
-    Version = "52",
+    Version = "54",
     IsTouch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled,
     Active = nil,
     Theme = Theme,
@@ -2137,9 +2138,10 @@ function Section:Dropdown(options)
     local window = self.Window
     local M = window.M
     local items = {}
-    local swatches = #(options.Options or {}) > 0
+    local multi = options.Multi == true
+    local swatches = not multi and #(options.Options or {}) > 0
     for _, choice in ipairs(options.Options or {}) do
-        items[#items + 1] = type(choice) == "table" and { Text = tostring(choice.Text or choice.Value), Value = choice.Value }
+        items[#items + 1] = type(choice) == "table" and { Text = tostring(choice.Text or choice.Value), Value = choice.Value, Detail = choice.Detail }
             or { Text = tostring(choice), Value = choice }
         if not Themes[items[#items].Value] then swatches = false end
     end
@@ -2175,7 +2177,24 @@ function Section:Dropdown(options)
     local control = elementBase(entry, item)
     control.Open = false
     local optionButtons, revision = {}, 0
+    local function chosen(value)
+        if not multi then return value == control.Value end
+        return table.find(control.Value, value) ~= nil
+    end
+    local function known(values)
+        local list = {}
+        for _, choice in ipairs(items) do
+            if type(values) == "table" and table.find(values, choice.Value) then list[#list + 1] = choice.Value end
+        end
+        return list
+    end
     local function display(value)
+        if multi then
+            if #value == 0 then return tostring(options.Empty or "None") end
+            if #value == #items and #value > 1 then return "All" end
+            if #value > 1 then return #value .. " selected" end
+            value = value[1]
+        end
         for _, choice in ipairs(items) do
             if choice.Value == value then return choice.Text end
         end
@@ -2205,7 +2224,7 @@ function Section:Dropdown(options)
         if ring then tween(ring, Theme.tweenFast, { Transparency = self.Open and 0.78 or 1 }) end
         for index, choice in ipairs(items) do
             local button = optionButtons[index]
-            local selected = choice.Value == self.Value
+            local selected = chosen(choice.Value)
             button.Frame.BackgroundTransparency = selected and 0 or 1
             setRole(button.Frame, "BackgroundColor3", "raised", true)
             setRole(button.Label, "TextColor3", selected and "text" or "textSoft", true)
@@ -2213,12 +2232,20 @@ function Section:Dropdown(options)
         end
     end
     function control:Set(value, fire)
-        self.Value = value
-        self:SetOpen(false)
-        if fire then safeCall(options.Callback, value) end
+        self.Value = multi and known(value) or value
+        self:SetOpen(multi and self.Open)
+        if fire then safeCall(options.Callback, multi and table.clone(self.Value) or value) end
     end
-    function control:Get() return self.Value end
+    function control:Get() return multi and table.clone(self.Value) or self.Value end
+    local function pick(value)
+        if not multi then return control:Set(value, true) end
+        local values = table.clone(control.Value)
+        local position = table.find(values, value)
+        if position then table.remove(values, position) else values[#values + 1] = value end
+        control:Set(values, true)
+    end
     for index, choice in ipairs(items) do
+        local detailWidth = choice.Detail and 96 or 0
         local button = create("TextButton", {
             Position = UDim2.new(0, 4, 0, 4 + (index - 1) * rowHeight), Size = UDim2.new(1, -8, 0, rowHeight), BackgroundColor3 = Role.raised,
             BackgroundTransparency = 1, BorderSizePixel = 0, AutoButtonColor = false, Text = "", LayoutOrder = index, ZIndex = 7,
@@ -2226,27 +2253,37 @@ function Section:Dropdown(options)
         corner(button, UDim.new(0, 8))
         if swatches then themeSwatch(button, choice.Value, UDim2.new(0, 12, 0.5, 0), 8) end
         local text = label(button, choice.Text, {
-            Position = UDim2.new(0, textX, 0, 0), Size = UDim2.new(1, -(textX + 32), 1, 0), FontFace = Fonts.Medium, TextSize = 14,
+            Position = UDim2.new(0, textX, 0, 0), Size = UDim2.new(1, -(textX + 32 + detailWidth), 1, 0), FontFace = Fonts.Medium, TextSize = 14,
             TextColor3 = Role.textSoft, ZIndex = 8,
         })
+        if choice.Detail then
+            label(button, tostring(choice.Detail), {
+                AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -36, 0, 0), Size = UDim2.new(0, detailWidth, 1, 0), FontFace = Fonts.Medium,
+                TextSize = 13, TextColor3 = Role.muted, TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 8,
+            })
+        end
         local check = iconObject(button, "check", {
             AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -12, 0.5, 0), Size = UDim2.fromOffset(15, 15),
             Color = Role.accent, ZIndex = 8,
         })
         optionButtons[index] = { Frame = button, Label = text, Check = check }
-        connect(window, button.Activated, function() control:Set(choice.Value, true) end)
+        connect(window, button.Activated, function() pick(choice.Value) end)
         connect(window, button.MouseEnter, function()
-            if choice.Value ~= control.Value then tween(button, Theme.tweenFast, { BackgroundTransparency = 0.5 }) end
+            if not chosen(choice.Value) then tween(button, Theme.tweenFast, { BackgroundTransparency = 0.5 }) end
         end)
         connect(window, button.MouseLeave, function()
-            if choice.Value ~= control.Value then tween(button, Theme.tweenFast, { BackgroundTransparency = 1 }) end
+            if not chosen(choice.Value) then tween(button, Theme.tweenFast, { BackgroundTransparency = 1 }) end
         end)
     end
     connect(window, head.Activated, function() control:SetOpen(not control.Open) end)
     connect(window, head.MouseEnter, function() setRole(head, "BackgroundColor3", "fieldHover") end)
     connect(window, head.MouseLeave, function() setRole(head, "BackgroundColor3", "field") end)
     table.insert(window.Dropdowns, control)
-    control.Value = options.Value ~= nil and options.Value or (items[1] and items[1].Value)
+    if multi then
+        control.Value = known(options.Value)
+    else
+        control.Value = options.Value ~= nil and options.Value or (items[1] and items[1].Value)
+    end
     control:SetOpen(false)
     return control
 end
