@@ -1,4 +1,3 @@
---XD123
 local cloneref = cloneref or function(object) return object end
 local getService = setmetatable({}, {
     __index = function(self, serviceName)
@@ -85,7 +84,7 @@ loadThemeValues(Themes.Lavender)
 
 local Library = {
     Name = "Zelqyn Hub",
-    Version = "54",
+    Version = "55",
     IsTouch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled,
     Active = nil,
     Theme = Theme,
@@ -2831,6 +2830,13 @@ local ChatEmojis = {
 }
 Library.ChatEmojis = ChatEmojis
 
+local function chatDay(seconds)
+    local day = os.date("%Y-%m-%d", seconds)
+    if day == os.date("%Y-%m-%d") then return day, "Today" end
+    if day == os.date("%Y-%m-%d", os.time() - 86400) then return day, "Yesterday" end
+    return day, os.date("%B %d", seconds)
+end
+
 local function buildChat(window, host, props)
     local M = window.M
     local connections = {}
@@ -2842,18 +2848,31 @@ local function buildChat(window, host, props)
     local top, height = props.Top or 34, props.Height or 220
     local peopleHeight = props.People and 76 or 0
     local listTop = top + peopleHeight
+    local replyRoom = 0
+    local inputTop = listTop + height + 2
     local avatarsOn = props.Avatars ~= false
+    local menu = type(props.Menu) == "table" and props.Menu or {}
     local avatarAssets, avatarLabels = {}, {}
-    local function avatarCircle(parent, key, name, size, extra)
-        local values = { Size = UDim2.fromOffset(size, size), BackgroundColor3 = Role.raised, BorderSizePixel = 0, ZIndex = 7 }
-        for property, value in pairs(extra or {}) do values[property] = value end
-        local holder = create("Frame", values, parent)
-        corner(holder, UDim.new(1, 0))
+    local function forgetImages(key)
+        local alive = {}
+        for _, image in ipairs(avatarLabels[key] or {}) do
+            if image.Parent then table.insert(alive, image) end
+        end
+        avatarLabels[key] = #alive > 0 and alive or nil
+    end
+    local function avatarCircle(parent, key, name, size, extra, onTap)
         local letter = string.match(tostring(name or ""), "%w") or "?"
-        label(holder, string.upper(letter), {
-            Size = UDim2.fromScale(1, 1), Position = UDim2.new(), FontFace = Fonts.Bold, TextSize = math.floor(size * 0.45),
-            TextColor3 = Role.textSoft, TextXAlignment = Enum.TextXAlignment.Center, ZIndex = values.ZIndex + 1,
-        })
+        local values = {
+            Size = UDim2.fromOffset(size, size), BackgroundColor3 = Role.raised, BorderSizePixel = 0, FontFace = Fonts.Bold, Text = string.upper(letter),
+            TextSize = math.floor(size * 0.45), TextColor3 = Role.textSoft, TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 7,
+        }
+        for property, value in pairs(extra or {}) do values[property] = value end
+        local holder = create(onTap and "TextButton" or "TextLabel", values, parent)
+        corner(holder, UDim.new(1, 0))
+        if onTap then
+            holder.AutoButtonColor = false
+            holder.Activated:Connect(onTap)
+        end
         local image = create("ImageLabel", {
             Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, Image = "", ScaleType = Enum.ScaleType.Crop,
             ZIndex = values.ZIndex + 2,
@@ -2900,13 +2919,12 @@ local function buildChat(window, host, props)
         AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(), ScrollingDirection = Enum.ScrollingDirection.Y,
         ClipsDescendants = true, ZIndex = 5,
     }, host)
-    create("UIListLayout", { Padding = UDim.new(0, 12), SortOrder = Enum.SortOrder.LayoutOrder }, scroll)
-    padding(scroll, 12, 12, 12, 12)
+    create("UIListLayout", { Padding = UDim.new(0, 4), SortOrder = Enum.SortOrder.LayoutOrder }, scroll)
+    padding(scroll, 12, 12, 6, 12)
     local empty = label(scroll, tostring(props.Empty or "No messages yet. Say hi!"), {
-        Size = UDim2.new(1, 0, 0, 36), Position = UDim2.new(), TextSize = 14, TextColor3 = Role.dim,
+        Size = UDim2.new(1, 0, 0, 44), Position = UDim2.new(), TextSize = 14, TextColor3 = Role.dim, TextWrapped = true,
         TextXAlignment = Enum.TextXAlignment.Center, LayoutOrder = 0, ZIndex = 6,
     })
-    local inputTop = listTop + height + 2
     local composer = create("Frame", {
         Position = UDim2.new(0, 10, 0, inputTop), Size = UDim2.new(1, -20, 0, M.Field), BackgroundTransparency = 1, ZIndex = 6,
     }, host)
@@ -2915,6 +2933,11 @@ local function buildChat(window, host, props)
     }, UDim2.new(), UDim2.new(1, -(M.Field + 8), 0, M.Field))
     box.Position, box.Size = UDim2.new(0, 40, 0, 0), UDim2.new(1, -52, 1, 0)
     box.ClearTextOnFocus = false
+    local limit = props.MaxLength or 200
+    local left = label(field, "", {
+        AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -9, 0.5, 0), Size = UDim2.fromOffset(28, 16), FontFace = Fonts.Medium, TextSize = 11,
+        TextColor3 = Role.muted, TextXAlignment = Enum.TextXAlignment.Right, Visible = false, ZIndex = 9,
+    })
     local emojiButton = create("TextButton", {
         AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 5, 0.5, 0), Size = UDim2.fromOffset(M.Field - 10, M.Field - 10),
         BackgroundColor3 = Role.raised, BackgroundTransparency = 1, BorderSizePixel = 0, AutoButtonColor = false, Text = "😀", TextSize = 16,
@@ -2931,28 +2954,33 @@ local function buildChat(window, host, props)
     iconObject(sendButton, "send", {
         AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(17, 17), Color = Role.onAccent, ZIndex = 7,
     })
-    local pickerColumns = 6
-    local picker = create("Frame", {
-        AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 10, 0, inputTop - 8),
-        Size = UDim2.fromOffset(pickerColumns * 34 + 12, math.ceil(#ChatEmojis / pickerColumns) * 34 + 12),
-        BackgroundColor3 = Role.surfaceHover, BorderSizePixel = 0, Active = true, Visible = false, ZIndex = 30,
-    }, host)
-    corner(picker, UDim.new(0, 14))
-    edge(picker, "strokeStrong", "stroke")
-    shadow(picker, { Blur = 26, Y = 10, Spread = -4, Transparency = 0.45 })
-    padding(picker, 7, 7, 7, 7)
-    create("UIGridLayout", { CellSize = UDim2.fromOffset(32, 32), CellPadding = UDim2.fromOffset(2, 2), SortOrder = Enum.SortOrder.LayoutOrder }, picker)
-    for index, emoji in ipairs(ChatEmojis) do
-        local pick = create("TextButton", {
-            BackgroundColor3 = Role.raised, BackgroundTransparency = 1, BorderSizePixel = 0, AutoButtonColor = false,
-            Text = emoji, TextSize = 18, FontFace = Fonts.Regular, LayoutOrder = index, ZIndex = 31,
-        }, picker)
-        corner(pick, UDim.new(0, 9))
-        link(pick.MouseEnter, function() tween(pick, Theme.tweenFast, { BackgroundTransparency = 0 }) end)
-        link(pick.MouseLeave, function() tween(pick, Theme.tweenFast, { BackgroundTransparency = 1 }) end)
-        link(pick.Activated, function()
-            if #box.Text + #emoji <= (props.MaxLength or 200) then box.Text = box.Text .. emoji end
-        end)
+    local pickerColumns, picker = 6, nil
+    local function openPicker()
+        if not picker then
+            picker = create("Frame", {
+                AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 10, 0, inputTop - replyRoom - 8),
+                Size = UDim2.fromOffset(pickerColumns * 34 + 12, math.ceil(#ChatEmojis / pickerColumns) * 34 + 12),
+                BackgroundColor3 = Role.surfaceHover, BorderSizePixel = 0, Active = true, Visible = false, ZIndex = 30,
+            }, host)
+            corner(picker, UDim.new(0, 14))
+            edge(picker, "strokeStrong", "stroke")
+            shadow(picker, { Blur = 26, Y = 10, Spread = -4, Transparency = 0.45 })
+            padding(picker, 7, 7, 7, 7)
+            create("UIGridLayout", { CellSize = UDim2.fromOffset(32, 32), CellPadding = UDim2.fromOffset(2, 2), SortOrder = Enum.SortOrder.LayoutOrder }, picker)
+            for index, emoji in ipairs(ChatEmojis) do
+                local pick = create("TextButton", {
+                    BackgroundColor3 = Role.raised, BackgroundTransparency = 1, BorderSizePixel = 0, AutoButtonColor = false,
+                    Text = emoji, TextSize = 18, FontFace = Fonts.Regular, LayoutOrder = index, ZIndex = 31,
+                }, picker)
+                corner(pick, UDim.new(0, 9))
+                pick.MouseEnter:Connect(function() tween(pick, Theme.tweenFast, { BackgroundTransparency = 0 }) end)
+                pick.MouseLeave:Connect(function() tween(pick, Theme.tweenFast, { BackgroundTransparency = 1 }) end)
+                pick.Activated:Connect(function()
+                    if #box.Text + #emoji <= limit then box.Text = box.Text .. emoji end
+                end)
+            end
+        end
+        picker.Visible = not picker.Visible
     end
     local lock = create("Frame", {
         Position = UDim2.new(0, 10, 0, top + 6), Size = UDim2.new(1, -20, 0, peopleHeight + height - 4 + M.Field), BackgroundColor3 = Role.field,
@@ -2976,9 +3004,9 @@ local function buildChat(window, host, props)
         TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 41,
     })
     local control = {
-        Lines = {}, Max = props.Max or 80, TextBox = box, Scroll = scroll, Animations = {}, Locked = false, Connections = connections,
+        Rows = {}, ById = {}, Max = props.Max or 80, TextBox = box, Scroll = scroll, Animations = {}, Locked = false, Connections = connections, Missed = 0,
     }
-    local order, stick = 0, true
+    local order, stick, lastDay = 0, true, nil
     local function maxScroll()
         return math.max(0, scroll.AbsoluteCanvasSize.Y - scroll.AbsoluteWindowSize.Y)
     end
@@ -2989,8 +3017,172 @@ local function buildChat(window, host, props)
         local width = sendButton.AbsoluteSize.X
         return width > 0 and width / M.Field or 1
     end
+
+    local latest, latestText
+    local function paintLatest()
+        local away = maxScroll() - scroll.CanvasPosition.Y
+        local shown = not stick and not control.Locked and (control.Missed > 0 or away > 260 * effectiveScale())
+        if stick then control.Missed = 0 end
+        if not latest then
+            if not shown then return end
+            latest = create("Frame", {
+                AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 0, inputTop - replyRoom - 8), Size = UDim2.fromOffset(140, 27),
+                BackgroundColor3 = Role.light, BorderSizePixel = 0, Active = true, ZIndex = 22,
+            }, host)
+            corner(latest, UDim.new(1, 0))
+            themedGradient(latest, { "fillTop", "fillBottom" }, { Rotation = 90 })
+            shadow(latest, { Blur = 16, Y = 5, Spread = -3, Transparency = 0.5 })
+            latestText = create("TextButton", {
+                Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, AutoButtonColor = false, FontFace = Fonts.Bold, TextSize = 12, TextColor3 = Role.onAccent,
+                Text = "", ZIndex = 23,
+            }, latest)
+            link(latestText.Activated, function() control:ScrollToBottom() end)
+        end
+        latest.Visible = shown
+        if not shown then return end
+        local text = control.Missed > 0 and (control.Missed == 1 and "1 new message" or control.Missed .. " new messages") or "Go to the latest"
+        if latestText.Text ~= text then
+            latestText.Text = text
+            latest.Size = UDim2.fromOffset(math.ceil(measureText(window, text, Fonts.Bold, 12)) + 28, 27)
+        end
+    end
+
+    local tools, toolButtons, toolsFor, toolsOver, toolsArmed, hovered = nil, {}, nil, false, nil, nil
+    local function hideTools()
+        toolsFor, toolsArmed = nil, nil
+        if tools then tools.Visible = false end
+    end
+    local function paintTools()
+        for _, item in ipairs(menu) do
+            local button, armed = toolButtons[item.Id], toolsArmed == item.Id
+            local allowed = true
+            if props.Can and toolsFor then allowed = safeCall(props.Can, toolsFor.Message, item.Id) ~= false end
+            button.Frame.Visible = allowed
+            button.Frame.Text = armed and tostring(item.Confirm) or item.Title and tostring(item.Title) or ""
+            local wide = armed or item.Title ~= nil
+            button.Frame.AutomaticSize = wide and Enum.AutomaticSize.X or Enum.AutomaticSize.None
+            button.Frame.Size = UDim2.fromOffset(wide and 0 or 28, 24)
+            if button.Icon then button.Icon.Visible = not armed end
+            setRole(button.Frame, "BackgroundColor3", armed and "danger" or "raised", true)
+            setRole(button.Frame, "TextColor3", armed and "light" or "textSoft", true)
+            button.Frame.BackgroundTransparency = armed and 0 or 1
+        end
+    end
+    local function useTool(item)
+        local handle = toolsFor
+        if not handle then return end
+        if item.Confirm and toolsArmed ~= item.Id then
+            toolsArmed = item.Id
+            paintTools()
+            task.delay(3, function()
+                if toolsFor == handle and toolsArmed == item.Id then
+                    toolsArmed = nil
+                    paintTools()
+                end
+            end)
+            return
+        end
+        hideTools()
+        if item.Id == "reply" then
+            control:SetReply(handle.Message)
+            if not M.Compact then box:CaptureFocus() end
+        end
+        safeCall(props.OnAction, handle.Message, item.Id, handle)
+    end
+    local function buildTools()
+        tools = create("Frame", {
+            AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(0, 30), AutomaticSize = Enum.AutomaticSize.X, BackgroundColor3 = Role.surfaceHover,
+            BorderSizePixel = 0, Active = true, Visible = false, ZIndex = 25,
+        }, host)
+        corner(tools, UDim.new(0, 10))
+        edge(tools, "strokeStrong", "stroke")
+        shadow(tools, { Blur = 16, Y = 5, Spread = -3, Transparency = 0.5 })
+        padding(tools, 3, 3, 3, 3)
+        create("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 2), SortOrder = Enum.SortOrder.LayoutOrder }, tools)
+        for index, item in ipairs(menu) do
+            local button = create("TextButton", {
+                Size = UDim2.fromOffset(0, 24), AutomaticSize = Enum.AutomaticSize.X, BackgroundColor3 = Role.raised, BackgroundTransparency = 1, BorderSizePixel = 0,
+                AutoButtonColor = false, FontFace = Fonts.SemiBold, TextSize = 12, TextColor3 = Role.textSoft, Text = "", LayoutOrder = index, ZIndex = 26,
+            }, tools)
+            corner(button, UDim.new(0, 8))
+            padding(button, 9, 9, 0, 0)
+            local symbol = item.Icon and iconObject(button, item.Icon, {
+                AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(14, 14), Color = Role[item.Danger and "danger" or "textSoft"], ZIndex = 27,
+            }) or nil
+            toolButtons[item.Id] = { Frame = button, Icon = symbol }
+            link(button.Activated, function() useTool(item) end)
+            link(button.MouseEnter, function()
+                if toolsArmed ~= item.Id then tween(button, Theme.tweenFast, { BackgroundTransparency = 0 }) end
+            end)
+            link(button.MouseLeave, function()
+                if toolsArmed ~= item.Id then tween(button, Theme.tweenFast, { BackgroundTransparency = 1 }) end
+            end)
+        end
+        link(tools.MouseEnter, function() toolsOver = true end)
+        link(tools.MouseLeave, function()
+            toolsOver = false
+            task.delay(0.15, function()
+                if not toolsOver and toolsFor and hovered ~= toolsFor then hideTools() end
+            end)
+        end)
+    end
+    local function showTools(handle)
+        if #menu == 0 or control.Locked or handle.State then return end
+        if not tools then buildTools() end
+        toolsFor, toolsArmed = handle, nil
+        paintTools()
+        local any = false
+        for _, button in pairs(toolButtons) do any = any or button.Frame.Visible end
+        if not any then
+            hideTools()
+            return
+        end
+        local y = (handle.Frame.AbsolutePosition.Y - host.AbsolutePosition.Y) / effectiveScale() + (handle.First and 6 or -16)
+        tools.Position = UDim2.new(1, -16, 0, math.clamp(y, listTop + 3, math.max(listTop + 3, listTop + height - replyRoom - 34)))
+        tools.Visible = true
+    end
+
+    local replyBar, replyText
+    local function layout()
+        inputTop = listTop + height + 2
+        scroll.Size = UDim2.new(1, -8, 0, math.max(40, height - replyRoom))
+        composer.Position = UDim2.new(0, 10, 0, inputTop)
+        lock.Size = UDim2.new(1, -20, 0, peopleHeight + height - 4 + M.Field)
+        if picker then picker.Position = UDim2.new(0, 10, 0, inputTop - replyRoom - 8) end
+        if latest then latest.Position = UDim2.new(0.5, 0, 0, inputTop - replyRoom - 8) end
+        if replyBar then replyBar.Position = UDim2.new(0, 10, 0, inputTop - replyRoom) end
+        if control.Suggest then control.Suggest.Frame.Position = UDim2.new(0, 10, 0, inputTop - replyRoom - 6) end
+    end
+    function control:SetReply(message)
+        self.Reply = type(message) == "table" and message or nil
+        if self.Reply and not replyBar then
+            replyBar = create("Frame", { Size = UDim2.new(1, -20, 0, 30), BackgroundColor3 = Role.surfaceHover, BorderSizePixel = 0, ZIndex = 21 }, host)
+            corner(replyBar, UDim.new(0, 9))
+            create("Frame", { Position = UDim2.fromOffset(9, 7), Size = UDim2.new(0, 2, 1, -14), BackgroundColor3 = Role.accent, BorderSizePixel = 0, ZIndex = 22 }, replyBar)
+            replyText = label(replyBar, "", {
+                Position = UDim2.fromOffset(18, 0), Size = UDim2.new(1, -52, 1, 0), TextSize = 12, TextColor3 = Role.textSoft, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 22,
+            })
+            local stop = create("TextButton", {
+                AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -3, 0.5, 0), Size = UDim2.fromOffset(28, 26), BackgroundTransparency = 1, BorderSizePixel = 0,
+                AutoButtonColor = false, Text = "", ZIndex = 22,
+            }, replyBar)
+            iconObject(stop, "x", {
+                AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(12, 12), Color = Role.muted, ZIndex = 23,
+            })
+            link(stop.Activated, function() control:SetReply(nil) end)
+        end
+        replyRoom = self.Reply and 35 or 0
+        if replyBar then
+            replyBar.Visible = self.Reply ~= nil
+            if self.Reply then replyText.Text = tostring(self.Reply.Name or "User") .. ":  " .. string.gsub(tostring(self.Reply.Text or ""), "%s+", " ") end
+        end
+        layout()
+    end
+
     link(scroll:GetPropertyChangedSignal("CanvasPosition"), function()
         stick = scroll.CanvasPosition.Y >= maxScroll() - 24 * effectiveScale()
+        if toolsFor then hideTools() end
+        paintLatest()
     end)
     link(scroll:GetPropertyChangedSignal("AbsoluteCanvasSize"), function()
         if stick then toBottom() end
@@ -3028,43 +3220,116 @@ local function buildChat(window, host, props)
         local fit = math.min(maxWidth / math.max(width, 1), 160 / math.max(height, 1), 1.5)
         return UDim2.fromOffset(math.max(24, math.floor(width * fit)), math.max(24, math.floor(height * fit)))
     end
+
+    local function keep(handle)
+        table.insert(control.Rows, handle)
+        while #control.Rows > control.Max do
+            local oldest = table.remove(control.Rows, 1)
+            if oldest.Id and control.ById[oldest.Id] == oldest then control.ById[oldest.Id] = nil end
+            if toolsFor == oldest then hideTools() end
+            if oldest.Frame.Parent then oldest.Frame:Destroy() end
+        end
+        local first = control.Rows[1]
+        if first and first.Dress then first.Dress() end
+    end
+    function control:Divider(text, tone)
+        order = order + 1
+        text = tostring(text or "")
+        local color = tone or "dim"
+        local wide = math.ceil(measureText(window, text, Fonts.SemiBold, 11)) + 20
+        local row = create("Frame", { Size = UDim2.new(1, -4, 0, 26), BackgroundTransparency = 1, LayoutOrder = order, ZIndex = 6 }, scroll)
+        for side = 0, 1 do
+            create("Frame", {
+                AnchorPoint = Vector2.new(side, 0.5), Position = UDim2.new(side, 0, 0.5, 2), Size = UDim2.new(0.5, -wide / 2, 0, 1), BackgroundColor3 = Role[tone or "stroke"],
+                BackgroundTransparency = tone and 0.55 or 0, BorderSizePixel = 0, ZIndex = 6,
+            }, row)
+        end
+        label(row, text, {
+            Position = UDim2.fromOffset(0, 2), Size = UDim2.fromScale(1, 1), FontFace = Fonts.SemiBold, TextSize = 11, TextColor3 = Role[color],
+            TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 7,
+        })
+        local handle = { Frame = row, Divider = true, Text = text }
+        function handle:Remove()
+            local at = table.find(control.Rows, self)
+            if at then table.remove(control.Rows, at) end
+            if row.Parent then row:Destroy() end
+        end
+        empty.Visible = false
+        keep(handle)
+        return handle
+    end
+
+    local taps = M.Compact or Library.IsTouch
     function control:Add(message)
         if type(message) ~= "table" then message = { Text = tostring(message or "") } end
         local text = tostring(message.Text or "")
+        local time = tonumber(message.Time)
+        local seconds = time and math.floor(time > 1e11 and time / 1000 or time) or nil
+        if seconds then
+            local day, title = chatDay(seconds)
+            if day ~= lastDay and (lastDay or title ~= "Today") then self:Divider(title) end
+            lastDay = day
+        end
         order = order + 1
-        local row = create("Frame", {
-            Size = UDim2.new(1, -4, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, LayoutOrder = order, ZIndex = 6,
+        local before = self.Rows[#self.Rows]
+        local writer = message.Handle or message.AvatarKey or message.Name
+        local follows = before ~= nil and before.Message ~= nil and not before.Message.System and not message.System and not message.Reply and not message.Mention
+            and not before.Message.Mention and before.Writer == writer and (before.Message.Mine == true) == (message.Mine == true) and seconds ~= nil and before.Seconds ~= nil
+            and seconds - before.Seconds < 300
+        local acts = #menu > 0 and not message.System
+        local row = create(acts and "TextButton" or "Frame", {
+            Size = UDim2.new(1, -4, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundColor3 = Role.accent, BackgroundTransparency = 1, BorderSizePixel = 0, LayoutOrder = order, ZIndex = 6,
         }, scroll)
-        local handle = { Frame = row, Message = message }
+        local handle = { Frame = row, Message = message, Id = message.Id, Writer = writer, Seconds = seconds, First = false }
+        if acts then
+            row.AutoButtonColor, row.Text = false, ""
+            if taps then
+                row.Activated:Connect(function()
+                    if toolsFor == handle then hideTools() else showTools(handle) end
+                end)
+            else
+                row.MouseEnter:Connect(function()
+                    hovered = handle
+                    if toolsFor ~= handle and not toolsOver then showTools(handle) end
+                end)
+                row.MouseLeave:Connect(function()
+                    if hovered == handle then hovered = nil end
+                    task.delay(0.15, function()
+                        if toolsFor == handle and hovered ~= handle and not toolsOver then hideTools() end
+                    end)
+                end)
+            end
+        end
         local body = row
         local clickable = props.OnName ~= nil and not message.Mine and message.Clickable ~= false and not message.System
+        local function openName() safeCall(props.OnName, message) end
         if avatarsOn and not message.System then
-            local key = message.AvatarKey or message.Handle
-            local holder, image = avatarCircle(row, key, message.Name, 30, { Position = UDim2.fromOffset(0, 1) })
-            if type(message.Avatar) == "string" and message.Avatar ~= "" then
-                image.Image = message.Avatar
-                if key ~= nil then avatarAssets[tostring(key)] = message.Avatar end
-            end
-            if clickable then
-                local hit = create("TextButton", {
-                    Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, Text = "", AutoButtonColor = false, ZIndex = 11,
-                }, holder)
-                hit.Activated:Connect(function() safeCall(props.OnName, message) end)
-            end
             body = create("Frame", {
                 Position = UDim2.fromOffset(40, 0), Size = UDim2.new(1, -40, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
                 BackgroundTransparency = 1, ZIndex = 6,
             }, row)
         end
+        if message.Mention then
+            row.BackgroundTransparency = 0.88
+            corner(row, UDim.new(0, 10))
+        end
         create("UIListLayout", { Padding = UDim.new(0, 3), SortOrder = Enum.SortOrder.LayoutOrder }, body)
-        if message.System then
-            label(row, text, {
-                Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, Position = UDim2.new(), FontFace = Fonts.Medium,
-                TextSize = 12, TextColor3 = Role.muted, TextWrapped = true, LayoutOrder = 1, ZIndex = 7,
-            })
-        else
+        local function dress()
+            if handle.First or message.System then return end
+            handle.First = true
+            if body == row then
+                create("UIPadding", { PaddingTop = UDim.new(0, 8) }, row)
+            else
+                padding(row, message.Mention and 8 or 0, message.Mention and 8 or 0, 8, message.Mention and 8 or 0)
+                local key = message.AvatarKey or message.Handle
+                local _, image = avatarCircle(row, key, message.Name, 30, { Position = UDim2.fromOffset(0, 1) }, clickable and openName or nil)
+                if type(message.Avatar) == "string" and message.Avatar ~= "" then
+                    image.Image = message.Avatar
+                    if key ~= nil then avatarAssets[tostring(key)] = message.Avatar end
+                end
+            end
             local head = create("Frame", {
-                Size = UDim2.new(1, 0, 0, 18), BackgroundTransparency = 1, LayoutOrder = 1, ZIndex = 7,
+                Size = UDim2.new(1, 0, 0, 18), BackgroundTransparency = 1, LayoutOrder = 0, ZIndex = 7,
             }, body)
             create("UIListLayout", {
                 FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 7), SortOrder = Enum.SortOrder.LayoutOrder,
@@ -3078,29 +3343,51 @@ local function buildChat(window, host, props)
             }, head)
             create("UISizeConstraint", { MaxSize = Vector2.new(170, 18) }, nameButton)
             if clickable then
-                link(nameButton.MouseEnter, function() setRole(nameButton, "TextColor3", "accentText") end)
-                link(nameButton.MouseLeave, function() setRole(nameButton, "TextColor3", "textSoft") end)
-                link(nameButton.Activated, function() safeCall(props.OnName, message) end)
-            end
-            local time = tonumber(message.Time)
-            if time then
-                label(head, os.date("%H:%M", math.floor(time > 1e11 and time / 1000 or time)), {
-                    Size = UDim2.new(0, 0, 1, 0), AutomaticSize = Enum.AutomaticSize.X, Position = UDim2.new(), FontFace = Fonts.Medium,
-                    TextSize = 11, TextColor3 = Role.dim, LayoutOrder = 2, ZIndex = 8,
-                })
+                nameButton.MouseEnter:Connect(function() setRole(nameButton, "TextColor3", "accentText") end)
+                nameButton.MouseLeave:Connect(function() setRole(nameButton, "TextColor3", "textSoft") end)
+                nameButton.Activated:Connect(openName)
             end
             if message.Badge then
-                label(head, tostring(message.Badge), {
-                    Size = UDim2.new(0, 0, 1, 0), AutomaticSize = Enum.AutomaticSize.X, Position = UDim2.new(), FontFace = Fonts.Bold,
-                    TextSize = 11, TextColor3 = Role[message.BadgeRole or "warning"] or Role.warning, LayoutOrder = 3, ZIndex = 8,
+                local badge = create("TextLabel", {
+                    Size = UDim2.new(0, 0, 0, 16), AutomaticSize = Enum.AutomaticSize.X, BackgroundColor3 = Role[message.BadgeRole or "warning"], BackgroundTransparency = 0.84,
+                    BorderSizePixel = 0, FontFace = Fonts.Bold, TextSize = 10, TextColor3 = Role[message.BadgeRole or "warning"], Text = tostring(message.Badge), LayoutOrder = 2, ZIndex = 8,
+                }, head)
+                corner(badge, UDim.new(1, 0))
+                padding(badge, 7, 7, 0, 0)
+            end
+            if seconds then
+                label(head, os.date("%H:%M", seconds), {
+                    Size = UDim2.new(0, 0, 1, 0), AutomaticSize = Enum.AutomaticSize.X, Position = UDim2.new(), FontFace = Fonts.Medium,
+                    TextSize = 11, TextColor3 = Role.dim, LayoutOrder = 3, ZIndex = 8,
                 })
             end
-            if text ~= "" then
-                handle.Text = label(body, text, {
-                    Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, Position = UDim2.new(), FontFace = Fonts.Medium,
-                    TextSize = 13, TextColor3 = Role.text, TextWrapped = true, RichText = false, LayoutOrder = 2, ZIndex = 7,
-                })
+        end
+        handle.Dress = dress
+        local function textLabel(value)
+            return label(body, value, {
+                Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, Position = UDim2.new(), FontFace = Fonts.Medium,
+                TextSize = 13, TextColor3 = Role.text, TextWrapped = true, RichText = false, LayoutOrder = 2, ZIndex = 7,
+            })
+        end
+        if message.System then
+            create("UIPadding", { PaddingTop = UDim.new(0, 4), PaddingBottom = UDim.new(0, 2) }, row)
+            label(row, text, {
+                Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, Position = UDim2.new(), FontFace = Fonts.Medium,
+                TextSize = 12, TextColor3 = Role.muted, TextWrapped = true, LayoutOrder = 1, ZIndex = 7,
+            })
+        else
+            if not follows then dress() end
+            if type(message.Reply) == "table" then
+                local quote = create("TextButton", {
+                    Size = UDim2.new(1, 0, 0, 18), BackgroundTransparency = 1, BorderSizePixel = 0, AutoButtonColor = false, FontFace = Fonts.Medium, TextSize = 12,
+                    TextColor3 = Role.muted, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd,
+                    Text = tostring(message.Reply.Name or "User") .. ":  " .. string.gsub(tostring(message.Reply.Text or ""), "%s+", " "), LayoutOrder = 1, ZIndex = 8,
+                }, body)
+                padding(quote, 9, 0, 0, 0)
+                create("Frame", { Position = UDim2.new(0, -9, 0, 2), Size = UDim2.new(0, 2, 1, -4), BackgroundColor3 = Role.accent, BorderSizePixel = 0, ZIndex = 8 }, quote)
+                quote.Activated:Connect(function() control:Jump(message.Reply.Id) end)
             end
+            if text ~= "" then handle.Text = textLabel(text) end
         end
         local media
         local function ensureMedia(width, height)
@@ -3150,10 +3437,7 @@ local function buildChat(window, host, props)
             elseif handle.Text and handle.Text.Parent then
                 handle.Text.Text = value
             else
-                handle.Text = label(body, value, {
-                    Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, Position = UDim2.new(), FontFace = Fonts.Medium,
-                    TextSize = 13, TextColor3 = Role.text, TextWrapped = true, RichText = false, LayoutOrder = 2, ZIndex = 7,
-                })
+                handle.Text = textLabel(value)
             end
         end
         local function clearFrameLayers(image)
@@ -3186,83 +3470,267 @@ local function buildChat(window, host, props)
                 table.insert(control.Animations, { Image = image, Layers = layers, Delays = delays or {}, Index = 1, Elapsed = 0 })
             end
         end
+        local retry
+        function handle:SetState(state, problem)
+            if not row.Parent then return end
+            self.State = state
+            if self.Text and self.Text.Parent then self.Text.TextTransparency = state and 0.5 or 0 end
+            if retry then
+                retry:Destroy()
+                retry = nil
+            end
+            if state ~= "failed" then return end
+            retry = create("TextButton", {
+                Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, BorderSizePixel = 0, AutoButtonColor = false, FontFace = Fonts.SemiBold, TextSize = 12,
+                TextColor3 = Role.danger, TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = true, Text = tostring(problem or "Not sent") .. "  ·  Tap to send it again", LayoutOrder = 5, ZIndex = 8,
+            }, body)
+            retry.Activated:Connect(function() safeCall(props.OnRetry, message, handle) end)
+        end
+        function handle:SetId(id)
+            if self.Id and control.ById[self.Id] == self then control.ById[self.Id] = nil end
+            self.Id, message.Id = id, id
+            if id ~= nil then control.ById[id] = self end
+        end
+        function handle:Flash()
+            if not row.Parent then return end
+            row.BackgroundTransparency = 0.72
+            tween(row, TweenInfo.new(1.4, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { BackgroundTransparency = message.Mention and 0.88 or 1 })
+        end
         function handle:Remove()
+            local at = table.find(control.Rows, self)
+            if at then
+                table.remove(control.Rows, at)
+                local after = control.Rows[at]
+                if self.First and after and after.Dress and after.Writer == self.Writer then after.Dress() end
+                local above = control.Rows[at - 1]
+                if above and above.Divider and (not after or after.Divider) then above:Remove() end
+                if not after then
+                    lastDay = nil
+                    for index = #control.Rows, 1, -1 do
+                        if control.Rows[index].Seconds then
+                            lastDay = chatDay(control.Rows[index].Seconds)
+                            break
+                        end
+                    end
+                end
+            end
+            if self.Id and control.ById[self.Id] == self then control.ById[self.Id] = nil end
+            if toolsFor == self then hideTools() end
             if row.Parent then row:Destroy() end
+            empty.Visible = #control.Rows == 0
         end
-        table.insert(self.Lines, row)
-        while #self.Lines > self.Max do
-            local oldest = table.remove(self.Lines, 1)
-            if oldest and oldest.Parent then oldest:Destroy() end
-        end
+        if message.Id ~= nil then self.ById[message.Id] = handle end
         empty.Visible = false
-        if stick or message.Mine then
+        keep(handle)
+        if stick or message.Mine and not message.Quiet then
             stick = true
             task.defer(toBottom)
+        elseif not message.Quiet then
+            self.Missed = self.Missed + 1
+            paintLatest()
         end
         return handle
     end
+    function control:Jump(id)
+        local handle = id ~= nil and self.ById[id] or nil
+        if not handle or not handle.Frame.Parent then return false end
+        local offset = handle.Frame.AbsolutePosition.Y - scroll.AbsolutePosition.Y + scroll.CanvasPosition.Y
+        tween(scroll, Theme.tweenMed, { CanvasPosition = Vector2.new(0, math.clamp(offset - scroll.AbsoluteWindowSize.Y * 0.3, 0, maxScroll())) })
+        handle:Flash()
+        return true
+    end
     function control:Clear()
-        for _, line in ipairs(self.Lines) do
-            if line.Parent then line:Destroy() end
+        hideTools()
+        for _, handle in ipairs(self.Rows) do
+            if handle.Frame.Parent then handle.Frame:Destroy() end
         end
-        self.Lines = {}
-        self.Animations = {}
+        self.Rows, self.ById, self.Animations, self.Missed = {}, {}, {}, 0
+        for _, key in ipairs((function()
+            local keys = {}
+            for key in pairs(avatarLabels) do table.insert(keys, key) end
+            return keys
+        end)()) do forgetImages(key) end
+        lastDay = nil
         empty.Visible = true
         stick = true
+        paintLatest()
     end
     function control:SetAvatar(key, asset)
         if key == nil or type(asset) ~= "string" or asset == "" then return end
         key = tostring(key)
         avatarAssets[key] = asset
-        local alive = {}
-        for _, image in ipairs(avatarLabels[key] or {}) do
-            if image.Parent then
-                image.Image = asset
-                table.insert(alive, image)
-            end
+        forgetImages(key)
+        for _, image in ipairs(avatarLabels[key] or {}) do image.Image = asset end
+        if self.Suggest then self.Suggest.Paint() end
+    end
+    local chips, moreChip = {}, nil
+    local function newChip(person)
+        local chip = { Person = person }
+        chip.Frame = create("TextButton", {
+            Size = UDim2.fromOffset(54, 42), BackgroundTransparency = 1, BorderSizePixel = 0, AutoButtonColor = false, Text = "", ZIndex = 7,
+        }, peopleList)
+        local holder = avatarCircle(chip.Frame, person.Key, person.Name, 28, {
+            AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 1), ZIndex = 8,
+        })
+        local dot = create("Frame", {
+            AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, 1, 1, 1), Size = UDim2.fromOffset(9, 9),
+            BackgroundColor3 = Role.success, BorderSizePixel = 0, ZIndex = 12,
+        }, holder)
+        corner(dot, UDim.new(1, 0))
+        stroke(dot, "surface", 2)
+        chip.Label = label(chip.Frame, "", {
+            Position = UDim2.new(0, 1, 0, 32), Size = UDim2.new(1, -2, 0, 14), TextSize = 11, FontFace = Fonts.Medium,
+            TextColor3 = person.Mine and Role.accentText or Role.textSoft, TextXAlignment = Enum.TextXAlignment.Center,
+            TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 8,
+        })
+        if props.OnName and not person.Mine then
+            chip.Frame.Activated:Connect(function() safeCall(props.OnName, chip.Person) end)
         end
-        avatarLabels[key] = alive
+        return chip
     end
     function control:SetPeople(list)
         if not peopleList then return end
-        for _, child in ipairs(peopleList:GetChildren()) do
-            if child:GetAttribute("ZhPerson") then child:Destroy() end
-        end
         list = type(list) == "table" and list or {}
-        local count, others = 0, 0
-        for index, person in ipairs(list) do
+        local most = props.OnMore and (props.PeopleShown or 14) or math.huge
+        local count, others, alive = 0, 0, {}
+        for _, person in ipairs(list) do
             if type(person) == "table" then
                 count = count + 1
                 if not person.Mine then others = others + 1 end
-                local chip = create("TextButton", {
-                    Size = UDim2.fromOffset(54, 42), BackgroundTransparency = 1, BorderSizePixel = 0, AutoButtonColor = false, Text = "",
-                    LayoutOrder = index, ZIndex = 7,
-                }, peopleList)
-                chip:SetAttribute("ZhPerson", true)
-                local holder = avatarCircle(chip, person.Key, person.Name, 28, {
-                    AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 1), ZIndex = 8,
-                })
-                local dot = create("Frame", {
-                    AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, 1, 1, 1), Size = UDim2.fromOffset(9, 9),
-                    BackgroundColor3 = Role.success, BorderSizePixel = 0, ZIndex = 12,
-                }, holder)
-                corner(dot, UDim.new(1, 0))
-                stroke(dot, "surface", 2)
-                label(chip, person.Mine and "You" or tostring(person.Name or "User"), {
-                    Position = UDim2.new(0, 1, 0, 32), Size = UDim2.new(1, -2, 0, 14), TextSize = 11, FontFace = Fonts.Medium,
-                    TextColor3 = person.Mine and Role.accentText or Role.textSoft, TextXAlignment = Enum.TextXAlignment.Center,
-                    TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 8,
-                })
-                if type(person.Avatar) == "string" and person.Avatar ~= "" then self:SetAvatar(person.Key, person.Avatar) end
-                if props.OnName and not person.Mine then
-                    chip.Activated:Connect(function() safeCall(props.OnName, person) end)
+                if count <= most then
+                    local key = tostring(person.Key or person.Name)
+                    local chip = chips[key]
+                    if chip and (chip.Person.Mine == true) ~= (person.Mine == true) then
+                        chip.Frame:Destroy()
+                        chip = nil
+                    end
+                    if not chip then
+                        chip = newChip(person)
+                        chips[key] = chip
+                    end
+                    alive[key] = true
+                    chip.Person = person
+                    if chip.Frame.LayoutOrder ~= count then chip.Frame.LayoutOrder = count end
+                    local name = person.Mine and "You" or tostring(person.Name or "User")
+                    if chip.Label.Text ~= name then chip.Label.Text = name end
+                    if type(person.Avatar) == "string" and person.Avatar ~= "" and (avatarAssets[key] ~= person.Avatar) then self:SetAvatar(key, person.Avatar) end
                 end
             end
         end
-        peopleTitle.Text = count > 0 and ("ONLINE NOW  ·  " .. count) or "ONLINE NOW"
+        for key, chip in pairs(chips) do
+            if not alive[key] then
+                chip.Frame:Destroy()
+                chips[key] = nil
+                forgetImages(key)
+            end
+        end
+        local more = count - most
+        if more > 0 and not moreChip then
+            moreChip = create("TextButton", {
+                Size = UDim2.fromOffset(54, 42), BackgroundTransparency = 1, BorderSizePixel = 0, AutoButtonColor = false, Text = "", LayoutOrder = 99999, ZIndex = 7,
+            }, peopleList)
+            local ring = create("Frame", {
+                AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 1), Size = UDim2.fromOffset(28, 28), BackgroundColor3 = Role.accent, BackgroundTransparency = 0.84,
+                BorderSizePixel = 0, ZIndex = 8,
+            }, moreChip)
+            corner(ring, UDim.new(1, 0))
+            control.MoreText = label(ring, "", {
+                Size = UDim2.fromScale(1, 1), Position = UDim2.new(), FontFace = Fonts.Bold, TextSize = 11, TextColor3 = Role.accentText, TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 9,
+            })
+            label(moreChip, "See all", {
+                Position = UDim2.new(0, 1, 0, 32), Size = UDim2.new(1, -2, 0, 14), TextSize = 11, FontFace = Fonts.Medium, TextColor3 = Role.accentText,
+                TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 8,
+            })
+            moreChip.Activated:Connect(function() safeCall(props.OnMore) end)
+        end
+        if moreChip then
+            moreChip.Visible = more > 0
+            if more > 0 then control.MoreText.Text = "+" .. more end
+        end
+        local title = count > 0 and ("ONLINE NOW  ·  " .. count) or "ONLINE NOW"
+        if peopleTitle.Text ~= title then peopleTitle.Text = title end
         peopleEmpty.Text = count > 0 and "Only you right now" or "Nobody is online right now"
         peopleEmpty.Visible = others == 0
     end
+
+    local function mentionStart(text)
+        local start, query = string.match(text, "()@([^@\n]*)$")
+        if not start or #query > 24 or (start > 1 and not string.find(string.sub(text, start - 1, start - 1), "%s")) then return nil end
+        return start, query
+    end
+    local function buildSuggest()
+        local suggest = { Slots = {}, List = {} }
+        suggest.Frame = create("Frame", {
+            AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 10, 0, inputTop - replyRoom - 6), Size = UDim2.fromOffset(216, 40), BackgroundColor3 = Role.surfaceHover,
+            BorderSizePixel = 0, Active = true, Visible = false, ZIndex = 28,
+        }, host)
+        corner(suggest.Frame, UDim.new(0, 12))
+        edge(suggest.Frame, "strokeStrong", "stroke")
+        shadow(suggest.Frame, { Blur = 22, Y = 8, Spread = -4, Transparency = 0.45 })
+        function suggest.Paint()
+            for index = 1, math.max(#suggest.List, #suggest.Slots) do
+                local person, slot = suggest.List[index], suggest.Slots[index]
+                if person and not slot then
+                    slot = {}
+                    slot.Button = create("TextButton", {
+                        Position = UDim2.fromOffset(4, 4 + (index - 1) * 32), Size = UDim2.new(1, -8, 0, 32), BackgroundColor3 = Role.raised, BackgroundTransparency = 1, BorderSizePixel = 0,
+                        AutoButtonColor = false, Text = "", ZIndex = 29,
+                    }, suggest.Frame)
+                    corner(slot.Button, UDim.new(0, 9))
+                    slot.Holder, slot.Image = avatarCircle(slot.Button, nil, "", 22, { Position = UDim2.fromOffset(7, 5), ZIndex = 30 })
+                    slot.Label = label(slot.Button, "", {
+                        Position = UDim2.fromOffset(38, 0), Size = UDim2.new(1, -46, 1, 0), FontFace = Fonts.SemiBold, TextSize = 13, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 30,
+                    })
+                    link(slot.Button.MouseEnter, function() slot.Button.BackgroundTransparency = 0 end)
+                    link(slot.Button.MouseLeave, function() slot.Button.BackgroundTransparency = 1 end)
+                    link(slot.Button.Activated, function()
+                        local chosen, start = suggest.List[index], mentionStart(box.Text)
+                        if not chosen or not start then return end
+                        box.Text = string.sub(box.Text, 1, start - 1) .. "@" .. tostring(chosen.Name) .. " "
+                        box:CaptureFocus()
+                        pcall(function() box.CursorPosition = #box.Text + 1 end)
+                    end)
+                    suggest.Slots[index] = slot
+                end
+                if slot then
+                    slot.Button.Visible = person ~= nil
+                    if person then
+                        slot.Label.Text = tostring(person.Name)
+                        slot.Holder.Text = string.upper(string.match(tostring(person.Name), "%w") or "?")
+                        slot.Image.Image = person.Avatar or avatarAssets[tostring(person.Key)] or ""
+                    end
+                end
+            end
+        end
+        function suggest.Show(list)
+            suggest.List = list
+            suggest.Frame.Visible = #list > 0
+            if #list == 0 then return end
+            suggest.Frame.Size = UDim2.fromOffset(216, #list * 32 + 8)
+            suggest.Paint()
+        end
+        return suggest
+    end
+    link(box:GetPropertyChangedSignal("Text"), function()
+        local size = utf8.len(box.Text) or #box.Text
+        local close = size > limit * 0.8
+        if left.Visible ~= close then
+            left.Visible = close
+            box.Size = UDim2.new(1, close and -80 or -52, 1, 0)
+        end
+        if close then
+            left.Text = tostring(limit - size)
+            setRole(left, "TextColor3", size > limit and "danger" or "muted", true)
+        end
+        if not props.Suggest then return end
+        local start, query = mentionStart(box.Text)
+        local list = start and safeCall(props.Suggest, string.lower(query)) or nil
+        list = type(list) == "table" and list or {}
+        while #list > 4 do table.remove(list) end
+        if not control.Suggest and #list > 0 then control.Suggest = buildSuggest() end
+        if control.Suggest then control.Suggest.Show(list) end
+    end)
+
     function control:SetLocked(text)
         self.Locked = type(text) == "string" and text ~= ""
         lock.Visible = self.Locked
@@ -3272,22 +3740,32 @@ local function buildChat(window, host, props)
         field.Visible = not self.Locked
         emojiButton.Visible = not self.Locked
         sendButton.Visible = not self.Locked
-        picker.Visible = false
-        if self.Locked then box:ReleaseFocus() end
+        if picker then picker.Visible = false end
+        if self.Locked then
+            hideTools()
+            self:SetReply(nil)
+            box:ReleaseFocus()
+        end
+        paintLatest()
     end
-    function control:Count() return #self.Lines end
+    function control:Count()
+        local count = 0
+        for _, handle in ipairs(self.Rows) do
+            if not handle.Divider then count = count + 1 end
+        end
+        return count
+    end
+    function control:Find(id) return id ~= nil and self.ById[id] or nil end
     function control:SetHeight(value)
         height = value
-        inputTop = listTop + height + 2
-        scroll.Size = UDim2.new(1, -8, 0, height)
-        composer.Position = UDim2.new(0, 10, 0, inputTop)
-        picker.Position = UDim2.new(0, 10, 0, inputTop - 8)
-        lock.Size = UDim2.new(1, -20, 0, peopleHeight + height - 4 + M.Field)
+        layout()
     end
     function control:ScrollToBottom()
         stick = true
         toBottom()
+        paintLatest()
     end
+    function control:AtBottom() return stick end
     function control:Disconnect()
         for _, connection in ipairs(connections) do connection:Disconnect() end
         table.clear(connections)
@@ -3297,19 +3775,27 @@ local function buildChat(window, host, props)
         if control.Locked then return end
         local text = box.Text
         if not text:match("%S") then return end
-        local accepted = safeCall(props.OnSend, text)
+        local accepted = safeCall(props.OnSend, text, control.Reply)
         if accepted ~= false then
             box.Text = ""
-            picker.Visible = false
+            if picker then picker.Visible = false end
+            if control.Reply then control:SetReply(nil) end
             stick = true
+            paintLatest()
         end
     end
     link(box.FocusLost, function(enterPressed)
-        if enterPressed then submit() end
+        if not enterPressed then return end
+        submit()
+        if not M.Compact and not Library.IsTouch and props.KeepFocus and box.Text == "" then
+            task.defer(function()
+                if box.Parent and not control.Locked then box:CaptureFocus() end
+            end)
+        end
     end)
     link(sendButton.Activated, submit)
     link(emojiButton.Activated, function()
-        if not control.Locked then picker.Visible = not picker.Visible end
+        if not control.Locked then openPicker() end
     end)
     link(sendButton.MouseEnter, function() tween(sendButton, Theme.tweenFast, { BackgroundTransparency = 0.12 }) end)
     link(sendButton.MouseLeave, function() tween(sendButton, Theme.tweenFast, { BackgroundTransparency = 0 }) end)
@@ -3318,33 +3804,49 @@ local function buildChat(window, host, props)
     return control
 end
 
+local function roomAbove(window, section, card)
+    local page = section.Tab.Page
+    return (card.AbsolutePosition.Y - page.AbsolutePosition.Y + page.CanvasPosition.Y) / math.max(window.View.Scale.Scale, 0.01) - 4
+end
+
 function Section:Chat(options)
     options = options or {}
     local window = self.Window
     local M = window.M
     local fills = options.Height == "fill"
     local height = fills and (options.MinHeight or 200) or options.Height or 220
-    local chrome = 39 + M.Field + 12 + (options.People and 76 or 0)
+    local bare = options.Bare == true
+    local headTop = bare and 4 or 39
+    local chrome = headTop + M.Field + 12 + (options.People and 76 or 0)
     local card = self:_card(height + chrome)
-    sectionLabel(card, options.Title or "Chat", { Position = UDim2.new(0, 16, 0, 2), Size = UDim2.new(1, -180, 0, 36), TextSize = 12 })
+    if not bare then sectionLabel(card, options.Title or "Chat", { Position = UDim2.new(0, 16, 0, 2), Size = UDim2.new(1, -180, 0, 36), TextSize = 12 }) end
     local status = label(card, "", {
         AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -16, 0, 2), Size = UDim2.new(0, 170, 0, 36),
         TextSize = 12, FontFace = Fonts.Medium, TextColor3 = Role.dim, TextXAlignment = Enum.TextXAlignment.Right,
         TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 5,
     })
-    create("Frame", {
-        Position = UDim2.new(0, 14, 0, 38), Size = UDim2.new(1, -28, 0, 1), BackgroundColor3 = Role.stroke, BorderSizePixel = 0, ZIndex = 5,
-    }, card)
+    if bare then
+        status.Position, status.Size, status.ZIndex, status.Visible = UDim2.new(1, -8, 0, 8), UDim2.new(1, -16, 0, 26), 24, false
+        status.TextXAlignment = Enum.TextXAlignment.Center
+        status.BackgroundTransparency = 0
+        setRole(status, "BackgroundColor3", "surfaceHover", true)
+        corner(status, UDim.new(0, 9))
+    else
+        create("Frame", {
+            Position = UDim2.new(0, 14, 0, 38), Size = UDim2.new(1, -28, 0, 1), BackgroundColor3 = Role.stroke, BorderSizePixel = 0, ZIndex = 5,
+        }, card)
+    end
     local chat = buildChat(window, card, {
-        Top = 39, Height = height, Empty = options.Empty, Placeholder = options.Placeholder, Max = options.Max,
+        Top = headTop, Height = height, Empty = options.Empty, Placeholder = options.Placeholder, Max = options.Max,
         MaxLength = options.MaxLength, OnSend = options.OnSend, OnName = options.OnName, People = options.People,
-        Avatars = options.Avatars,
+        Avatars = options.Avatars, OnMore = options.OnMore, PeopleShown = options.PeopleShown,
+        Menu = options.Menu, Can = options.Can, OnAction = options.OnAction, OnRetry = options.OnRetry, Suggest = options.Suggest, KeepFocus = options.KeepFocus,
     })
     if fills then
         table.insert(window.Fitters, function()
             local measured = card.AbsoluteSize.Y
             if measured <= 0 or not self.Frame.Visible or self.Collapsed or window.ActiveTab ~= self.Tab then return end
-            local others = (self.Tab.Layout.AbsoluteContentSize.Y - measured) / math.max(window.View.Scale.Scale, 0.01)
+            local others = options.Alone and roomAbove(window, self, card) or (self.Tab.Layout.AbsoluteContentSize.Y - measured) / math.max(window.View.Scale.Scale, 0.01)
             local fit = math.max((options.MinHeight or 200) + chrome, math.floor(window:GetContentHeight() - others + 0.02))
             if math.abs(fit - card.Size.Y.Offset) < 1 then return end
             card.Size = UDim2.new(1, 0, 0, fit)
@@ -3361,10 +3863,13 @@ function Section:Chat(options)
         statusToken = statusToken + 1
         local token = statusToken
         status.Text = tostring(text or "")
+        if bare then status.Visible = status.Text ~= "" end
         applyTone(status, "TextColor3", tone, "dim", true)
         if text and text ~= "" and tone then
             task.delay(4, function()
-                if statusToken == token and status.Parent then status.Text = "" end
+                if statusToken ~= token or not status.Parent then return end
+                status.Text = ""
+                if bare then status.Visible = false end
             end)
         end
     end
@@ -5909,6 +6414,11 @@ do
         local existing = self:GetChat(key)
         if existing then
             existing.Frame.Visible = true
+            local front = existing.Frame.ZIndex
+            for _, panel in ipairs(openPanels(self)) do
+                if panel ~= existing then front = math.max(front, panel.Frame.ZIndex + 1) end
+            end
+            existing.Frame.ZIndex = front
             return existing, false
         end
         local open = {}
@@ -5925,7 +6435,8 @@ do
         local panel = floatingPanel(self, options)
         local chat = buildChat(panel.Scope, panel.Frame, {
             Top = 52, Height = options.Height - 52 - (2 + M.Field + 11), Empty = options.Empty or "No messages yet.", Placeholder = options.Placeholder,
-            Max = options.Max or 100, MaxLength = options.MaxLength, OnSend = options.OnSend, OnName = options.OnName, MediaWidth = 200,
+            Max = options.Max or 120, MaxLength = options.MaxLength, OnSend = options.OnSend, OnName = options.OnName, MediaWidth = 200,
+            Menu = options.Menu, Can = options.Can, OnAction = options.OnAction, OnRetry = options.OnRetry, Suggest = options.Suggest, KeepFocus = options.KeepFocus,
         })
         chat.Frame, chat.Key, chat.OpenedAt, chat.Closed, chat.Actions = panel.Frame, key, os.clock(), false, panel.Actions
         chat.SetStatus, chat.SetTitle, chat.SetSubtitle, chat.SetAction = panel.SetStatus, panel.SetTitle, panel.SetSubtitle, panel.SetAction
@@ -6325,11 +6836,57 @@ do
         return panel
     end
 
+    function Section:Tabs(options)
+        options = type(options) == "table" and options or {}
+        local window = self.Window
+        self.Group = nil
+        local holder = create("Frame", { Size = UDim2.new(1, 0, 0, 40), BackgroundTransparency = 1, LayoutOrder = self:_nextOrder(), ZIndex = 4 }, self.Content)
+        local names = options.Options
+        local bar = segmentBar(window, holder, { Options = names, Value = options.Value, Callback = options.Callback }, UDim2.new(), UDim2.fromScale(1, 1), 5)
+        local entry = window:_register(self, holder, table.concat(names, " "))
+        local control = elementBase(entry, holder)
+        local badges, counts = {}, {}
+        local function room(name)
+            local count = counts[name]
+            return measureText(window, name, Fonts.SemiBold, 13) + (count ~= nil and measureText(window, "  " .. tostring(count), Fonts.SemiBold, 11) or 0)
+        end
+        function control:SetCount(name, value)
+            if counts[name] == value then return end
+            counts[name] = value
+            bar:SetCounts(counts)
+            local index = table.find(names, name)
+            if index and badges[index] then badges[index].Frame.Position = UDim2.new((index - 0.5) / #names, math.ceil(room(name) / 2) + 7, 0.5, 0) end
+        end
+        function control:Get() return bar:Get() end
+        function control:Set(value, fire, instant) bar:Set(value, fire, instant) end
+        function control:SetBadge(name, value)
+            local index = table.find(names, name)
+            if not index then return end
+            value = value ~= nil and tostring(value) or ""
+            local badge = badges[index]
+            if not badge then
+                if value == "" then return end
+                badge = { Frame = create("Frame", { AnchorPoint = Vector2.new(0, 0.5), Size = UDim2.fromOffset(18, 18), BackgroundColor3 = Role.light, BorderSizePixel = 0, ZIndex = 8 }, holder) }
+                corner(badge.Frame, UDim.new(1, 0))
+                themedGradient(badge.Frame, { "fillTop", "fillBottom" }, { Rotation = 90 })
+                badge.Label = label(badge.Frame, "", {
+                    Position = UDim2.new(), Size = UDim2.fromScale(1, 1), FontFace = Fonts.Bold, TextSize = 11, TextColor3 = Role.onAccent, TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 9,
+                })
+                badges[index] = badge
+            end
+            badge.Frame.Visible, badge.Label.Text = value ~= "", value
+            badge.Frame.Size = UDim2.fromOffset(math.max(18, math.ceil(measureText(window, value, Fonts.Bold, 11)) + 11), 18)
+            badge.Frame.Position = UDim2.new((index - 0.5) / #names, math.ceil(room(name) / 2) + 7, 0.5, 0)
+        end
+        return control
+    end
+
     function Section:List(options)
         options = type(options) == "table" and options or {}
         local window = self.Window
         local M = window.M
         local rowHeight, most = options.RowHeight or 52, options.MaxRows or 4
+        local filled = 0
         local card = self:_card(39 + 64)
         local title = sectionLabel(card, options.Title or "", { Position = UDim2.new(0, 16, 0, 2), Size = UDim2.new(1, -150, 0, 36), TextSize = 12 })
         create("Frame", {
@@ -6343,6 +6900,13 @@ do
                 Title = options.Button.Title, Variant = options.Button.Variant or "primary", TextSize = 12, Radius = UDim.new(1, 0), ZIndex = 5,
                 Size = UDim2.fromOffset(wide, 26), Position = UDim2.new(1, -11 - wide, 0, 6), Callback = options.Button.Callback,
             })
+            if type(options.Button2) == "table" then
+                local other = math.ceil(measureText(window, tostring(options.Button2.Title or ""), Fonts.SemiBold, 12)) + 28
+                control.Button2 = buttonCard(window, card, {
+                    Title = options.Button2.Title, TextSize = 12, Radius = UDim.new(1, 0), ZIndex = 5,
+                    Size = UDim2.fromOffset(other, 26), Position = UDim2.new(1, -18 - wide - other, 0, 6), Callback = options.Button2.Callback,
+                })
+            end
         end
         local rows = rowList(window, window, card, {
             Top = 39, Height = rowHeight, RowHeight = rowHeight, HostWidth = M.Width - M.Pad * 2, Empty = "",
@@ -6361,8 +6925,8 @@ do
         local function fit()
             local count = #rows.Rows
             emptyTitle.Visible, emptyHint.Visible, rows.Scroll.Visible, rows.Empty.Visible = count == 0, count == 0, count > 0, false
-            local room = count == 0 and 70 or math.min(count, most) * rowHeight + 12
-            rows.Scroll.ScrollingEnabled = count > most
+            local room = math.max(filled, count == 0 and 70 or math.min(count, most) * rowHeight + 12)
+            rows.Scroll.ScrollingEnabled = count * rowHeight + 12 > room
             rows:SetHeight(room)
             card.Size = UDim2.new(1, 0, 0, 39 + room)
             title.Text = string.upper(tostring(options.Title or "")) .. (count > 0 and options.Count ~= false and ("  ·  " .. count) or "")
@@ -6379,6 +6943,17 @@ do
         end
         function control:SetAvatar(key, asset) rows:SetAvatar(key, asset) end
         function control:Count() return #rows.Rows end
+        if options.Fill then
+            table.insert(window.Fitters, function()
+                local measured = card.AbsoluteSize.Y
+                if measured <= 0 or not self.Frame.Visible or self.Collapsed or window.ActiveTab ~= self.Tab then return end
+                local others = options.Alone and roomAbove(window, self, card) or (self.Tab.Layout.AbsoluteContentSize.Y - measured) / math.max(window.View.Scale.Scale, 0.01)
+                local room = math.floor(window:GetContentHeight() - others + 0.02) - 39
+                if math.abs(room - filled) < 1 then return end
+                filled = room
+                fit()
+            end)
+        end
         fit()
         return control
     end
