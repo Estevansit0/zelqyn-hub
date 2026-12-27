@@ -1,3 +1,4 @@
+--XD123123
 local cloneref = cloneref or function(object) return object end
 local getService = setmetatable({}, {
     __index = function(self, serviceName)
@@ -84,7 +85,7 @@ loadThemeValues(Themes.Lavender)
 
 local Library = {
     Name = "Zelqyn Hub",
-    Version = "55",
+    Version = "56",
     IsTouch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled,
     Active = nil,
     Theme = Theme,
@@ -1047,6 +1048,39 @@ function Window:_setGlass(enabled)
     end
 end
 
+local function sheetPlayer(parent, sheets, props)
+    if type(sheets) ~= "table" or type(sheets.Images) ~= "table" or #sheets.Images == 0 then return nil end
+    local size, layers, places = Vector2.new(sheets.Width, sheets.Height), {}, {}
+    for number, asset in ipairs(sheets.Images) do
+        local plan = sheets.Plan[number]
+        layers[number] = create("ImageLabel", {
+            Name = "Sheet" .. number, Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, Image = asset, ImageRectSize = size, ImageRectOffset = Vector2.zero,
+            ImageTransparency = props.Transparency or 0, ScaleType = props.ScaleType or Enum.ScaleType.Fit, ZIndex = props.ZIndex or 8, Visible = number == 1,
+        }, parent)
+        corner(layers[number], props.Corner or UDim.new(0, 8))
+        for index = 0, plan[3] - 1 do
+            table.insert(places, { number, Vector2.new((index % plan[1]) * size.X, math.floor(index / plan[1]) * size.Y) })
+        end
+    end
+    local player = { Layers = layers, Index = 1, Elapsed = 0, Delay = math.max(0.02, tonumber(sheets.Delay) or 0.1), Count = #places }
+    function player:Step(delta, speed)
+        self.Elapsed = self.Elapsed + delta
+        local wait = self.Delay * (speed or 1)
+        if self.Elapsed < wait or #places < 2 then return end
+        local steps = math.floor(self.Elapsed / wait)
+        self.Elapsed = self.Elapsed - steps * wait
+        local before = places[self.Index]
+        self.Index = (self.Index - 1 + steps) % #places + 1
+        local now = places[self.Index]
+        if now[1] ~= before[1] then
+            layers[before[1]].Visible = false
+            layers[now[1]].Visible = true
+        end
+        layers[now[1]].ImageRectOffset = now[2]
+    end
+    return player
+end
+
 function Window:StopBackgroundFrames()
     local playback = self.BackgroundFrames
     self.BackgroundFrames = nil
@@ -1091,6 +1125,35 @@ function Window:SetBackgroundFrames(frames, delays, strength)
             end
         end)
     end
+    self:_setGlass(true)
+    return true
+end
+
+function Window:SetBackgroundSheets(sheets, strength)
+    local background = self.View.Background
+    if self.Destroyed or not background or type(sheets) ~= "table" then return false end
+    self:StopBackgroundFrames()
+    background.Image = ""
+    background.ImageTransparency = 1
+    local holder = create("Frame", {
+        Name = "BackgroundFrames", Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = background.ZIndex,
+    }, background)
+    local player = sheetPlayer(holder, sheets, {
+        Transparency = Theme.backgroundStrengths[strength] or Theme.backgroundStrengths.Medium, ScaleType = Enum.ScaleType.Crop, ZIndex = background.ZIndex, Corner = UDim.new(0, WindowRadius),
+    })
+    if not player then
+        holder:Destroy()
+        return false
+    end
+    local playback = { Holder = holder, Layers = player.Layers, Speed = 1 }
+    self.BackgroundFrames = playback
+    playback.Connection = connect(self, RunService.RenderStepped, function(delta)
+        if self.BackgroundFrames ~= playback or not holder.Parent then
+            playback.Connection:Disconnect()
+            return
+        end
+        if self.Visible ~= false then player:Step(delta, playback.Speed) end
+    end)
     self:_setGlass(true)
     return true
 end
@@ -3196,6 +3259,8 @@ local function buildChat(window, host, props)
             local animation = control.Animations[index]
             if not animation.Image.Parent or (animation.Layers and not animation.Layers[1].Parent) then
                 table.remove(control.Animations, index)
+            elseif animation.Player then
+                if host.Visible ~= false then animation.Player:Step(delta) end
             else
                 animation.Elapsed = animation.Elapsed + delta
                 local frameTime = math.max(0.02, tonumber(animation.Delays[animation.Index]) or 0.1)
@@ -3397,10 +3462,34 @@ local function buildChat(window, host, props)
                     Image = "", LayoutOrder = 3, ZIndex = 7,
                 }, body)
                 corner(media, UDim.new(0, 8))
+                if props.OnMedia then
+                    local open = create("TextButton", {
+                        Name = "Open", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, AutoButtonColor = false, Text = "", ZIndex = 12,
+                    }, media)
+                    local mark = create("Frame", {
+                        AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -6, 0, 6), Size = UDim2.fromOffset(24, 24), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.35,
+                        BorderSizePixel = 0, Visible = taps == true, ZIndex = 13,
+                    }, open)
+                    corner(mark, UDim.new(0, 8))
+                    iconObject(mark, "maximize-2", {
+                        AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(13, 13), Color = Role.light, ZIndex = 14,
+                    })
+                    open.MouseEnter:Connect(function() mark.Visible = handle.HasMedia == true end)
+                    open.MouseLeave:Connect(function() mark.Visible = taps == true and handle.HasMedia == true end)
+                    open.Activated:Connect(function()
+                        if handle.HasMedia then safeCall(props.OnMedia, message, handle) end
+                    end)
+                    handle.MediaMark = mark
+                    mark.Visible = false
+                end
             else
                 media.Size = mediaSize(width, height)
             end
             return media
+        end
+        local function hasMedia()
+            handle.HasMedia = true
+            if handle.MediaMark then handle.MediaMark.Visible = taps == true end
         end
         local loadingIcon, loadingTween
         local function stopLoading()
@@ -3426,7 +3515,7 @@ local function buildChat(window, host, props)
         function handle:ClearMedia()
             stopLoading()
             if media and media.Parent then media:Destroy() end
-            media = nil
+            media, handle.HasMedia, handle.MediaMark = nil, false, nil
         end
         function handle:SetText(value)
             value = tostring(value or "")
@@ -3442,7 +3531,7 @@ local function buildChat(window, host, props)
         end
         local function clearFrameLayers(image)
             for _, child in ipairs(image:GetChildren()) do
-                if child.Name == "MediaFrame" then child:Destroy() end
+                if child.Name == "MediaFrame" or child.Name == "MediaSheets" then child:Destroy() end
             end
         end
         function handle:SetImage(asset, width, height)
@@ -3451,6 +3540,19 @@ local function buildChat(window, host, props)
             local image = ensureMedia(width, height)
             clearFrameLayers(image)
             image.Image = asset
+            hasMedia()
+        end
+        function handle:SetSheets(sheets)
+            if type(sheets) ~= "table" or not row.Parent then return end
+            stopLoading()
+            local image = ensureMedia(sheets.Width, sheets.Height)
+            clearFrameLayers(image)
+            image.Image = ""
+            local holder = create("Frame", { Name = "MediaSheets", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 8 }, image)
+            local player = sheetPlayer(holder, sheets, { ZIndex = 8 })
+            if not player then return end
+            table.insert(control.Animations, { Image = holder, Player = player })
+            hasMedia()
         end
         function handle:SetFrames(frames, delays, width, height)
             if type(frames) ~= "table" or #frames == 0 or not row.Parent then return end
@@ -3469,6 +3571,7 @@ local function buildChat(window, host, props)
             if #layers > 1 then
                 table.insert(control.Animations, { Image = image, Layers = layers, Delays = delays or {}, Index = 1, Elapsed = 0 })
             end
+            hasMedia()
         end
         local retry
         function handle:SetState(state, problem)
@@ -3840,7 +3943,7 @@ function Section:Chat(options)
         Top = headTop, Height = height, Empty = options.Empty, Placeholder = options.Placeholder, Max = options.Max,
         MaxLength = options.MaxLength, OnSend = options.OnSend, OnName = options.OnName, People = options.People,
         Avatars = options.Avatars, OnMore = options.OnMore, PeopleShown = options.PeopleShown,
-        Menu = options.Menu, Can = options.Can, OnAction = options.OnAction, OnRetry = options.OnRetry, Suggest = options.Suggest, KeepFocus = options.KeepFocus,
+        Menu = options.Menu, Can = options.Can, OnAction = options.OnAction, OnRetry = options.OnRetry, Suggest = options.Suggest, KeepFocus = options.KeepFocus, OnMedia = options.OnMedia,
     })
     if fills then
         table.insert(window.Fitters, function()
@@ -3876,6 +3979,147 @@ function Section:Chat(options)
     return chat
 end
 
+function Window:OpenViewer(options)
+    options = type(options) == "table" and options or {}
+    if self.Viewer then self.Viewer:Close(true) end
+    local window, connections = self, {}
+    local gui = self.View.Gui
+    local back = create("TextButton", {
+        Name = "Viewer", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 1, BorderSizePixel = 0, AutoButtonColor = false, Text = "", Active = true, ZIndex = 900,
+    }, gui)
+    local stage = create("Frame", {
+        AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, -8), Size = UDim2.fromOffset(200, 150), BackgroundColor3 = Role.surface, BorderSizePixel = 0, Active = true, ZIndex = 901,
+    }, back)
+    corner(stage, UDim.new(0, 14))
+    stroke(stage, "strokeStrong", 1, 0.2)
+    shadow(stage, { Blur = 70, Y = 20, Spread = -10, Transparency = 0.3, ZIndex = -2 })
+    local scale = create("UIScale", { Scale = 0.94 }, stage)
+    local picture = create("ImageLabel", {
+        Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, Image = "", ScaleType = Enum.ScaleType.Fit, ZIndex = 902,
+    }, stage)
+    corner(picture, UDim.new(0, 14))
+    local bar = create("Frame", {
+        AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 1, 10), Size = UDim2.new(0, 0, 0, 34), AutomaticSize = Enum.AutomaticSize.X, BackgroundColor3 = Role.bgTop, BorderSizePixel = 0, ZIndex = 903,
+    }, stage)
+    corner(bar, UDim.new(1, 0))
+    stroke(bar, "strokeStrong")
+    padding(bar, 14, 5, 0, 0)
+    create("UIListLayout", {
+        FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder, VerticalAlignment = Enum.VerticalAlignment.Center,
+    }, bar)
+    local function barText(text, order, role, font)
+        return label(bar, tostring(text or ""), {
+            Size = UDim2.new(0, 0, 1, 0), AutomaticSize = Enum.AutomaticSize.X, Position = UDim2.new(), FontFace = font, TextSize = 13, TextColor3 = Role[role], LayoutOrder = order, ZIndex = 904,
+        })
+    end
+    local title = barText(options.Title, 1, "text", Fonts.SemiBold)
+    local status = barText(options.Status, 2, "muted", Fonts.Medium)
+    title.Visible, status.Visible = title.Text ~= "", status.Text ~= ""
+    local viewer = { Frame = back, Stage = stage, Closed = false, Picture = picture }
+    local width, height, player, moves = 200, 150, nil, false
+    local function fit()
+        local screen = viewportSize()
+        local room = Vector2.new(math.max(120, screen.X * 0.86), math.max(120, screen.Y * 0.8 - 40))
+        local times = math.min(room.X / width, room.Y / height, moves and 2.4 or 4)
+        stage.Size = UDim2.fromOffset(math.floor(width * times), math.floor(height * times))
+    end
+    local function clear()
+        if player then
+            for _, layer in ipairs(player.Layers) do layer:Destroy() end
+            player = nil
+        end
+        for _, child in ipairs(stage:GetChildren()) do
+            if child.Name == "ViewerFrame" then child:Destroy() end
+        end
+    end
+    local frames, delays, index, elapsed = {}, {}, 1, 0
+    function viewer:SetImage(asset, wide, tall)
+        if self.Closed or type(asset) ~= "string" or asset == "" then return end
+        width, height = tonumber(wide) or width, tonumber(tall) or height
+        clear()
+        frames, moves = {}, false
+        picture.Image = asset
+        fit()
+    end
+    function viewer:SetFrames(list, times, wide, tall)
+        if self.Closed or type(list) ~= "table" or #list == 0 then return end
+        width, height = tonumber(wide) or width, tonumber(tall) or height
+        clear()
+        picture.Image = ""
+        frames, delays, index, elapsed, moves = {}, times or {}, 1, 0, true
+        for number, asset in ipairs(list) do
+            frames[number] = create("ImageLabel", {
+                Name = "ViewerFrame", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, Image = asset, ScaleType = Enum.ScaleType.Fit, Visible = number == 1, ZIndex = 902,
+            }, stage)
+            corner(frames[number], UDim.new(0, 14))
+        end
+        fit()
+    end
+    function viewer:SetSheets(sheets)
+        if self.Closed or type(sheets) ~= "table" then return end
+        width, height = sheets.Width, sheets.Height
+        clear()
+        frames, moves = {}, true
+        picture.Image = ""
+        player = sheetPlayer(stage, sheets, { ZIndex = 902, Corner = UDim.new(0, 14) })
+        fit()
+    end
+    function viewer:SetStatus(text)
+        if self.Closed then return end
+        status.Text = tostring(text or "")
+        status.Visible = status.Text ~= ""
+    end
+    function viewer:Close(instant)
+        if self.Closed then return end
+        self.Closed = true
+        for _, connection in ipairs(connections) do connection:Disconnect() end
+        if window.Viewer == self then window.Viewer = nil end
+        if instant then
+            back:Destroy()
+        else
+            tween(back, Theme.tweenFast, { BackgroundTransparency = 1 })
+            tween(scale, Theme.tweenFast, { Scale = 0.9 })
+            stage.Visible = false
+            task.delay(Theme.tweenFast.Time, function() back:Destroy() end)
+        end
+        safeCall(options.OnClose, self)
+    end
+    local function barButton(icon, order, callback)
+        local button = create("TextButton", {
+            Size = UDim2.fromOffset(26, 26), BackgroundColor3 = Role.raised, BorderSizePixel = 0, AutoButtonColor = false, Text = "", LayoutOrder = order, ZIndex = 904,
+        }, bar)
+        corner(button, UDim.new(1, 0))
+        iconObject(button, icon, {
+            AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(13, 13), Color = Role.textSoft, ZIndex = 905,
+        })
+        button.Activated:Connect(function() safeCall(callback, viewer) end)
+        return button
+    end
+    for order, item in ipairs(type(options.Actions) == "table" and options.Actions or {}) do barButton(item.Icon, 2 + order, item.Callback) end
+    viewer.CloseButton = barButton("x", 50, function() viewer:Close() end)
+    back.Activated:Connect(function() viewer:Close() end)
+    table.insert(connections, connect(self, gui:GetPropertyChangedSignal("AbsoluteSize"), fit))
+    table.insert(connections, connect(self, RunService.RenderStepped, function(delta)
+        if player then
+            player:Step(delta)
+        elseif #frames > 1 then
+            elapsed = elapsed + delta
+            local wait = math.max(0.02, tonumber(delays[index]) or 0.1)
+            if elapsed >= wait then
+                elapsed = math.min(elapsed - wait, 0.5)
+                frames[index].Visible = false
+                index = index % #frames + 1
+                frames[index].Visible = true
+            end
+        end
+    end))
+    self.Viewer = viewer
+    fit()
+    tween(back, Theme.tweenMed, { BackgroundTransparency = 0.22 })
+    tween(scale, Theme.tweenMed, { Scale = 1 })
+    return viewer
+end
+
 function Window:GetChat(key)
     local panel = self.ChatPanels and self.ChatPanels[tostring(key)]
     if panel and not panel.Closed and panel.Frame.Parent then return panel end
@@ -3893,27 +4137,45 @@ for _, x in ipairs({ -1, 1 }) do
     end
 end
 
-local function fitViewportCamera(model, camera, yaw, pitch, fit)
-    local pivot = model:GetPivot()
-    local points = {}
+local function modelBox(model, pivot)
+    local body, low, high = nil, nil, nil
     for _, part in ipairs(model:GetDescendants()) do
-        if part:IsA("BasePart") and part.Transparency < 0.95 then
-            local half = part.Size / 2
-            for _, sign in ipairs(ViewportCorners) do
-                table.insert(points, pivot:PointToObjectSpace(part.CFrame:PointToWorldSpace(half * sign)))
+        if part:IsA("BasePart") then
+            if part.Name == "VfxInstance" then
+                body = part
+            elseif part.Transparency < 0.95 then
+                local at, half = pivot:ToObjectSpace(part.CFrame), part.Size / 2
+                local reach = Vector3.new(
+                    math.abs(at.RightVector.X) * half.X + math.abs(at.UpVector.X) * half.Y + math.abs(at.LookVector.X) * half.Z,
+                    math.abs(at.RightVector.Y) * half.X + math.abs(at.UpVector.Y) * half.Y + math.abs(at.LookVector.Y) * half.Z,
+                    math.abs(at.RightVector.Z) * half.X + math.abs(at.UpVector.Z) * half.Y + math.abs(at.LookVector.Z) * half.Z)
+                low, high = low and low:Min(at.Position - reach) or at.Position - reach, high and high:Max(at.Position + reach) or at.Position + reach
             end
         end
     end
-    if #points == 0 then return false end
-    local low, high = points[1], points[1]
-    for _, point in ipairs(points) do low, high = low:Min(point), high:Max(point) end
-    local center = (low + high) / 2
+    if not low then return nil end
+    local center, size = (low + high) / 2, high - low
+    if body then
+        local at, inner = pivot:PointToObjectSpace(body.Position), body.Size
+        local apart = center - at
+        local scattered = math.abs(apart.X) > size.X * 0.12 + 0.3 or math.abs(apart.Z) > size.Z * 0.2 + 0.6
+        local most = scattered and 1.25 or 1.75
+        size = Vector3.new(math.clamp(size.X, inner.X, inner.X * most), math.clamp(size.Y, inner.Y, inner.Y * most), math.clamp(size.Z, inner.Z, inner.Z * most))
+        center = at
+    end
+    return center, size
+end
+
+local function fitViewportCamera(model, camera, yaw, pitch, fit)
+    local pivot = model:GetPivot()
+    local center, size = modelBox(model, pivot)
+    if not center then return false end
     local back = (CFrame.Angles(0, math.rad(yaw), 0) * CFrame.Angles(math.rad(pitch), 0, 0)) * Vector3.new(0, 0, -1)
     local view = CFrame.lookAt(back, Vector3.zero)
     local spread = math.tan(math.rad(camera.FieldOfView) / 2)
     local square, round = 0, 0
-    for _, point in ipairs(points) do
-        local offset = point - center
+    for _, sign in ipairs(ViewportCorners) do
+        local offset = size / 2 * sign
         local x, y, depth = offset:Dot(view.RightVector), offset:Dot(view.UpVector), offset:Dot(view.LookVector)
         square = math.max(square, math.max(math.abs(x), math.abs(y)) / spread - depth)
         round = math.max(round, math.sqrt(x * x + y * y) / spread - depth)
@@ -6436,7 +6698,7 @@ do
         local chat = buildChat(panel.Scope, panel.Frame, {
             Top = 52, Height = options.Height - 52 - (2 + M.Field + 11), Empty = options.Empty or "No messages yet.", Placeholder = options.Placeholder,
             Max = options.Max or 120, MaxLength = options.MaxLength, OnSend = options.OnSend, OnName = options.OnName, MediaWidth = 200,
-            Menu = options.Menu, Can = options.Can, OnAction = options.OnAction, OnRetry = options.OnRetry, Suggest = options.Suggest, KeepFocus = options.KeepFocus,
+            Menu = options.Menu, Can = options.Can, OnAction = options.OnAction, OnRetry = options.OnRetry, Suggest = options.Suggest, KeepFocus = options.KeepFocus, OnMedia = options.OnMedia,
         })
         chat.Frame, chat.Key, chat.OpenedAt, chat.Closed, chat.Actions = panel.Frame, key, os.clock(), false, panel.Actions
         chat.SetStatus, chat.SetTitle, chat.SetSubtitle, chat.SetAction = panel.SetStatus, panel.SetTitle, panel.SetSubtitle, panel.SetAction
