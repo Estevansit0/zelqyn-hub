@@ -1,3 +1,4 @@
+--XD
 local cloneref = cloneref or function(object) return object end
 local getService = setmetatable({}, {
     __index = function(self, serviceName)
@@ -90,7 +91,7 @@ loadThemeValues(Themes.Lavender)
 
 local Library = {
     Name = "Zelqyn Hub",
-    Version = "59",
+    Version = "60",
     IsTouch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled,
     Active = nil,
     Theme = Theme,
@@ -3379,6 +3380,7 @@ local function buildChat(window, host, props)
     end
 
     local taps = M.Compact or Library.IsTouch
+    local reactionTall, reactionFace = taps and 20 or 18, taps and 16 or 14
     local picker, pickerFor
     local tools, toolButtons, toolsFor, toolsOver, toolsArmed, hovered = nil, {}, nil, false, nil, nil
     local quick, quickFor, quickOver, quickMarks = nil, nil, false, {}
@@ -3408,7 +3410,7 @@ local function buildChat(window, host, props)
         if props.Can and safeCall(props.Can, handle.Message, "react") == false then return end
         safeCall(props.OnReact, handle.Message, emoji, handle)
     end
-    local pickerCell = math.clamp(math.floor(((props.Width or 310) - 38) / 8), 30, 40)
+    local pickerCell = math.min(math.floor(((props.Width or 310) - 38) / 8), taps and 33 or 32)
     local pickerWide = pickerCell * 8 + 16
     local pickerTitle
     local function pickerHeight()
@@ -3432,7 +3434,7 @@ local function buildChat(window, host, props)
                 ScrollingDirection = Enum.ScrollingDirection.Y, CanvasSize = UDim2.fromOffset(0, math.ceil(#ChatEmojis / 8) * pickerCell), ZIndex = 31,
             }, picker)
             create("UIGridLayout", { CellSize = UDim2.fromOffset(pickerCell, pickerCell), CellPadding = UDim2.new(), SortOrder = Enum.SortOrder.LayoutOrder }, grid)
-            local size = pickerCell - 12
+            local size = pickerCell - 11
             for index, emoji in ipairs(ChatEmojis) do
                 local pick = create("TextButton", {
                     Name = emoji, BackgroundColor3 = Role.raised, BackgroundTransparency = 1, BorderSizePixel = 0, AutoButtonColor = false, Text = "", LayoutOrder = index, ZIndex = 32,
@@ -3459,13 +3461,14 @@ local function buildChat(window, host, props)
         picker.Position = UDim2.new(0, 10, 0, inputTop - replyRoom - 8)
         pop(picker, true, 0.84)
     end
+    local quickCell = taps and 34 or 31
     local function placeQuick(handle)
         local scale = effectiveScale()
         local spot = handle.Bubble and handle.Bubble.Parent and handle.Bubble or handle.Frame
         local above = (spot.AbsolutePosition.Y - host.AbsolutePosition.Y) / scale - 7
         local below = above + spot.AbsoluteSize.Y / scale + 14
-        local under = above - 48 < listTop
-        local y = under and math.min(below, listTop + height - replyRoom - 52) or above
+        local under = above - quickCell - 5 < listTop
+        local y = under and math.min(below, listTop + height - replyRoom - quickCell - 9) or above
         local right = handle.Message.Mine == true
         quick.AnchorPoint = Vector2.new(right and 1 or 0, under and 0 or 1)
         quick.Position = UDim2.new(right and 1 or 0, right and -12 or 12, 0, y)
@@ -3474,7 +3477,7 @@ local function buildChat(window, host, props)
         if type(props.OnReact) ~= "function" or control.Locked or handle.State or not handle.Frame.Parent then return end
         if not quick then
             quick = create("Frame", {
-                Size = UDim2.fromOffset(#QuickReactions * 39 + 48, 48), BackgroundColor3 = Role.surfaceHover, BorderSizePixel = 0, Active = true, Visible = false, ZIndex = 27,
+                Size = UDim2.fromOffset(#QuickReactions * quickCell + quickCell + 6, quickCell + 5), BackgroundColor3 = Role.surfaceHover, BorderSizePixel = 0, Active = true, Visible = false, ZIndex = 27,
             }, host)
             corner(quick, UDim.new(1, 0))
             edge(quick, "strokeStrong", "stroke")
@@ -3482,11 +3485,11 @@ local function buildChat(window, host, props)
             for index, emoji in ipairs(QuickReactions) do
                 local mark = { Emoji = emoji }
                 mark.Button = create("TextButton", {
-                    Name = emoji, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0, 6 + (index - 0.5) * 39, 0.5, 0), Size = UDim2.fromOffset(38, 38), BackgroundColor3 = Role.accent, BackgroundTransparency = 1,
+                    Name = emoji, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0, 4 + (index - 0.5) * quickCell, 0.5, 0), Size = UDim2.fromOffset(quickCell - 1, quickCell - 1), BackgroundColor3 = Role.accent, BackgroundTransparency = 1,
                     BorderSizePixel = 0, AutoButtonColor = false, Text = "", ZIndex = 28,
                 }, quick)
                 corner(mark.Button, UDim.new(1, 0))
-                mark.Face = emojiPicture(mark.Button, emoji, 28, { ZIndex = 29 })
+                mark.Face = emojiPicture(mark.Button, emoji, quickCell - 11, { ZIndex = 29 })
                 mark.Scale = create("UIScale", {}, mark.Face)
                 link(mark.Button.MouseEnter, function()
                     if not Motion.On then return end
@@ -3501,11 +3504,11 @@ local function buildChat(window, host, props)
                 quickMarks[index] = mark
             end
             local more = create("TextButton", {
-                Name = "More", AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -7, 0.5, 0), Size = UDim2.fromOffset(34, 34), BackgroundColor3 = Role.raised, BorderSizePixel = 0, AutoButtonColor = false, Text = "", ZIndex = 28,
+                Name = "More", AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -5, 0.5, 0), Size = UDim2.fromOffset(quickCell - 5, quickCell - 5), BackgroundColor3 = Role.raised, BorderSizePixel = 0, AutoButtonColor = false, Text = "", ZIndex = 28,
             }, quick)
             corner(more, UDim.new(1, 0))
             iconObject(more, "plus", {
-                AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(15, 15), Color = Role.textSoft, ZIndex = 29,
+                AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(14, 14), Color = Role.textSoft, ZIndex = 29,
             })
             link(more.Activated, function()
                 local handle = quickFor
@@ -3637,7 +3640,7 @@ local function buildChat(window, host, props)
         local y = (spot.AbsolutePosition.Y - host.AbsolutePosition.Y) / scale
         local right = handle.Message.Mine == true
         if taps then
-            y = y + spot.AbsoluteSize.Y / scale + 5
+            y = (handle.Frame.AbsolutePosition.Y + handle.Frame.AbsoluteSize.Y - host.AbsolutePosition.Y) / scale + 4
             right = not right
         else
             y = y - 19
@@ -3992,10 +3995,10 @@ local function buildChat(window, host, props)
             if not big then return fitBubble() end
             local faces = emojiList(value)
             if not faces then return end
-            handle.Text.AutomaticSize, handle.Text.Size, handle.Text.TextTransparency = Enum.AutomaticSize.None, UDim2.fromOffset(#faces * 47 - 3, 46), 1
+            handle.Text.AutomaticSize, handle.Text.Size, handle.Text.TextTransparency = Enum.AutomaticSize.None, UDim2.fromOffset(#faces * 38 - 4, 36), 1
             handle.Pictures = {}
             for index, emoji in ipairs(faces) do
-                handle.Pictures[index] = emojiPicture(handle.Text, emoji, 42, { Position = UDim2.new(0, index * 47 - 25, 0.5, 0), ZIndex = 9 })
+                handle.Pictures[index] = emojiPicture(handle.Text, emoji, 34, { Position = UDim2.new(0, index * 38 - 21, 0.5, 0), ZIndex = 9 })
             end
         end
         local function fade(amount, info)
@@ -4149,17 +4152,19 @@ local function buildChat(window, host, props)
         local function newReaction(emoji)
             local chip = { Emoji = emoji, Count = 0, Wide = 0 }
             chip.Frame = create("TextButton", {
-                Name = emoji, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(50, 28), BackgroundColor3 = Role.raised, BorderSizePixel = 0, AutoButtonColor = false, Text = "", ZIndex = 10,
+                Name = emoji, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(24, reactionTall + 8), BackgroundTransparency = 1, BorderSizePixel = 0, AutoButtonColor = false, Text = "", ZIndex = 10,
             }, chipHolder)
-            corner(chip.Frame, UDim.new(1, 0))
-            stroke(chip.Frame, direct and "bg" or "surface", 3)
-            chip.Tint = create("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Role.accent, BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 10 }, chip.Frame)
+            chip.Pill = create("Frame", {
+                Name = "Pill", AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromScale(0, 0.5), Size = UDim2.new(1, 0, 0, reactionTall), BackgroundColor3 = Role.raised, BorderSizePixel = 0, ZIndex = 10,
+            }, chip.Frame)
+            corner(chip.Pill, UDim.new(1, 0))
+            stroke(chip.Pill, direct and "bg" or "surface", 2)
+            chip.Tint = create("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Role.accent, BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 10 }, chip.Pill)
             corner(chip.Tint, UDim.new(1, 0))
-            chip.Rim = stroke(chip.Tint, "accent", 1, 1)
-            chip.Face = emojiPicture(chip.Frame, emoji, 20, { Position = UDim2.new(0, 17, 0.5, 0), ZIndex = 11 })
+            chip.Face = emojiPicture(chip.Pill, emoji, reactionFace, { Position = UDim2.new(0, 5 + reactionFace / 2, 0.5, 0), ZIndex = 11 })
             chip.Pop = create("UIScale", {}, chip.Face)
-            chip.Label = label(chip.Frame, "", {
-                Position = UDim2.fromOffset(32, 0), Size = UDim2.new(1, -32, 1, 0), FontFace = Fonts.Bold, TextSize = 13, TextColor3 = Role.textSoft, ZIndex = 11,
+            chip.Label = label(chip.Pill, "", {
+                Position = UDim2.fromOffset(8 + reactionFace, 0), Size = UDim2.new(1, -8 - reactionFace, 1, 0), FontFace = Fonts.Bold, TextSize = 11, TextColor3 = Role.textSoft, ZIndex = 11,
             })
             chip.Scale = create("UIScale", {}, chip.Frame)
             chip.Frame.Activated:Connect(function()
@@ -4167,7 +4172,7 @@ local function buildChat(window, host, props)
                 react(handle, emoji)
             end)
             chip.Frame.MouseEnter:Connect(function()
-                if Motion.On then tween(chip.Pop, Theme.tweenPop, { Scale = 1.2 }) end
+                if Motion.On then tween(chip.Pop, Theme.tweenPop, { Scale = 1.25 }) end
                 if chip.Names and chip.Names ~= "" then window:_showTooltip(chip.Frame, chip.Names) end
             end)
             chip.Frame.MouseLeave:Connect(function()
@@ -4208,11 +4213,11 @@ local function buildChat(window, host, props)
                 end
                 local instant, mark = fresh or not lively, item.Mine == true
                 chip.Count, chip.Names = count, item.Names and tostring(item.Names) or ""
-                chip.Label.Text = count > 99 and "99+" or tostring(count)
-                chip.Wide = 2 * math.ceil((43 + measureText(window, chip.Label.Text, Fonts.Bold, 13)) / 2)
-                chip.Frame.Size = UDim2.fromOffset(chip.Wide, 28)
+                chip.Label.Text = count > 99 and "99+" or count > 1 and tostring(count) or ""
+                chip.Wide = count > 1 and 2 * math.ceil((14 + reactionFace + measureText(window, chip.Label.Text, Fonts.Bold, 11)) / 2) or reactionFace + 10
+                chip.Frame.Size = UDim2.fromOffset(chip.Wide, reactionTall + 8)
                 setRole(chip.Label, "TextColor3", mark and "accentText" or "textSoft", instant)
-                chip.Tint.BackgroundTransparency, chip.Rim.Transparency = mark and 0.7 or 1, mark and 0.4 or 1
+                chip.Tint.BackgroundTransparency = mark and 0.6 or 1
                 alive[emoji] = true
                 table.insert(shown, chip)
             end
@@ -4222,25 +4227,25 @@ local function buildChat(window, host, props)
                     chips[emoji] = nil
                 end
             end
-            local hang = bubble and 8 or 0
+            local hang = bubble and 6 or 0
             local lines, line, x = {}, {}, 0
             for _, chip in ipairs(shown) do
                 if x > 0 and x + chip.Wide > most - hang * 2 then
-                    table.insert(lines, { line, x - 5 })
+                    table.insert(lines, { line, x - 4 })
                     line, x = {}, 0
                 end
                 table.insert(line, { chip, x })
-                x = x + chip.Wide + 5
+                x = x + chip.Wide + 4
             end
-            table.insert(lines, { line, x - 5 })
-            local first = (bubble or media) and 4 or 14
+            table.insert(lines, { line, x - 4 })
+            local first = (bubble or media) and reactionTall / 2 - 9 or reactionTall / 2 + 1
             for number, entry in ipairs(lines) do
                 local shift = mine and most - hang - entry[2] or hang
                 for _, spot in ipairs(entry[1]) do
-                    spot[1].Frame.Position = UDim2.fromOffset(shift + spot[2] + spot[1].Wide / 2, (number - 1) * 33 + first)
+                    spot[1].Frame.Position = UDim2.fromOffset(shift + spot[2] + spot[1].Wide / 2, (number - 1) * (reactionTall + 4) + first)
                 end
             end
-            chipHolder.Size = UDim2.fromOffset(most, (#lines - 1) * 33 + first + 17)
+            chipHolder.Size = UDim2.fromOffset(most, (#lines - 1) * (reactionTall + 4) + first + reactionTall / 2 + 2)
         end
 
         local retry, rim
