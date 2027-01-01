@@ -1,3 +1,4 @@
+--XD
 local cloneref = cloneref or function(object) return object end
 local getService = setmetatable({}, {
     __index = function(self, serviceName)
@@ -87,7 +88,7 @@ loadThemeValues(Themes.Lavender)
 
 local Library = {
     Name = "Zelqyn Hub",
-    Version = "57",
+    Version = "58",
     IsTouch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled,
     Active = nil,
     Theme = Theme,
@@ -260,35 +261,6 @@ local function pressed(input)
     return input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch
 end
 
-local function ripple(card, input, radius, role, transparency)
-    if not Motion.On or not card.Parent then return end
-    local size, place = card.AbsoluteSize, card.AbsolutePosition
-    if size.X <= 0 or size.Y <= 0 then return end
-    local x, y = math.clamp(input.Position.X - place.X, 0, size.X), math.clamp(input.Position.Y - place.Y, 0, size.Y)
-    local reach = 2 * math.sqrt(math.max(x, size.X - x) ^ 2 + math.max(y, size.Y - y) ^ 2)
-    local layer = create("CanvasGroup", { Name = "Ripple", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 5 }, card)
-    corner(layer, radius)
-    local wave = create("Frame", {
-        AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(x / size.X, y / size.Y), Size = UDim2.fromScale(0.04, 0.04 * size.X / size.Y), BackgroundColor3 = Role[role or "light"],
-        BackgroundTransparency = transparency or 0.8, BorderSizePixel = 0,
-    }, layer)
-    corner(wave, UDim.new(1, 0))
-    tween(wave, TweenInfo.new(0.55, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), { Size = UDim2.fromScale(reach / size.X, reach / size.Y), BackgroundTransparency = 1 })
-    task.delay(0.56, function() layer:Destroy() end)
-end
-
-local function sheen(card, radius)
-    if not Motion.On or not card.Parent or card:FindFirstChild("Sheen") then return end
-    local layer = create("CanvasGroup", { Name = "Sheen", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 5 }, card)
-    corner(layer, radius)
-    local beam = create("Frame", {
-        AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(-0.25, 0.5), Size = UDim2.new(0, 46, 3, 0), Rotation = 18, BackgroundColor3 = Role.light, BackgroundTransparency = 0.72, BorderSizePixel = 0,
-    }, layer)
-    create("UIGradient", { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.5, 0), NumberSequenceKeypoint.new(1, 1) }) }, beam)
-    tween(beam, TweenInfo.new(0.6, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), { Position = UDim2.fromScale(1.25, 0.5) })
-    task.delay(0.62, function() layer:Destroy() end)
-end
-
 local function padding(parent, left, right, top, bottom)
     return create("UIPadding", {
         PaddingLeft = UDim.new(0, left or 0), PaddingRight = UDim.new(0, right or 0),
@@ -381,6 +353,35 @@ local function light(parent, props)
         gradient.Rotation = 90
     end
     return frame, gradient, radial
+end
+
+local function ripple(card, input, radius, role, transparency, host)
+    if not Motion.On or not card.Parent then return end
+    local size, place = card.AbsoluteSize, card.AbsolutePosition
+    if size.X <= 0 or size.Y <= 0 then return end
+    local x, y = math.clamp((input.Position.X - place.X) / size.X, 0, 1), math.clamp((input.Position.Y - place.Y) / size.Y, 0, 1)
+    local wave, gradient, radial = light(host or card, {
+        Name = "Ripple", Role = role or "light", Size = host and card.Size or nil, Position = host and card.Position or nil, Offset = Vector2.new(x - 0.5, y - 0.5), Scale = 0.05, ZIndex = 5,
+    })
+    if not radial then return wave:Destroy() end
+    corner(wave, radius)
+    local thin = transparency or 0.8
+    gradient.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, thin), NumberSequenceKeypoint.new(0.7, thin), NumberSequenceKeypoint.new(1, 1) })
+    tween(gradient, TweenInfo.new(0.55, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), { Scale = 2.9 * math.sqrt(math.max(x, 1 - x) ^ 2 + math.max(y, 1 - y) ^ 2) })
+    tween(wave, TweenInfo.new(0.55, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { BackgroundTransparency = 1 })
+    task.delay(0.56, function() wave:Destroy() end)
+end
+
+local function sheen(card, radius)
+    if not Motion.On or not card.Parent or card:FindFirstChild("Sheen") then return end
+    local beam = create("Frame", { Name = "Sheen", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Role.light, BorderSizePixel = 0, ZIndex = 5 }, card)
+    corner(beam, radius)
+    local gradient = create("UIGradient", {
+        Rotation = 18, Offset = Vector2.new(-0.8, 0),
+        Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.4, 1), NumberSequenceKeypoint.new(0.5, 0.72), NumberSequenceKeypoint.new(0.6, 1), NumberSequenceKeypoint.new(1, 1) }),
+    }, beam)
+    tween(gradient, TweenInfo.new(0.6, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), { Offset = Vector2.new(0.8, 0) })
+    task.delay(0.62, function() beam:Destroy() end)
 end
 
 local function measureText(window, text, font, size)
@@ -2003,7 +2004,7 @@ end
 
 local function hoverRow(window, item)
     connect(window, item.Frame.InputBegan, function(input)
-        if pressed(input) then ripple(item.Hover, input, UDim.new(0, window.M.Corner - 4), "light", 0.9) end
+        if pressed(input) then ripple(item.Hover, input, UDim.new(0, window.M.Corner - 4), "light", 0.9, item.Frame) end
     end)
     connect(window, item.Frame.MouseEnter, function() tween(item.Hover, Theme.tweenFast, { BackgroundTransparency = 0.965 }) end)
     connect(window, item.Frame.MouseLeave, function() tween(item.Hover, Theme.tweenFast, { BackgroundTransparency = 1 }) end)
@@ -3167,7 +3168,7 @@ local function buildChat(window, host, props)
         })
         peopleList = create("ScrollingFrame", {
             Position = UDim2.new(0, 8, 0, 25), Size = UDim2.new(1, -16, 1, -28), BackgroundTransparency = 1, BorderSizePixel = 0,
-            ScrollBarThickness = 0, ScrollingDirection = Enum.ScrollingDirection.X,
+            ScrollBarThickness = 0, ScrollBarImageTransparency = 1, ScrollingDirection = Enum.ScrollingDirection.X,
             AutomaticCanvasSize = Enum.AutomaticSize.X, CanvasSize = UDim2.new(), ZIndex = 6,
         }, peopleFrame)
         create("UIListLayout", {
